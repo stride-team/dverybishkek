@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Install this outside the application checkout, owned by a trusted administrator.
+# Dedicated SSH key: restrict,command="/usr/local/bin/gaus-release" ssh-ed25519 ...
+set -euo pipefail
+umask 077
+readonly checkout="/srv/gaus"
+readonly backups="/var/backups/gaus"
+readonly url="http://127.0.0.1:8080"
+[[ "${SSH_ORIGINAL_COMMAND:-}" =~ ^deploy\ ([0-9a-f]{40})$ ]] || exit 64
+sha="${BASH_REMATCH[1]}"
+cd "$checkout"
+test -r .env
+test -d "$backups"
+exec 9>"$backups/deploy.lock"
+flock -w 180 9
+case "$(git remote get-url origin)" in
+  https://github.com/stride-team/dverybishkek|https://github.com/stride-team/dverybishkek.git) ;;
+  *) echo "Unexpected GAUS source repository." >&2; exit 1 ;;
+esac
+test -z "$(git status --porcelain)"
+git fetch --no-tags origin refs/heads/main
+if [[ "$(git rev-parse FETCH_HEAD)" != "$sha" ]]; then
+  echo "Not the current main commit; leaving the deployment unchanged." >&2
+  exit 1
+fi
+current="$(git rev-parse HEAD)"
+compose=(docker compose --project-name gaus --env-file .env)
+"${compose[@]}" config --quiet
+# Require an initialized, reachable service; first deployment is manual.
+"${compose[@]}" exec -T db pg_isready -U gaus -d gaus
+dump="$(mktemp "$backups/.pgdump.XXXXXX")"
+trap 'rm -f -- "$dump"' EXIT
+"${compose[@]}" exec -T db pg_dump -U gaus -d gaus -Fc > "$dump"
+test -s "$dump"
+mv -- "$dump" "$backups/$(date -u +%Y%m%dT%H%M%SZ)-${current:0:12}.dump"
+if ! git switch --detach "$sha"; then
+  exit 1
+fi
+if ! "${compose[@]}" build api web; then
+  git switch --detach "$current"
+  exit 1
+fi
+# Once migrations can run, do not automatically roll back data or volumes.
+"${compose[@]}" up -d --no-build --wait --wait-timeout 180
+curl --fail --silent --show-error --output /dev/null --max-time 20 "$url/"
+curl --fail --silent --show-error --output /dev/null --max-time 20 "$url/robots.txt"
+printf 'GAUS deployed and responding: %s\n' "$sha"

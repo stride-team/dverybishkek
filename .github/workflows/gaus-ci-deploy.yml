@@ -1,0 +1,80 @@
+name: GAUS CI and deploy
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, codex/gaus-autodeploy]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    name: Build and smoke-test Docker Compose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test the full stack on an isolated database
+        env:
+          COMPOSE_PROJECT_NAME: gaus_ci
+          HTTP_BIND: 127.0.0.1
+          HTTP_PORT: '18080'
+          SITE_URL: http://127.0.0.1:18080
+          SITE_MODE: demo
+          SITE_INDEXABLE: 'false'
+        shell: bash
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          export SESSION_SECRET="$(openssl rand -hex 32)"
+          export PREVIEW_SECRET="$(openssl rand -hex 32)"
+          cleanup() {
+            code=$?
+            if (( code != 0 )); then docker compose ps --all; fi
+            docker compose down --volumes || true
+          }
+          trap cleanup EXIT
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 180
+          docker compose exec -T db pg_isready -U gaus -d gaus
+          docker compose exec -T api /gaus-api healthcheck
+          curl --fail --silent --show-error http://127.0.0.1:18080/ -o /tmp/gaus-home.html
+          grep -qi 'GAUS' /tmp/gaus-home.html
+          curl --fail --silent --show-error http://127.0.0.1:18080/robots.txt -o /tmp/gaus-robots.txt
+          grep -Eq '^Disallow: /$' /tmp/gaus-robots.txt
+  deploy:
+    name: Deploy checked main to production
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && vars.GAUS_AUTODEPLOY_ENABLED == 'true' }}
+    needs: compose
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    environment: production
+    concurrency:
+      group: gaus-production
+      cancel-in-progress: false
+    env:
+      TARGET_HOST: ${{ vars.GAUS_DEPLOY_HOST }}
+      TARGET_USER: ${{ vars.GAUS_DEPLOY_USER }}
+      TARGET_PORT: ${{ vars.GAUS_DEPLOY_PORT }}
+      SSH_HOST_KEYS: ${{ secrets.GAUS_DEPLOY_KNOWN_HOSTS }}
+      SSH_KEY: ${{ secrets.GAUS_DEPLOY_SSH_KEY }}
+      RELEASE_SHA: ${{ github.sha }}
+    steps:
+      - name: Request release through the dedicated deployment key
+        shell: bash
+        run: |
+          [[ "$TARGET_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]
+          [[ "$TARGET_USER" =~ ^[a-z_][a-z0-9_-]*$ ]]
+          port="${TARGET_PORT:-22}"
+          [[ "$port" =~ ^[1-9][0-9]{0,4}$ ]] && (( port <= 65535 ))
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ -n "$SSH_KEY" && -n "$SSH_HOST_KEYS" ]]
+          umask 077
+          temp="$(mktemp -d)"
+          trap 'rm -rf -- "$temp"' EXIT
+          printf '%s\n' "$SSH_KEY" > "$temp/key"
+          printf '%s\n' "$SSH_HOST_KEYS" > "$temp/known_hosts"
+          ssh -T -i "$temp/key" -p "$port" -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=20             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$temp/known_hosts"             -o GlobalKnownHostsFile=/dev/null             "$TARGET_USER@$TARGET_HOST" "deploy $RELEASE_SHA"
