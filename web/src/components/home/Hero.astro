@@ -66,7 +66,7 @@ const panels = frames.map((f) => {
         <div class="hero__panel" data-dg-caption={p.key} hidden={p.key !== frames[0]!.key}>
           {p.other && (
             <span class="hero__thumb">
-              <Picture media={p.other} sizes="88px" alt="" fit="contain" position={framePos(p.other)} />
+              <Picture media={p.other} sizes="88px" alt="" position={framePos(p.other)} />
             </span>
           )}
           <div class="hero__cap">
@@ -88,7 +88,7 @@ const panels = frames.map((f) => {
   </div>
 
   {total > 0 && <div class="hero__stage">
-    <DoorStage id="hero-stage" frames={frames} sizes="(min-width: 1024px) 40vw, 100vw" priority fit="contain" class="hero__door" />
+    <DoorStage id="hero-stage" frames={frames} sizes="(min-width: 1024px) 40vw, 100vw" priority class="hero__door" />
 
     <div class="hero__seg-wrap">
       {panels.filter((p) => p.toKey).map((p) => (
@@ -134,7 +134,7 @@ const panels = frames.map((f) => {
   .hero__foot { display: none; }
 
   .hero__stage { position: relative; }
-  .hero__stage :global(.door-stage) { width: 100%; aspect-ratio: 4 / 5 !important; background: #fff; }
+  .hero__stage :global(.door-stage) { width: 100%; aspect-ratio: 4 / 5 !important; background: #3b3631; }
   .hero__seg-wrap { margin-inline: var(--s-4); }
   .hero__seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--milk); border: 1px solid var(--line); border-radius: var(--r-1); padding: var(--s-1); gap: var(--s-1); }
   .hero__seg button {
@@ -174,7 +174,7 @@ const panels = frames.map((f) => {
     .hero__actions .btn { width: auto; min-width: 288px; }
     .hero__foot { display: block; margin-right: var(--gutter); border-top: 1px solid var(--line); }
     .hero__panel { display: flex; align-items: center; gap: var(--s-6); min-height: clamp(104px, 14svh, 144px); }
-    .hero__thumb { flex: none; width: 64px; aspect-ratio: 4 / 5; overflow: hidden; background: #fff; }
+    .hero__thumb { flex: none; width: 64px; aspect-ratio: 4 / 5; overflow: hidden; background: #3b3631; }
     .hero__thumb :global(img) { width: 100%; height: 100%; }
     .hero__cap { display: grid; gap: var(--s-1); margin-right: auto; }
     .hero__name { font-size: var(--t-micro); font-weight: 600; letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--brass-ink); }

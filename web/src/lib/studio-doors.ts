@@ -40,6 +40,15 @@ export function catalogDoorPhoto(photo: Media): Media {
   };
 }
 
+/** The same door with its showroom photos in place of the white studio shots. */
+export function inShowroom(door: StudioDoor): StudioDoor {
+  return {
+    ...door,
+    cover: catalogDoorPhoto(door.cover),
+    coverInterior: door.coverInterior && catalogDoorPhoto(door.coverInterior),
+  };
+}
+
 export const catalogCover: Media = {
   id: 'steel-doors-campaign',
   alt: 'Две стальные двери GAUS с остеклением в тёплом студийном свете',
@@ -105,3 +114,6 @@ export const studioDoors: StudioDoor[] = [
     coverInterior: studioPhoto('black-double-inside', 'Другая сторона тёмной двери с верхним доводчиком'),
   },
 ];
+
+/** Doors as the site shows them: catalog and homepage share the warm showroom photos. */
+export const showroomDoors: StudioDoor[] = studioDoors.map(inShowroom);
