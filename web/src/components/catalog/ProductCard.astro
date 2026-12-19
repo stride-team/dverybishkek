@@ -56,7 +56,7 @@ const archived = product.status === 'archived';
   </div>
   <p class="pcard__finish">{product.tagline}</p>
   <div class="pcard__meta">
-    <p class="pcard__id"><span class="pcard__sku num">{skuDisplay(product.sku)}</span>{archived && <span class="pcard__flag">Снята с публикации</span>}</p>
+    <p class="pcard__id"><span class="pcard__sku num">{skuDisplay(product.sku)}</span>{product.isDemo && <span class="demo-tag">Демо</span>}{archived && <span class="pcard__flag">Снята с публикации</span>}</p>
     {showCompare && <CompareToggle slug={product.slug} class="pcard__cmp" />}
   </div>
   {note && <p class="pcard__note">{note}</p>}

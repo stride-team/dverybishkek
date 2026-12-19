@@ -1,7 +1,7 @@
 ---
 /**
  * Page shell for every public page. Owner: lead.
- * Handles <head> SEO (title, description, canonical, robots, OG, JSON-LD), demo marker,
+ * Handles <head> SEO (title, description, canonical, robots, OG, JSON-LD),
  * font preloads, speculation rules and the header/footer frame.
  */
 import '~/styles/global.css';
@@ -11,7 +11,6 @@ import type { Media } from '~/lib/types';
 import LogoSymbol from '~/components/brand/LogoSymbol.astro';
 import Header from '~/components/layout/Header.astro';
 import Footer from '~/components/layout/Footer.astro';
-import DemoBanner from '~/components/layout/DemoBanner.astro';
 
 export interface Props {
   title: string;
@@ -43,7 +42,7 @@ const canonicalPath = canonical === undefined ? Astro.url.pathname : canonical;
 const canonicalUrl = canonicalPath ? settings.siteUrl + canonicalPath : null;
 const ogImg = ogImage
   ? settings.siteUrl + (ogImage.variants.filter((v) => v.format !== 'avif').sort((a, b) => b.width - a.width)[0]?.url ?? ogImage.src)
-  : settings.siteUrl + (settings.mode === 'demo' ? '/brand/og-default.jpg' : '/brand/og-brand.jpg'); // public mode never shows demo photography
+  : settings.siteUrl + '/brand/og-brand.jpg';
 
 if (robotsNoindex) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 
@@ -95,7 +94,6 @@ const speculation = {
   <body class={bodyClass}>
     <a class="skip-link" href="#main">Перейти к содержанию</a>
     <LogoSymbol />
-    {settings.mode === 'demo' && <DemoBanner />}
     {headerVariant !== 'home' && <Header settings={settings} />}
     <main id="main" tabindex="-1">
       <slot />

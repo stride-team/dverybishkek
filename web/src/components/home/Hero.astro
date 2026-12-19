@@ -5,7 +5,8 @@
  * <1024 px: own composition — brand, title, price, full-width action, photo with an
  * «Снаружи | Изнутри» switch. All state is the door-gallery contract (data-dg-*): no extra JS.
  */
-import type { ProductCard, SiteSettings } from '~/lib/types';
+import type { SiteSettings } from '~/lib/types';
+import type { StudioDoor } from '~/lib/studio-doors';
 import Header from '~/components/layout/Header.astro';
 import DoorStage from '~/components/motion/DoorStage.astro';
 import Picture from '~/components/ui/Picture.astro';
@@ -13,7 +14,7 @@ import Icon from '~/components/ui/Icon.astro';
 import { calcHref, routes } from '~/lib/routes';
 import { framePos, somNb } from '~/components/content/util';
 
-interface Props { settings: SiteSettings; models: ProductCard[]; priceFrom: number | null }
+interface Props { settings: SiteSettings; models: StudioDoor[]; priceFrom: number | null }
 const { settings, models, priceFrom } = Astro.props;
 
 type Side = 'exterior' | 'interior';
@@ -25,7 +26,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 const total = models.length;
 
 const frames = models.flatMap((m) => [
-  { key: `${m.slug}:exterior`, media: m.cover! },
+  { key: `${m.slug}:exterior`, media: m.cover },
   ...(m.coverInterior ? [{ key: `${m.slug}:interior`, media: m.coverInterior }] : []),
 ]);
 
@@ -65,7 +66,7 @@ const panels = frames.map((f) => {
         <div class="hero__panel" data-dg-caption={p.key} hidden={p.key !== frames[0]!.key}>
           {p.other && (
             <span class="hero__thumb">
-              <Picture media={p.other} sizes="88px" alt="" position={framePos(p.other)} />
+              <Picture media={p.other} sizes="88px" alt="" fit="contain" position={framePos(p.other)} />
             </span>
           )}
           <div class="hero__cap">
@@ -87,7 +88,7 @@ const panels = frames.map((f) => {
   </div>
 
   {total > 0 && <div class="hero__stage">
-    <DoorStage id="hero-stage" frames={frames} sizes="(min-width: 1024px) 40vw, 100vw" priority fit="cover" class="hero__door" />
+    <DoorStage id="hero-stage" frames={frames} sizes="(min-width: 1024px) 40vw, 100vw" priority fit="contain" class="hero__door" />
 
     <div class="hero__seg-wrap">
       {panels.filter((p) => p.toKey).map((p) => (
@@ -133,8 +134,8 @@ const panels = frames.map((f) => {
   .hero__foot { display: none; }
 
   .hero__stage { position: relative; }
-  .hero__stage :global(.door-stage) { width: 100%; aspect-ratio: 2 / 3 !important; }
-  .hero__seg-wrap { position: absolute; left: var(--s-4); right: var(--s-4); bottom: var(--s-4); }
+  .hero__stage :global(.door-stage) { width: 100%; aspect-ratio: 4 / 5 !important; background: #fff; }
+  .hero__seg-wrap { margin-inline: var(--s-4); }
   .hero__seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--milk); border: 1px solid var(--line); border-radius: var(--r-1); padding: var(--s-1); gap: var(--s-1); }
   .hero__seg button {
     min-height: var(--tap); border: 0; border-radius: var(--r-1); background: transparent; color: var(--ink-2);
@@ -163,7 +164,6 @@ const panels = frames.map((f) => {
       grid-template-columns: 3fr 2fr;
       height: clamp(640px, 100svh, 1000px);
     }
-    :global(html[data-mode='demo']) .hero { height: clamp(640px, calc(100svh - 30px), 1000px); }
     .hero__left { display: flex; flex-direction: column; min-width: 0; padding-left: var(--gutter); }
     .hero__head { margin: 0; padding-right: var(--gutter); border: 0; }
     .hero__head :global(.hdr--home .hdr__bar) { border-bottom: 1px solid var(--line); }
@@ -174,7 +174,7 @@ const panels = frames.map((f) => {
     .hero__actions .btn { width: auto; min-width: 288px; }
     .hero__foot { display: block; margin-right: var(--gutter); border-top: 1px solid var(--line); }
     .hero__panel { display: flex; align-items: center; gap: var(--s-6); min-height: clamp(104px, 14svh, 144px); }
-    .hero__thumb { flex: none; width: 64px; aspect-ratio: 3 / 4; overflow: hidden; background: var(--milk-2); }
+    .hero__thumb { flex: none; width: 64px; aspect-ratio: 4 / 5; overflow: hidden; background: #fff; }
     .hero__thumb :global(img) { width: 100%; height: 100%; }
     .hero__cap { display: grid; gap: var(--s-1); margin-right: auto; }
     .hero__name { font-size: var(--t-micro); font-weight: 600; letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--brass-ink); }

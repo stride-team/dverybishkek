@@ -1,0 +1,51 @@
+---
+import { studioDoors } from '~/lib/studio-doors';
+import { routes } from '~/lib/routes';
+import Icon from '~/components/ui/Icon.astro';
+import Picture from '~/components/ui/Picture.astro';
+
+interface Props { preview?: boolean }
+const { preview = false } = Astro.props;
+const doors = preview ? studioDoors.slice(0, 3) : studioDoors;
+---
+
+<section class:list={['studio', { 'container section': preview }]} id="door-photos" aria-labelledby="studio-title">
+  <div class="studio__head">
+    <h2 id="studio-title" class="h2">Фотографии дверей</h2>
+    {preview && <a class="link-arrow" href={`${routes.catalog}#door-photos`}>Все фотографии <Icon name="arrow-up-right" size={20} /></a>}
+  </div>
+  <ul class="studio__grid" role="list">
+    {doors.map((door) => (
+      <li class="studio__card">
+        <a class="studio__image" href={door.cover.src} aria-label={`Увеличить фото: ${door.name}`}>
+          <Picture media={door.cover} fit="contain" sizes="(min-width: 1024px) 30vw, (min-width: 540px) 45vw, 100vw" />
+        </a>
+        <h3 class="studio__name">{door.name}</h3>
+        <p class="studio__text">{door.tagline}</p>
+        {door.coverInterior && (
+          <a class="link-arrow studio__other" href={door.coverInterior.src}>
+            Вид с другой стороны <Icon name="arrow-up-right" size={16} />
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .studio { scroll-margin-top: var(--s-8); }
+  .studio__head { display: flex; flex-wrap: wrap; gap: var(--s-4); justify-content: space-between; align-items: end; margin-bottom: var(--s-8); }
+  .studio__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-10) var(--col-gap); padding: 0; }
+  .studio__image { display: block; aspect-ratio: 4 / 5; background: #fff; border: 1px solid var(--line); border-radius: var(--r-1); overflow: hidden; }
+  .studio__image :global(picture), .studio__image :global(img) { display: block; width: 100%; height: 100%; }
+  .studio__image:hover { border-color: var(--brass); }
+  .studio__name { margin-top: var(--s-4); font-family: var(--f-display); font-size: var(--t-h4); font-weight: 500; line-height: 1.2; }
+  .studio__text { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--t-small); }
+  .studio__other { margin-top: var(--s-2); font-size: var(--t-small); }
+  @media (min-width: 540px) {
+    .studio__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1024px) {
+    .studio__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

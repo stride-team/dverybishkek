@@ -18,6 +18,15 @@ const TTL_MS = 3000;
 
 export class ApiUnavailableError extends Error {}
 
+// The photo showcase uses the studio files. Keep the seeded examples usable
+// as specs and schematics without attaching unrelated photos to them.
+const isRealPhoto = (media: Media): boolean => !media.isDemo;
+const photo = (media: Media | null): Media | null => media && isRealPhoto(media) ? media : null;
+const withPublicCover = <T extends { cover: Media | null }>(item: T): T => ({ ...item, cover: photo(item.cover) });
+const withPublicProductPhotos = <T extends ProductCard>(item: T): T => ({
+  ...withPublicCover(item), coverInterior: photo(item.coverInterior),
+});
+
 // ---------------------------------------------------------------- http mode
 
 const cache = new Map<string, { at: number; value: Promise<unknown> }>();
@@ -98,15 +107,29 @@ export async function getSettings(): Promise<SiteSettings> {
 }
 
 export async function getCatalog(): Promise<CatalogResponse> {
-  if (MODE === 'fixtures') return (await fx()).catalog;
-  return (await get<CatalogResponse>('/api/v1/catalog'))!;
+  const catalog = MODE === 'fixtures' ? (await fx()).catalog : (await get<CatalogResponse>('/api/v1/catalog'))!;
+  return { ...catalog, products: catalog.products.map(withPublicProductPhotos), categories: catalog.categories.map(withPublicCover) };
 }
 
 /** Published or archived product by slug; null when missing or draft (unless a valid preview token is passed). */
 export async function getProduct(slug: string, preview?: string | null): Promise<Product | null> {
-  if (MODE === 'fixtures') return (await fx()).products.get(slug) ?? null;
   const q = preview ? `?preview=${encodeURIComponent(preview)}` : '';
-  return get<Product>(`/api/v1/products/${encodeURIComponent(slug)}${q}`, { notFound: 'null', cache: !preview });
+  const item = MODE === 'fixtures'
+    ? (await fx()).products.get(slug) ?? null
+    : await get<Product>(`/api/v1/products/${encodeURIComponent(slug)}${q}`, { notFound: 'null', cache: !preview });
+  if (!item || preview) return item;
+  return {
+    ...withPublicProductPhotos(item),
+    gallery: {
+      exterior: item.gallery.exterior.filter(isRealPhoto),
+      interior: item.gallery.interior.filter(isRealPhoto),
+      detail: item.gallery.detail.filter(isRealPhoto),
+    },
+    finishes: item.finishes.map((finish) => ({ ...finish, media: photo(finish.media) })),
+    hardware: item.hardware.map((hardware) => ({ ...hardware, media: photo(hardware.media) })),
+    projects: item.projects.map(withPublicCover),
+    alternatives: item.alternatives.map((a) => ({ ...a, product: withPublicProductPhotos(a.product) })),
+  };
 }
 
 /** Cards for favourites / compare / shared lists. Unknown slugs are skipped; archived ones are returned with status "archived". */
@@ -115,9 +138,9 @@ export async function getProductsBySlugs(slugs: string[]): Promise<ProductCard[]
   if (!clean.length) return [];
   if (MODE === 'fixtures') {
     const f = await fx();
-    return clean.map((s) => f.products.get(s)).filter((p): p is Product => !!p).map(toCard);
+    return clean.map((s) => f.products.get(s)).filter((p): p is Product => !!p).map(toCard).map(withPublicProductPhotos);
   }
-  return (await get<ProductCard[]>(`/api/v1/products?slugs=${clean.join(',')}`)) ?? [];
+  return ((await get<ProductCard[]>(`/api/v1/products?slugs=${clean.join(',')}`)) ?? []).map(withPublicProductPhotos);
 }
 
 export async function getCategory(slug: string): Promise<Category | null> {
@@ -126,36 +149,53 @@ export async function getCategory(slug: string): Promise<Category | null> {
 }
 
 export async function getServices(): Promise<Service[]> {
-  if (MODE === 'fixtures') return (await fx()).services;
-  return (await get<Service[]>('/api/v1/services')) ?? [];
+  const items = MODE === 'fixtures' ? (await fx()).services : (await get<Service[]>('/api/v1/services')) ?? [];
+  return items.map(withPublicCover);
 }
 
 export async function getService(slug: string, preview?: string | null): Promise<Service | null> {
-  if (MODE === 'fixtures') return (await fx()).services.find((s) => s.slug === slug) ?? null;
   const q = preview ? `?preview=${encodeURIComponent(preview)}` : '';
-  return get<Service>(`/api/v1/services/${encodeURIComponent(slug)}${q}`, { notFound: 'null', cache: !preview });
+  const item = MODE === 'fixtures'
+    ? (await fx()).services.find((s) => s.slug === slug) ?? null
+    : await get<Service>(`/api/v1/services/${encodeURIComponent(slug)}${q}`, { notFound: 'null', cache: !preview });
+  return item && !preview ? withPublicCover(item) : item;
 }
 
 export async function getProjects(): Promise<ProjectCard[]> {
-  if (MODE === 'fixtures') return (await fx()).projects.map(toProjectCard);
-  return (await get<ProjectCard[]>('/api/v1/projects')) ?? [];
+  const items = MODE === 'fixtures' ? (await fx()).projects.map(toProjectCard) : (await get<ProjectCard[]>('/api/v1/projects')) ?? [];
+  return items.map(withPublicCover);
 }
 
 export async function getProject(slug: string, preview?: string | null): Promise<Project | null> {
-  if (MODE === 'fixtures') return (await fx()).projects.find((p) => p.slug === slug) ?? null;
   const q = preview ? `?preview=${encodeURIComponent(preview)}` : '';
-  return get<Project>(`/api/v1/projects/${encodeURIComponent(slug)}${q}`, { notFound: 'null', cache: !preview });
+  const item = MODE === 'fixtures'
+    ? (await fx()).projects.find((p) => p.slug === slug) ?? null
+    : await get<Project>(`/api/v1/projects/${encodeURIComponent(slug)}${q}`, { notFound: 'null', cache: !preview });
+  if (!item || preview) return item;
+  return {
+    ...withPublicCover(item),
+    before: item.before.filter(isRealPhoto),
+    after: item.after.filter(isRealPhoto),
+    product: item.product && withPublicProductPhotos(item.product),
+  };
 }
 
 export async function getArticles(): Promise<ArticleCard[]> {
-  if (MODE === 'fixtures') return (await fx()).articles.map(toArticleCard);
-  return (await get<ArticleCard[]>('/api/v1/articles')) ?? [];
+  const items = MODE === 'fixtures' ? (await fx()).articles.map(toArticleCard) : (await get<ArticleCard[]>('/api/v1/articles')) ?? [];
+  return items.map(withPublicCover);
 }
 
 export async function getArticle(slug: string, preview?: string | null): Promise<Article | null> {
-  if (MODE === 'fixtures') return (await fx()).articles.find((a) => a.slug === slug) ?? null;
   const q = preview ? `?preview=${encodeURIComponent(preview)}` : '';
-  return get<Article>(`/api/v1/articles/${encodeURIComponent(slug)}${q}`, { notFound: 'null', cache: !preview });
+  const item = MODE === 'fixtures'
+    ? (await fx()).articles.find((a) => a.slug === slug) ?? null
+    : await get<Article>(`/api/v1/articles/${encodeURIComponent(slug)}${q}`, { notFound: 'null', cache: !preview });
+  if (!item || preview) return item;
+  return {
+    ...withPublicCover(item),
+    body: item.body.filter((block) => block.type !== 'figure' || isRealPhoto(block.media)),
+    relatedProducts: item.relatedProducts.map(withPublicProductPhotos),
+  };
 }
 
 export async function getReviews(): Promise<Review[]> {

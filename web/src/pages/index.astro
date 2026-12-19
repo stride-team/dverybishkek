@@ -6,12 +6,11 @@ import {
 import { localBusinessLd, websiteLd } from '~/lib/seo';
 import { som, plural } from '~/lib/format';
 import { routes } from '~/lib/routes';
+import { studioDoors } from '~/lib/studio-doors';
 import type { ProductCard, Project } from '~/lib/types';
-import { avifSrcset } from '~/components/content/util';
 import Hero from '~/components/home/Hero.astro';
 import WhereDoor from '~/components/home/WhereDoor.astro';
-import Models from '~/components/home/Models.astro';
-import BothSides from '~/components/home/BothSides.astro';
+import StudioGallery from '~/components/catalog/StudioGallery.astro';
 import PriceBreakdown from '~/components/home/PriceBreakdown.astro';
 import Construction from '~/components/home/Construction.astro';
 import Installed from '~/components/home/Installed.astro';
@@ -25,8 +24,7 @@ const [settings, catalog, services, articles, projectCards, reviews] = await Pro
   getSettings(), getCatalog(), getServices(), getArticles(), getProjects(), getReviews(),
 ]);
 
-const withPhoto = catalog.products.filter((p) => p.cover);
-const heroModels = withPhoto.slice(0, 3);
+const heroModels = studioDoors.slice(0, 3);
 const priceFrom = catalog.linePriceFromSom ?? settings.linePriceFromSom;
 
 // «Куда нужна дверь»
@@ -58,14 +56,14 @@ const hasPrice = !!priceProduct && (priceProduct.priceIncludes.length || pricePr
 const showConstruction = settings.mode === 'demo' && !!priceProduct && priceProduct.specs.length > 0;
 
 // projects
-const projects = (await Promise.all(projectCards.slice(0, 2).map((p) => getProject(p.slug)))).filter((p): p is Project => !!p);
+const projects = (await Promise.all(projectCards.filter((p) => !p.isDemo || p.cover).slice(0, 2).map((p) => getProject(p.slug)))).filter((p): p is Project => !!p);
 
 // workshop photo
 const workshop = (services.find((s) => s.slug === 'zamer')?.cover ?? services.find((s) => s.cover)?.cover ?? articles.find((a) => a.cover)?.cover) ?? null;
 
 const first = heroModels[0]?.cover ?? null;
-const avif = avifSrcset(first);
-const preloadImage = first && avif ? { srcset: avif, sizes: '(min-width: 1024px) 40vw, 100vw', type: 'image/avif' } : null;
+const webp = first?.variants.map(({ url, width }) => `${url} ${width}w`).join(', ');
+const preloadImage = webp ? { srcset: webp, sizes: '(min-width: 1024px) 40vw, 100vw', type: 'image/webp' } : null;
 
 const priceTxt = priceFrom ? ` — от ${som(priceFrom).replace(/\u202f/g, ' ')} сом` : '';
 const title = `Входные двери в Бишкеке на заказ${priceTxt} | GAUS`;
@@ -81,9 +79,8 @@ const description = `Бронированные входные двери GAUS �
   jsonLd={[localBusinessLd(settings), websiteLd(settings)]}
 >
   <Hero settings={settings} models={heroModels} priceFrom={priceFrom} />
+  <StudioGallery preview />
   {(apartment || house) && <WhereDoor apartment={apartment} house={house} showCustom={showCustom} />}
-  {heroModels.length > 0 && <Models models={heroModels} />}
-  {sidesCard && <BothSides product={sidesCard} />}
   {hasPrice && priceProduct && <PriceBreakdown product={priceProduct} priceFrom={priceFrom} demo={priceProduct.isDemo} />}
   {showConstruction && priceProduct && <Construction specs={priceProduct.specs} name={priceProduct.name} />}
   {projects.length > 0 && <Installed projects={projects} />}

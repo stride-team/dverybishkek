@@ -15,6 +15,7 @@ import ProductGrid from '~/components/catalog/ProductGrid.astro';
 import Pagination from '~/components/catalog/Pagination.astro';
 import JsFlag from '~/components/catalog/JsFlag.astro';
 import EmptyCatalog from '~/components/catalog/EmptyCatalog.astro';
+import StudioGallery from '~/components/catalog/StudioGallery.astro';
 
 const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
 const state = parseQuery(Astro.url.searchParams, catalog.facets);
@@ -81,6 +82,7 @@ const first = paged.items[0]?.cover;
       <p class="accent cat__accent">По вашим размерам</p>
     </div>
 
+    {!Astro.url.search && <div class="cat__studio"><StudioGallery /></div>}
     {isEmpty ? <EmptyCatalog /> : <>
     <div class="cat__bar">
       <nav class="tabs" aria-label="Разделы каталога">
@@ -160,6 +162,7 @@ const first = paged.items[0]?.cover;
   .cat__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-6); flex-wrap: wrap; }
   .cat__h1 { margin: 0; }
   .cat__accent { margin: 0; font-size: clamp(1.375rem, 1rem + 1.5vw, 2.25rem); color: var(--ink-2); }
+  .cat__studio { margin-block: var(--s-8) var(--s-16); }
   .cat__intro { margin-top: var(--s-3); max-width: 92ch; color: var(--ink-2); font-size: var(--t-body); }
 
   .cat__bar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-6); margin-top: var(--s-3); border-bottom: 1px solid var(--line); }

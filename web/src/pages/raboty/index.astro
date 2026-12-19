@@ -49,7 +49,7 @@ const tabs = [
         {items.map((p, i) => (
           <li class:list={['rb__item', `rb__item--${i % 4}`]}>
             <a href={routes.project(p.slug)}>
-              <span class="rb__ph">{p.cover && <Picture media={p.cover} sizes="(min-width: 1024px) 40vw, 100vw" position={framePos(p.cover)} priority={i === 0} />}</span>
+              {p.cover && <span class="rb__ph"><Picture media={p.cover} sizes="(min-width: 1024px) 40vw, 100vw" position={framePos(p.cover)} priority={i === 0} /></span>}
               <span class="rb__t h3">{p.title}</span>
               <span class="rb__m">{objectTypeLabel[p.objectType]}{p.area ? ` · ${p.area}` : ''}{p.year ? ` · ${p.year}` : ''}{p.productName ? ` · ${p.productName}` : ''}</span>
             </a>
