@@ -6,8 +6,7 @@ import {
 import { localBusinessLd, websiteLd } from '~/lib/seo';
 import { som, plural } from '~/lib/format';
 import { routes } from '~/lib/routes';
-import { studioDoors } from '~/lib/studio-doors';
-import type { ProductCard, Project } from '~/lib/types';
+import type { Media, ProductCard, Project } from '~/lib/types';
 import Hero from '~/components/home/Hero.astro';
 import WhereDoor from '~/components/home/WhereDoor.astro';
 import StudioGallery from '~/components/catalog/StudioGallery.astro';
@@ -24,7 +23,6 @@ const [settings, catalog, services, articles, projectCards, reviews] = await Pro
   getSettings(), getCatalog(), getServices(), getArticles(), getProjects(), getReviews(),
 ]);
 
-const heroModels = studioDoors.slice(0, 3);
 const priceFrom = catalog.linePriceFromSom ?? settings.linePriceFromSom;
 
 // «Куда нужна дверь»
@@ -61,9 +59,21 @@ const projects = (await Promise.all(projectCards.filter((p) => !p.isDemo || p.co
 // workshop photo
 const workshop = (services.find((s) => s.slug === 'zamer')?.cover ?? services.find((s) => s.cover)?.cover ?? articles.find((a) => a.cover)?.cover) ?? null;
 
-const first = heroModels[0]?.cover ?? null;
-const webp = first?.variants.map(({ url, width }) => `${url} ${width}w`).join(', ');
-const preloadImage = webp ? { srcset: webp, sizes: '(min-width: 1024px) 40vw, 100vw', type: 'image/webp' } : null;
+const heroImage: Media = {
+  id: 'steel-doors-campaign',
+  alt: 'Две стальные двери GAUS с остеклением в тёплом студийном свете',
+  width: 1120,
+  height: 1400,
+  src: '/brand/steel-doors-campaign.jpg',
+  variants: [520, 840, 1120].map((width) => ({
+    width, height: width * 5 / 4, format: 'webp', url: `/brand/steel-doors-campaign-${width}.webp`,
+  })),
+  color: null,
+  frame: null,
+  isDemo: false,
+};
+const heroSizes = '(min-width: 1760px) 922px, (min-width: 1024px) 52vw, (min-width: 640px) 91vw, 100vw';
+const heroSrcset = heroImage.variants.map(({ url, width }) => `${url} ${width}w`).join(', ');
 
 const priceTxt = priceFrom ? ` — от ${som(priceFrom).replace(/\u202f/g, ' ')} сом` : '';
 const title = `Входные двери в Бишкеке на заказ${priceTxt} | GAUS`;
@@ -72,13 +82,11 @@ const description = `Бронированные входные двери GAUS �
 <Base
   title={title}
   description={description}
-  headerVariant="home"
-  preloadAccent
-  preloadImage={preloadImage}
-  ogImage={first}
+  preloadImage={{ srcset: heroSrcset, sizes: heroSizes, type: 'image/webp' }}
+  ogImage={heroImage}
   jsonLd={[localBusinessLd(settings), websiteLd(settings)]}
 >
-  <Hero settings={settings} models={heroModels} priceFrom={priceFrom} />
+  <Hero image={heroImage} imageSizes={heroSizes} priceFrom={priceFrom} />
   <StudioGallery preview />
   {(apartment || house) && <WhereDoor apartment={apartment} house={house} showCustom={showCustom} />}
   {hasPrice && priceProduct && <PriceBreakdown product={priceProduct} priceFrom={priceFrom} demo={priceProduct.isDemo} />}
