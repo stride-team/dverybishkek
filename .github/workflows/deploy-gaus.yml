@@ -1,0 +1,50 @@
+name: Deploy GAUS to Stride
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gaus312-production
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Stride deployment prerequisites
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          test "$DEPLOY_HOST" = 65.108.95.128
+          test -n "$DEPLOY_USER"
+          test -n "$DEPLOY_SSH_KEY"
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          chmod 700 "$ssh_dir"
+          (umask 077; printf '%s\n' "$DEPLOY_SSH_KEY" > "$ssh_dir/key")
+          printf '%s\n' '65.108.95.128 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK1b4oV26hOtJ6PY5n9A+eshdNriNHUWJMwpjEeAEBOY' > "$ssh_dir/known_hosts"
+          ssh -T -i "$ssh_dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$ssh_dir/known_hosts" \
+            -o ConnectTimeout=12 "$DEPLOY_USER@$DEPLOY_HOST" 'bash -s' <<'REMOTE'
+          set -euo pipefail
+          for tool in docker named-checkconf named-checkzone rndc pdnsutil nsd-checkconf dig; do
+            if command -v "$tool" >/dev/null; then printf 'available: %s\n' "$tool"; fi
+          done
+          docker compose version
+          docker network inspect proxy --format 'Shared proxy: {{.Name}}'
+          test -w /opt/traefik/dynamic && echo 'Traefik routes writable'
+          for path in /opt/gaus312 /opt/gaus /opt/dverybishkek /opt/traefik/dynamic/svc-gaus312-domain.yml; do
+            if test -e "$path"; then printf 'existing: %s\n' "$path"; fi
+          done
+          for service in named bind9 pdns nsd knot; do
+            if systemctl is-active --quiet "$service"; then printf 'DNS service: %s\n' "$service"; fi
+          done
+          ss -H -luntp 'sport = :53' | sed -n 's/.*users:(("\([[:alnum:]_.-]*\)".*/DNS listener: \1/p' | sort -u
+          docker ps --format '{{.Names}} {{.Image}}' | grep -Ei 'bind9|powerdns|pdns|nsd|knot|technitium|coredns|traefik' || true
+          REMOTE
+
