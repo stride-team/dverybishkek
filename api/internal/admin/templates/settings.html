@@ -1,0 +1,32 @@
+{{define "content"}}{{$d := .Data}}{{$e := .Errors}}
+<h1>Настройки сайта</h1>
+<form method="post" action="/admin/settings"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<div class="card"><h2 style="margin-top:0">Бренд</h2><div class="grid">
+<div><label>Название</label><input type="text" name="brand" value="{{$d.S.Brand}}">{{if $e.brand}}<div class="fe">{{$e.brand}}</div>{{end}}</div>
+<div><label>Город</label><input type="text" name="city" value="{{$d.S.City}}"></div>
+<div><label>Слоган</label><input type="text" name="tagline" value="{{$d.S.Tagline}}"></div>
+<div><label>Цена линейки «от», сом</label><input type="text" name="line_price" value="{{$d.LinePrice}}">{{if $e.line_price}}<div class="fe">{{$e.line_price}}</div>{{end}}</div>
+</div></div>
+<div class="card"><h2 style="margin-top:0">Менеджеры</h2>
+<table class="rows" id="t-mgr"><thead><tr><th>Имя</th><th>Телефон</th><th>Как показывать</th></tr></thead><tbody>
+{{range $d.Managers}}<tr><td><input type="text" name="mgr_name" value="{{.Name}}"></td><td><input type="text" name="mgr_phone" value="{{.Phone}}" placeholder="0551 75 45 43"></td><td><input type="text" name="mgr_display" value="{{.Display}}" placeholder="заполнится само"></td></tr>{{end}}
+</tbody></table>{{if $e.managers}}<div class="fe">{{$e.managers}}</div>{{end}}
+<p><button type="button" class="btn ghost sm" data-add-row="t-mgr">Добавить менеджера</button></p></div>
+<div class="card"><h2 style="margin-top:0">Контакты</h2><div class="grid">
+<div><label>WhatsApp (цифры с кодом страны; пусто — кнопки WhatsApp нет)</label><input type="text" name="whatsapp" value="{{deref $d.S.WhatsApp}}" placeholder="996555000000">{{if $e.whatsapp}}<div class="fe">{{$e.whatsapp}}</div>{{end}}</div>
+<div><label>Часы работы (пусто — не показываются)</label><input type="text" name="hours" value="{{deref $d.S.Hours}}"></div>
+<div><label>Instagram</label><input type="text" name="instagram" value="{{deref $d.S.Instagram}}">{{if $e.instagram}}<div class="fe">{{$e.instagram}}</div>{{end}}</div>
+<div><label>2ГИС</label><input type="text" name="two_gis" value="{{deref $d.S.TwoGis}}">{{if $e.two_gis}}<div class="fe">{{$e.two_gis}}</div>{{end}}</div>
+</div></div>
+<div class="card"><h2 style="margin-top:0">Адрес</h2>
+<p><label>Адрес</label><input type="text" name="address_text" value="{{$d.S.Address.Text}}"></p>
+<p class="checks"><label><input type="checkbox" name="address_confirmed" value="1" {{if $d.S.Address.Confirmed}}checked{{end}}> Адрес и вход подтверждены GAUS (иначе на сайте «адрес уточняйте у менеджера»)</label></p>
+<p><label>Примечание к адресу</label><textarea name="address_note" style="min-height:60px">{{deref $d.S.Address.Note}}</textarea></p>
+<div class="grid"><div><label>Широта (только когда подтверждена)</label><input type="text" name="lat" value="{{index $d.LatLng 0}}"></div><div><label>Долгота</label><input type="text" name="lng" value="{{index $d.LatLng 1}}"></div></div>{{if $e.geo}}<div class="fe">{{$e.geo}}</div>{{end}}</div>
+<div class="card"><h2 style="margin-top:0">Вопросы на главной</h2>
+<table class="rows" id="t-hfaq"><thead><tr><th>Вопрос</th><th>Ответ</th></tr></thead><tbody>
+{{range $d.Faq}}<tr><td><input type="text" name="faq_q" value="{{.Q}}"></td><td><textarea name="faq_a" style="min-height:44px">{{.A}}</textarea></td></tr>{{end}}
+</tbody></table><p><button type="button" class="btn ghost sm" data-add-row="t-hfaq">Добавить вопрос</button></p></div>
+<div class="bar"><button class="btn brass">Сохранить</button></div></form>
+{{end}}
+{{template "layout" .}}

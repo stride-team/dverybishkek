@@ -1,0 +1,168 @@
+{{define "mediaSelect"}}{{/* args: name, current(string), opts */}}
+<select name="{{.Name}}"><option value="">— нет —</option>{{range .Opts}}<option value="{{.ID}}" {{if eq $.Cur .ID}}selected{{end}}>{{.Label}}</option>{{end}}</select>
+{{end}}
+{{define "content"}}
+{{$d := .Data}}{{$p := $d.P}}{{$e := .Errors}}
+<div class="row" style="justify-content:space-between">
+<h1>{{if $d.IsNew}}Новая модель{{else}}{{$p.Name}}{{end}}</h1>
+<div class="row">
+{{if not $d.IsNew}}<span class="tag {{$p.Status}}">{{statusRu $p.Status}}</span>{{if $p.IsDemo}}<span class="tag demo">демо</span>{{end}}
+<a class="btn ghost" target="_blank" rel="noopener" href="{{$d.PreviewURL}}">Предпросмотр</a>{{end}}
+</div></div>
+{{if $e.slug}}<div class="err">{{$e.slug}}</div>{{end}}{{with index $e "_"}}<div class="err">{{.}}</div>{{end}}{{if $e.upload}}<div class="err">{{$e.upload}}</div>{{end}}{{if $e.variants}}<div class="err">{{$e.variants}}</div>{{end}}
+
+<form method="post" enctype="multipart/form-data" action="{{if $d.IsNew}}/admin/products{{else}}/admin/products/{{$p.ID}}{{end}}">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+
+<div class="card"><h2 style="margin-top:0">Основное</h2>
+<div class="grid">
+<div><label>Адрес на сайте (латиница){{if not $d.IsNew}} — не меняется{{end}}</label>
+<input type="text" name="slug" value="{{$p.Slug}}" {{if not $d.IsNew}}readonly{{else}}required pattern="[a-z0-9]+(-[a-z0-9]+)*"{{end}} placeholder="gran-g01"><div class="hint">/catalog/{{if $p.Slug}}{{$p.Slug}}{{else}}…{{end}}/</div></div>
+<div><label>Название</label><input type="text" name="name" value="{{$p.Name}}" required>{{if $e.name}}<div class="fe">{{$e.name}}</div>{{end}}</div>
+<div><label>Артикул</label><input type="text" name="sku" value="{{$p.SKU}}" placeholder="G-01"></div>
+<div><label>Тип</label><input type="text" name="kind" value="{{$p.Kind}}"></div>
+<div><label>Короткая подпись для карточки</label><input type="text" name="tagline" value="{{$p.Tagline}}" placeholder="Графит / Рельеф"></div>
+<div><label>Порядок в каталоге</label><input type="number" name="sort_order" value="{{$p.SortOrder}}"></div>
+</div>
+<p><label>Описание (один абзац)</label><textarea name="lead">{{$p.Lead}}</textarea>{{if $e.lead}}<span class="fe">{{$e.lead}}</span>{{end}}</p>
+<p><label>История модели (абзацы через пустую строку)</label><textarea name="story">{{$d.StoryText}}</textarea></p>
+<div class="checks"><label style="display:block">Назначение</label>
+{{range $d.Purposes}}<label><input type="checkbox" name="purposes" value="{{.Value}}" {{if has $p.Purposes .Value}}checked{{end}}> {{.Label}}</label>{{end}}
+{{if $e.purposes}}<div class="fe">{{$e.purposes}}</div>{{end}}</div>
+{{if $d.IsNew}}<p class="checks"><label><input type="checkbox" name="is_demo" value="1"> Демо-запись (не показывается в режиме public)</label></p>{{end}}
+</div>
+
+<div class="card"><h2 style="margin-top:0">Цена</h2>
+<div class="grid">
+<div><label>Базовая цена, сом (пусто — «по запросу»)</label><input type="text" inputmode="numeric" name="price" value="{{price $p.PriceSom}}">{{if $e.price}}<div class="fe">{{$e.price}}</div>{{end}}</div>
+<div><label>Вид цены</label><select name="price_kind"><option value="from" {{if ne $p.PriceKind "exact"}}selected{{end}}>от</option><option value="exact" {{if eq $p.PriceKind "exact"}}selected{{end}}>точная</option></select></div>
+</div>
+<p class="hint">Точная цена подтверждённого варианта попадает в разметку Offer. Если цена не подтверждена — оставьте пустой.</p>
+<div class="grid">
+<div><label>В базовой цене (по строке)</label><textarea name="price_includes">{{lines $p.PriceIncludes}}</textarea></div>
+<div><label>Оплачивается отдельно (по строке)</label><textarea name="price_extras">{{lines $p.PriceExtras}}</textarea></div>
+<div><label>Что влияет на цену (по строке)</label><textarea name="price_factors">{{lines $p.PriceFactors}}</textarea></div>
+</div></div>
+
+<div class="card"><h2 style="margin-top:0">Фильтры каталога</h2>
+{{range $d.Facets}}{{$k := .Key}}<div class="checks"><label style="display:block">{{.Label}}</label>
+{{range .Values}}<label><input type="checkbox" name="facet_{{$k}}" value="{{.Slug}}" {{if has (index $p.Facets $k) .Slug}}checked{{end}}> {{.Label}}</label>{{end}}</div>{{end}}
+</div>
+
+<div class="card"><h2 style="margin-top:0">Размеры и схема двери</h2>
+<div class="grid">
+<div><label>Ширина от, мм</label><input type="number" name="w_min" value="{{if $d.Size.WidthMinMm}}{{$d.Size.WidthMinMm}}{{end}}"></div>
+<div><label>Ширина до, мм</label><input type="number" name="w_max" value="{{if $d.Size.WidthMaxMm}}{{$d.Size.WidthMaxMm}}{{end}}"></div>
+<div><label>Высота от, мм</label><input type="number" name="h_min" value="{{if $d.Size.HeightMinMm}}{{$d.Size.HeightMinMm}}{{end}}"></div>
+<div><label>Высота до, мм</label><input type="number" name="h_max" value="{{if $d.Size.HeightMaxMm}}{{$d.Size.HeightMaxMm}}{{end}}"></div>
+</div>{{if $e.sizes}}<div class="fe">{{$e.sizes}}</div>{{end}}
+<p class="checks"><label><input type="checkbox" name="ev_on" value="1" {{if $d.EvOn}}checked{{end}}> Показывать схему двери (для моделей без фото)</label></p>
+<div class="grid">
+<div><label>Полотно</label><select name="ev_leaf">{{range $d.Leafs}}<option value="{{.Value}}" {{if eq $d.Ev.Leaf .Value}}selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+<div><label>Цвет полотна</label><input type="text" name="ev_leaf_color" value="{{$d.Ev.LeafColor}}"></div>
+<div><label>Цвет коробки</label><input type="text" name="ev_frame_color" value="{{$d.Ev.FrameColor}}"></div>
+<div><label>Ручка</label><select name="ev_handle">{{range $d.Handles}}<option value="{{.Value}}" {{if eq $d.Ev.Handle .Value}}selected{{end}}>{{.Label}}</option>{{end}}</select></div>
+<div><label>Цвет ручки</label><input type="text" name="ev_handle_color" value="{{$d.Ev.HandleColor}}"></div>
+<div><label>Петли снаружи</label><select name="ev_hinge"><option value="left" {{if eq $d.Ev.Hinge "left"}}selected{{end}}>слева</option><option value="right" {{if eq $d.Ev.Hinge "right"}}selected{{end}}>справа</option></select></div>
+<div><label>Акцентный цвет (необязательно)</label><input type="text" name="ev_accent" value="{{deref $d.Ev.AccentColor}}"></div>
+</div>{{if $e.elevation}}<div class="fe">{{$e.elevation}}</div>{{end}}</div>
+
+<div class="card"><h2 style="margin-top:0">Отделки</h2>
+<p class="hint">Код — латиница и дефисы, уникален внутри модели. Образец — цвет #RRGGBB.</p>
+<table class="rows" id="t-fin"><thead><tr><th>Код</th><th>Сторона</th><th>Название</th><th>Образец</th><th>Материал</th><th>Описание</th><th>Фото отделки</th></tr></thead><tbody>
+{{range $i, $f := $d.Fin}}<tr>
+<td><input type="text" name="fin_id" value="{{$f.ID}}" size="10"></td>
+<td><select name="fin_side"><option value="exterior" {{if eq $f.Side "exterior"}}selected{{end}}>снаружи</option><option value="interior" {{if eq $f.Side "interior"}}selected{{end}}>изнутри</option></select></td>
+<td><input type="text" name="fin_name" value="{{$f.Name}}">{{with index $e (printf "finish.%d" $i)}}<div class="fe">{{.}}</div>{{end}}</td>
+<td><input type="text" name="fin_swatch" value="{{if $f.Swatch}}{{$f.Swatch}}{{else}}#888888{{end}}" size="8"></td>
+<td><input type="text" name="fin_material" value="{{deref $f.Material}}"></td>
+<td><input type="text" name="fin_desc" value="{{deref $f.Description}}"></td>
+<td>{{template "mediaSelect" (dict3 "fin_media" (deref $f.MediaID) $d.MediaOpts)}}</td></tr>{{end}}
+</tbody></table><p><button type="button" class="btn ghost sm" data-add-row="t-fin">Добавить отделку</button></p></div>
+
+<div class="card"><h2 style="margin-top:0">Варианты (совместимые сочетания) и цены</h2>
+<p class="hint">Выбрать на сайте можно только сочетания из этого списка. Пустая цена — «по запросу».</p>
+<table class="rows" id="t-var"><thead><tr><th>Код</th><th>Снаружи (код)</th><th>Изнутри (код)</th><th>Артикул</th><th>Цена, сом</th><th>Вид</th><th>Основной</th></tr></thead><tbody>
+{{range $i, $v := $d.Var}}<tr>
+<td><input type="text" name="var_id" value="{{$v.ID}}" size="12"></td>
+<td><input type="text" name="var_ext" value="{{$v.Ext}}" size="12">{{with index $e (printf "variant.%d" $i)}}<div class="fe">{{.}}</div>{{end}}</td>
+<td><input type="text" name="var_int" value="{{$v.Int}}" size="12"></td>
+<td><input type="text" name="var_sku" value="{{deref $v.SKU}}" size="8"></td>
+<td><input type="text" inputmode="numeric" name="var_price" value="{{price $v.PriceSom}}" size="9"></td>
+<td><select name="var_kind"><option value="from" {{if ne $v.PriceKind "exact"}}selected{{end}}>от</option><option value="exact" {{if eq $v.PriceKind "exact"}}selected{{end}}>точная</option></select></td>
+<td><input type="radio" name="var_default" value="{{$v.ID}}" {{if $v.IsDefault}}checked{{end}}></td></tr>{{end}}
+</tbody></table><p class="hint">Чтобы отметить основной вариант у новой строки, сначала сохраните модель.</p>
+<p><button type="button" class="btn ghost sm" data-add-row="t-var">Добавить вариант</button></p></div>
+
+<div class="card"><h2 style="margin-top:0">Характеристики</h2>
+<table class="rows" id="t-spec"><thead><tr><th>Группа</th><th>Параметр</th><th>Значение</th></tr></thead><tbody>
+{{range $d.Specs}}<tr><td><input type="text" name="spec_group" value="{{.Group}}" placeholder="Полотно"></td><td><input type="text" name="spec_label" value="{{.Label}}"></td><td><input type="text" name="spec_value" value="{{.Value}}"></td></tr>{{end}}
+</tbody></table><p><button type="button" class="btn ghost sm" data-add-row="t-spec">Добавить строку</button></p></div>
+
+<div class="card"><h2 style="margin-top:0">Фурнитура</h2>
+<table class="rows" id="t-hw"><thead><tr><th>Название</th><th>Описание</th><th>Фото</th></tr></thead><tbody>
+{{range $d.HW}}<tr><td><input type="text" name="hw_name" value="{{.Name}}"></td><td><input type="text" name="hw_desc" value="{{deref .Description}}"></td>
+<td>{{template "mediaSelect" (dict3 "hw_media" (deref .MediaID) $d.MediaOpts)}}</td></tr>{{end}}
+</tbody></table><p><button type="button" class="btn ghost sm" data-add-row="t-hw">Добавить</button></p></div>
+
+<div class="card"><h2 style="margin-top:0">Условия и гарантия</h2>
+<p class="hint">Только подтверждённые условия. Если ничего не подтверждено, раздел на сайте скрывается.</p>
+<table class="rows" id="t-term"><thead><tr><th>Условие</th><th>Значение</th></tr></thead><tbody>
+{{range $d.Terms}}<tr><td><input type="text" name="term_label" value="{{.Label}}" placeholder="Срок изготовления"></td><td><input type="text" name="term_value" value="{{.Value}}"></td></tr>{{end}}
+</tbody></table><p><button type="button" class="btn ghost sm" data-add-row="t-term">Добавить условие</button></p>
+<p><label>Гарантия</label><textarea name="warranty">{{deref $p.Warranty}}</textarea></p></div>
+
+<div class="card"><h2 style="margin-top:0">Вопросы и ответы</h2>
+<table class="rows" id="t-faq"><thead><tr><th>Вопрос</th><th>Ответ</th></tr></thead><tbody>
+{{range $d.Faq}}<tr><td><input type="text" name="faq_q" value="{{.Q}}"></td><td><textarea name="faq_a" style="min-height:44px">{{.A}}</textarea></td></tr>{{end}}
+</tbody></table><p><button type="button" class="btn ghost sm" data-add-row="t-faq">Добавить вопрос</button></p></div>
+
+<div class="card"><h2 style="margin-top:0">Альтернативы</h2>
+<p class="hint">Показываются на странице снятой с публикации модели и в блоке «похожие». На сайт попадают только опубликованные.</p>
+<datalist id="dl-prod">{{range $d.Others}}<option value="{{.Slug}}">{{.Title}}</option>{{end}}</datalist>
+<table class="rows" id="t-alt"><thead><tr><th>Модель (адрес)</th><th>Чем отличается — одно предложение</th></tr></thead><tbody>
+{{range $d.Alts}}<tr><td><input type="text" name="alt_slug" list="dl-prod" value="{{.Slug}}"></td><td><input type="text" name="alt_diff" value="{{.Difference}}"></td></tr>{{end}}
+</tbody></table><p><button type="button" class="btn ghost sm" data-add-row="t-alt">Добавить</button></p></div>
+
+<div class="card"><h2 style="margin-top:0">Обложки</h2>
+<div class="grid">
+<div><label>Обложка снаружи</label>{{template "mediaSelect" (dict3 "cover_media" (deref $p.CoverMedia) $d.MediaOpts)}}</div>
+<div><label>Обложка изнутри</label>{{template "mediaSelect" (dict3 "cover_interior_media" (deref $p.CoverInteriorMedia) $d.MediaOpts)}}</div>
+</div></div>
+
+<div class="card"><h2 style="margin-top:0">Фото по ракурсам</h2>
+<p class="hint">Рамка — прямоугольник двери в кадре, четыре числа от 0 до 1 (x, y, ширина, высота). Она нужна, чтобы совместить стороны двери. Порядок — по числу в колонке «№».</p>
+{{if $d.Photos}}<table class="rows"><thead><tr><th></th><th>Ракурс</th><th>Описание (alt)</th><th>Рамка x</th><th>y</th><th>ш</th><th>в</th><th>№</th><th>Убрать</th></tr></thead><tbody>
+{{range $i, $ph := $d.Photos}}<tr>
+<td><input type="hidden" name="ph_media" value="{{$ph.MediaID}}">{{if $ph.Media}}<img class="thumb" src="{{thumb $ph.Media}}" alt="">{{end}}</td>
+<td><select name="ph_angle">{{range $d.Angles}}<option value="{{.Value}}" {{if eq $ph.Angle .Value}}selected{{end}}>{{.Label}}</option>{{end}}</select></td>
+<td><input type="text" name="ph_alt" value="{{if $ph.Media}}{{$ph.Media.Alt}}{{end}}">{{with index $e (printf "photo.%d" $i)}}<div class="fe">{{.}}</div>{{end}}</td>
+<td><input type="text" name="ph_fx" size="5" value="{{if $ph.Media}}{{frame $ph.Media.Frame "x"}}{{end}}"></td>
+<td><input type="text" name="ph_fy" size="5" value="{{if $ph.Media}}{{frame $ph.Media.Frame "y"}}{{end}}"></td>
+<td><input type="text" name="ph_fw" size="5" value="{{if $ph.Media}}{{frame $ph.Media.Frame "w"}}{{end}}"></td>
+<td><input type="text" name="ph_fh" size="5" value="{{if $ph.Media}}{{frame $ph.Media.Frame "h"}}{{end}}"></td>
+<td><input type="number" name="ph_sort" value="{{$i}}" style="width:64px"></td>
+<td><input type="checkbox" name="ph_remove" value="{{$i}}"></td></tr>{{end}}
+</tbody></table>{{else}}<p class="hint">Фото пока нет.</p>{{end}}
+<h2>Загрузить новые</h2>
+<div class="grid">
+<div><label>Ракурс</label><select name="upload_angle">{{range $d.Angles}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div>
+<div><label>Описание для всех загружаемых (alt)</label><input type="text" name="upload_alt" placeholder="Дверь «Грань» снаружи: графитовое полотно…"></div>
+<div><label>Файлы JPEG, PNG или WebP, до 20 МБ</label><input type="file" name="upload_files" multiple accept="image/jpeg,image/png,image/webp"></div>
+</div><p class="hint">Обработка (повороты, AVIF и WebP) занимает до минуты на фото.</p></div>
+
+<div class="card"><h2 style="margin-top:0">SEO</h2>
+<p><label>Заголовок страницы (title)</label><input type="text" name="seo_title" value="{{deref $p.SeoTitle}}"></p>
+<p><label>Описание (description)</label><textarea name="seo_description" style="min-height:60px">{{deref $p.SeoDescription}}</textarea></p></div>
+
+<div class="bar">
+<button class="btn" name="action" value="{{if eq $p.Status "published"}}save{{else}}draft{{end}}">{{if eq $p.Status "published"}}Сохранить{{else}}Сохранить черновик{{end}}</button>
+<button class="btn brass" name="action" value="publish">Опубликовать</button>
+{{if not $d.IsNew}}{{if eq $p.Status "published"}}<button class="btn ghost" name="action" value="unpublish">Снять с публикации</button>{{end}}
+{{if ne $p.Status "archived"}}<button class="btn ghost" name="action" value="archive" data-confirm="Отправить модель в архив? Страница ответит «снято с производства».">В архив</button>{{end}}
+<a class="btn ghost" target="_blank" rel="noopener" href="{{$d.PreviewURL}}">Предпросмотр</a>{{end}}
+</div>
+</form>
+{{if not $d.IsNew}}<form method="post" action="/admin/products/{{$p.ID}}/delete" style="margin-top:30px"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="btn danger sm" data-confirm="Удалить модель насовсем? Фото останутся в медиатеке.">Удалить модель</button></form>{{end}}
+{{end}}
+{{template "layout" .}}

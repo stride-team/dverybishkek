@@ -1,0 +1,23 @@
+{{define "content"}}{{$l := .Data}}
+<p><a href="/admin/leads">← Все заявки</a></p>
+<h1>Заявка от {{date $l.CreatedAt}}</h1>
+<div class="card"><table style="border:0">
+<tr><th>Тип</th><td>{{kindRu $l.Kind}}</td></tr>
+<tr><th>Имя</th><td>{{deref $l.Name}}</td></tr>
+<tr><th>Телефон</th><td><a href="tel:{{$l.Phone}}"><b>{{$l.Phone}}</b></a></td></tr>
+<tr><th>Объект</th><td>{{if $l.ObjectType}}{{purposeRu (deref $l.ObjectType)}}{{end}}</td></tr>
+<tr><th>Размеры</th><td>{{if $l.SizeUnknown}}не знает{{else if and $l.WidthMm $l.HeightMm}}{{derefInt $l.WidthMm}} × {{derefInt $l.HeightMm}} мм{{end}}</td></tr>
+<tr><th>Модель</th><td>{{deref $l.ProductSlug}}</td></tr>
+<tr><th>Отделка</th><td>{{deref $l.ExteriorFinish}}{{if $l.InteriorFinish}} / {{deref $l.InteriorFinish}}{{end}}</td></tr>
+<tr><th>Работа</th><td>{{deref $l.ProjectSlug}}</td></tr>
+<tr><th>Комментарий</th><td>{{deref $l.Comment}}</td></tr>
+<tr><th>Страница</th><td><code>{{$l.PagePath}}</code></td></tr>
+</table></div>
+<form method="post" action="/admin/leads/{{$l.ID}}" class="card"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<div class="grid"><div><label>Статус</label><select name="status">
+<option value="new" {{if eq $l.Status "new"}}selected{{end}}>Новая</option><option value="in_progress" {{if eq $l.Status "in_progress"}}selected{{end}}>В работе</option>
+<option value="done" {{if eq $l.Status "done"}}selected{{end}}>Готово</option><option value="spam" {{if eq $l.Status "spam"}}selected{{end}}>Спам</option></select></div></div>
+<p><label>Заметка менеджера</label><textarea name="admin_note">{{deref $l.AdminNote}}</textarea></p>
+<button class="btn brass">Сохранить</button></form>
+{{end}}
+{{template "layout" .}}

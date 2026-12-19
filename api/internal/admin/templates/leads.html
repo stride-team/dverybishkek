@@ -1,0 +1,15 @@
+{{define "content"}}{{$d := .Data}}
+<h1>Заявки</h1>
+<p class="row"><a class="btn {{if ne $d.Status ""}}ghost{{end}} sm" href="/admin/leads">Все</a>
+<a class="btn {{if ne $d.Status "new"}}ghost{{end}} sm" href="/admin/leads?status=new">Новые · {{index $d.Counts "new"}}</a>
+<a class="btn {{if ne $d.Status "in_progress"}}ghost{{end}} sm" href="/admin/leads?status=in_progress">В работе · {{index $d.Counts "in_progress"}}</a>
+<a class="btn {{if ne $d.Status "done"}}ghost{{end}} sm" href="/admin/leads?status=done">Готово · {{index $d.Counts "done"}}</a>
+<a class="btn {{if ne $d.Status "spam"}}ghost{{end}} sm" href="/admin/leads?status=spam">Спам · {{index $d.Counts "spam"}}</a></p>
+<table><tr><th>Когда</th><th>Тип</th><th>Имя</th><th>Телефон</th><th>Модель</th><th>Статус</th><th></th></tr>
+{{range $d.Items}}<tr><td>{{date .CreatedAt}}</td><td>{{kindRu .Kind}}</td><td>{{deref .Name}}</td><td>{{.Phone}}</td><td>{{deref .ProductSlug}}</td>
+<td><span class="tag {{.Status}}">{{statusRu .Status}}</span>{{if .IsDemo}} <span class="tag demo">демо</span>{{end}}</td>
+<td><a class="btn ghost sm" href="/admin/leads/{{.ID}}">Открыть</a></td></tr>
+{{else}}<tr><td colspan="7">Заявок нет</td></tr>{{end}}</table>
+{{if gt $d.Pages 1}}<p class="row">{{range seq $d.Pages}}<a class="btn {{if ne (add . 1) $d.Page}}ghost{{end}} sm" href="/admin/leads?status={{$d.Status}}&page={{add . 1}}">{{add . 1}}</a>{{end}}</p>{{end}}
+{{end}}
+{{template "layout" .}}

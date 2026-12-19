@@ -1,0 +1,21 @@
+{{define "content"}}{{$d := .Data}}{{$i := $d.Item}}{{$e := .Errors}}
+<h1>{{if $d.IsNew}}Новый отзыв{{else}}Отзыв{{end}}</h1>
+{{with index $e "_"}}<div class="err">{{.}}</div>{{end}}
+<form method="post" action="{{if $d.IsNew}}/admin/reviews{{else}}/admin/reviews/{{$i.ID}}{{end}}">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<div class="card"><div class="grid">
+<div><label>Автор</label><input type="text" name="author" value="{{$i.Author}}" required>{{if $e.author}}<div class="fe">{{$e.author}}</div>{{end}}</div>
+<div><label>Источник</label><input type="text" name="source" value="{{$i.Source}}" placeholder="Instagram, 2ГИС"></div>
+<div><label>Ссылка на источник</label><input type="text" name="source_url" value="{{deref $i.SourceURL}}">{{if $e.sourceUrl}}<div class="fe">{{$e.sourceUrl}}</div>{{end}}</div>
+<div><label>Дата</label><input type="date" name="date" value="{{index $d.Extra "date"}}"></div>
+<div><label>Порядок</label><input type="number" name="sort_order" value="{{$i.SortOrder}}"></div>
+<div><label>Статус</label><select name="status"><option value="published" {{if eq $i.Status "published"}}selected{{end}}>Опубликован</option><option value="draft" {{if eq $i.Status "draft"}}selected{{end}}>Черновик</option><option value="archived" {{if eq $i.Status "archived"}}selected{{end}}>В архиве</option></select></div>
+</div>
+<p><label>Текст</label><textarea name="text" required>{{$i.Text}}</textarea>{{if $e.text}}<span class="fe">{{$e.text}}</span>{{end}}</p>
+<p class="checks"><label><input type="checkbox" name="verified" value="1" {{if $i.Verified}}checked{{end}}> Проверен: отзыв реальный, клиент разрешил публикацию</label></p>
+{{if $d.IsNew}}<p class="checks"><label><input type="checkbox" name="is_demo" value="1"> Демо-запись</label></p>{{end}}
+</div>
+<div class="bar"><button class="btn brass">Сохранить</button></div></form>
+{{if not $d.IsNew}}<form method="post" action="/admin/reviews/{{$i.ID}}/delete" style="margin-top:30px"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="btn danger sm" data-confirm="Удалить отзыв?">Удалить</button></form>{{end}}
+{{end}}
+{{template "layout" .}}

@@ -1,0 +1,23 @@
+{{define "content"}}
+<h1>Обзор</h1>
+<p>Режим сайта: <b>{{.Data.Mode}}</b>, индексация: <b>{{if .Data.Indexable}}включена{{else}}выключена{{end}}</b></p>
+<h2>Заявки</h2>
+<div class="stats">
+<a class="stat" href="/admin/leads?status=new"><b>{{index .Data.LeadCounts "new"}}</b>новые</a>
+<a class="stat" href="/admin/leads?status=in_progress"><b>{{index .Data.LeadCounts "in_progress"}}</b>в работе</a>
+<a class="stat" href="/admin/leads?status=done"><b>{{index .Data.LeadCounts "done"}}</b>готово</a>
+<a class="stat" href="/admin/leads?status=spam"><b>{{index .Data.LeadCounts "spam"}}</b>спам</a>
+</div>
+<h2>Модели</h2>
+<div class="stats">
+<a class="stat" href="/admin/products"><b>{{index .Data.Products "published"}}</b>опубликовано</a>
+<a class="stat" href="/admin/products"><b>{{index .Data.Products "draft"}}</b>черновики</a>
+<a class="stat" href="/admin/products"><b>{{index .Data.Products "archived"}}</b>в архиве</a>
+</div>
+{{if .Data.Events}}<h2>Действия посетителей за 30 дней</h2>
+<div class="stats">{{range .Data.Events}}<div class="stat"><b>{{.Total}}</b>{{.Type}}</div>{{end}}</div>{{end}}
+{{if .Data.Audit}}<h2>Последние изменения</h2>
+<table><tr><th>Когда</th><th>Кто</th><th>Что</th></tr>
+{{range .Data.Audit}}<tr><td>{{date .At}}</td><td>{{.Email}}</td><td>{{.Action}} · {{.Entity}} {{.EntityID}}</td></tr>{{end}}</table>{{end}}
+{{end}}
+{{template "layout" .}}

@@ -1,0 +1,14 @@
+{{define "content"}}
+<div class="row" style="justify-content:space-between"><h1>{{.Title}}</h1><a class="btn brass" href="{{.Data.Base}}/new">Добавить</a></div>
+<table>
+<tr><th>Название</th><th>Адрес</th><th>Статус</th><th>Изменено</th><th></th></tr>
+{{range .Data.Items}}<tr>
+<td><a href="{{$.Data.Base}}/{{.ID}}"><b>{{.Title}}</b></a>{{if .Sub}}<br><span class="hint">{{.Sub}}</span>{{end}}</td>
+<td><code>{{.Slug}}</code></td>
+<td><span class="tag {{.Status}}">{{statusRu .Status}}</span>{{if .IsDemo}} <span class="tag demo">демо</span>{{end}}{{if and .Flag (eq $.Data.Base "/admin/services")}} <span class="tag published">подтверждено</span>{{end}}</td>
+<td>{{date .UpdatedAt}}</td>
+<td><a class="btn ghost sm" href="{{$.Data.Base}}/{{.ID}}">Открыть</a></td></tr>
+{{else}}<tr><td colspan="5">Пока пусто</td></tr>{{end}}
+</table>
+{{end}}
+{{template "layout" .}}

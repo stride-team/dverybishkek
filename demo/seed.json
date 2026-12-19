@@ -1,0 +1,503 @@
+{
+  "_comment": "DEMO content for the local showcase. Every record is stored with is_demo=true and is excluded when SITE_MODE=public. Model names, prices, specs, projects and reviews here are illustrative, not GAUS facts. Photos are the concept visualisations from GAUS_refs (split triptychs).",
+  "media": [
+    { "key": "gran-exterior", "file": "gran-exterior.jpg", "angle": "exterior", "alt": "Дверь «Грань» снаружи: графитовое полотно с вертикальным рельефом и длинной латунной ручкой в травертиновом проёме", "frame": { "x": 0.228, "y": 0.133, "w": 0.551, "h": 0.733 } },
+    { "key": "gran-interior", "file": "gran-interior.jpg", "angle": "interior", "alt": "Дверь «Грань» изнутри: светлый дуб от верхней кромки до порога, чёрная нажимная ручка", "frame": { "x": 0.247, "y": 0.108, "w": 0.539, "h": 0.760 } },
+    { "key": "gran-detail-handle", "file": "gran-detail-handle.jpg", "angle": "detail", "alt": "Крупный план: ручка-скоба оттенка латуни на матовом графитовом полотне рядом с рифлёной вставкой", "frame": null },
+    { "key": "teplo-exterior", "file": "teplo-exterior.jpg", "angle": "exterior", "alt": "Дверь «Тепло» снаружи: полотно под орех с двумя горизонтальными линиями и чёрной ручкой-скобой", "frame": { "x": 0.267, "y": 0.149, "w": 0.48, "h": 0.705 } },
+    { "key": "kontur-exterior", "file": "kontur-exterior.jpg", "angle": "exterior", "alt": "Дверь «Контур» снаружи: оливковое полотно с двумя филёнками и латунной ручкой в каменном портале", "frame": { "x": 0.25, "y": 0.142, "w": 0.508, "h": 0.722 } },
+    { "key": "workshop-measure", "file": "workshop-measure.jpg", "angle": "workshop", "alt": "Мастер проверяет угольником кромку полотна с рифлёной вставкой", "frame": null }
+  ],
+  "products": [
+    {
+      "slug": "gran-g01", "sku": "G-01", "name": "Грань", "kind": "Входная дверь", "status": "published",
+      "tagline": "Графит / Рельеф",
+      "purposes": ["house", "apartment"],
+      "price": null,
+      "cover": "gran-exterior", "coverInterior": "gran-interior",
+      "elevation": { "leaf": "fluted", "leafColor": "#2B2E2C", "frameColor": "#1B1D1C", "handle": "bar-long", "handleColor": "#C49A4C", "hinge": "left", "accentColor": null },
+      "facets": { "purpose": ["dom", "kvartira"], "color": ["grafit"], "material": ["poroshkovaya-okraska"], "construction": ["ulichnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 10,
+      "lead": "Тёмное полотно с узкой рифлёной вставкой у петель. Вертикальная ручка-скоба подчёркивает высоту двери, а со стороны прихожей рисунок светлого дуба идёт от верхней кромки до порога.",
+      "story": [
+        "«Грань» рассчитана на вход, который видно с улицы: графит спокойно смотрится на камне, штукатурке и дереве.",
+        "Отделку изнутри подбирают к прихожей отдельно — снаружи и изнутри у двери разный характер."
+      ],
+      "gallery": { "exterior": ["gran-exterior"], "interior": ["gran-interior"], "detail": ["gran-detail-handle"] },
+      "finishes": [
+        { "id": "grafit-relef", "side": "exterior", "name": "Графит и вертикальный рельеф", "swatch": "#2B2E2C", "material": "Порошковая окраска", "description": "Тёмное полотно с узкой рифлёной вставкой. Вертикальная ручка подчёркивает высоту двери.", "media": "gran-exterior" },
+        { "id": "chernyj-relef", "side": "exterior", "name": "Чёрный рельеф", "swatch": "#17181A", "material": "Порошковая окраска", "description": "Тот же рисунок в глубоком чёрном. Фото варианта готовится — показан графитовый образец.", "media": null },
+        { "id": "dub-svetlyj", "side": "interior", "name": "Светлый дуб", "swatch": "#C9A26C", "material": "МДФ, шпон", "description": "Со стороны прихожей рисунок дерева продолжается от верхней кромки до самого порога.", "media": "gran-interior" },
+        { "id": "belyj-matovyj", "side": "interior", "name": "Белый матовый", "swatch": "#ECEAE4", "material": "МДФ, плёнка", "description": "Светлая панель для минималистичной прихожей. Фото варианта готовится — показан образец дуба.", "media": null }
+      ],
+      "variants": [
+        { "id": "grafit-dub", "exteriorFinishId": "grafit-relef", "interiorFinishId": "dub-svetlyj", "sku": null, "price": null, "isDefault": true },
+        { "id": "grafit-belyj", "exteriorFinishId": "grafit-relef", "interiorFinishId": "belyj-matovyj", "sku": null, "price": null, "isDefault": false },
+        { "id": "chernyj-dub", "exteriorFinishId": "chernyj-relef", "interiorFinishId": "dub-svetlyj", "sku": null, "price": null, "isDefault": false }
+      ],
+      "hardware": [
+        { "name": "Ручка-скоба", "description": "Длинная ручка оттенка латуни на матовом полотне. На крупном плане видны фактура и крепление.", "media": "gran-detail-handle" },
+        { "name": "Нажимная ручка изнутри", "description": "Чёрная ручка и поворотник на стороне прихожей.", "media": null }
+      ],
+      "specs": [
+        { "group": "Полотно", "label": "Толщина полотна", "value": "90 мм" },
+        { "group": "Полотно", "label": "Наружный лист", "value": "Сталь 1,5 мм" },
+        { "group": "Коробка", "label": "Профиль коробки", "value": "Гнутый, 2 мм" },
+        { "group": "Замки", "label": "Основной и дополнительный", "value": "Два замка разного типа" },
+        { "group": "Уплотнение", "label": "Контуры", "value": "Три контура" },
+        { "group": "Открывание", "label": "Направление", "value": "Наружу, левое или правое" }
+      ],
+      "sizes": { "widthMinMm": 860, "widthMaxMm": 1100, "heightMinMm": 2000, "heightMaxMm": 2400 },
+      "priceIncludes": ["Полотно и коробка по размерам проёма", "Отделка снаружи и изнутри из выбранных вариантов", "Ручка-скоба и нажимная ручка", "Основной и дополнительный замок"],
+      "priceExtras": ["Демонтаж старой двери", "Доставка и подъём", "Установка и отделка откосов"],
+      "priceFactors": ["Ширина и высота проёма", "Сочетание отделок снаружи и изнутри", "Выбор замков и фурнитуры", "Дополнительные работы на объекте"],
+      "orderTerms": [
+        { "label": "Срок изготовления", "value": "Уточняется при расчёте" },
+        { "label": "Оплата", "value": "Порядок согласуется с менеджером" }
+      ],
+      "warranty": "Условия гарантии на полотно, коробку и фурнитуру менеджер назовёт вместе с расчётом.",
+      "faq": [
+        { "q": "Можно ли оставить графит снаружи и выбрать белый цвет изнутри?", "a": "Да, это совместимое сочетание. Чёрный рельеф снаружи сейчас сочетается только со светлым дубом." },
+        { "q": "Подойдёт ли «Грань» для квартиры?", "a": "Да. Для подъезда менеджер подберёт комплектацию без уличного утепления." }
+      ],
+      "alternatives": [
+        { "slug": "teplo-t02", "difference": "Тёплый орех вместо графита и горизонтальные линии вместо рельефа" },
+        { "slug": "kontur-k03", "difference": "Классические филёнки и оливковый цвет для фасада со старым камнем" }
+      ],
+      "seo": { "title": "Входная дверь «Грань» G-01 — графит и светлый дуб | GAUS", "description": "Бронированная дверь «Грань» G-01: графит с рельефом снаружи, светлый дуб изнутри. Две стороны двери, комплектация и расчёт по размерам. GAUS, Бишкек." }
+    },
+    {
+      "slug": "teplo-t02", "sku": "T-02", "name": "Тепло", "kind": "Входная дверь", "status": "published",
+      "tagline": "Орех / Горизонтальные линии",
+      "purposes": ["house"],
+      "price": null,
+      "cover": "teplo-exterior", "coverInterior": null,
+      "elevation": { "leaf": "grooves-h", "leafColor": "#7A4A2A", "frameColor": "#151617", "handle": "bar-long", "handleColor": "#151617", "hinge": "left", "accentColor": null },
+      "facets": { "purpose": ["dom"], "color": ["orekh"], "material": ["mdf-shpon"], "construction": ["ulichnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 20,
+      "lead": "Полотно под орех с двумя тонкими горизонтальными линиями и чёрной ручкой-скобой. Дерево делает вход теплее даже в светлом минималистичном фасаде.",
+      "story": ["Горизонтальные линии визуально расширяют проём и хорошо работают на широких дверях."],
+      "gallery": { "exterior": ["teplo-exterior"], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "orekh-linii", "side": "exterior", "name": "Орех и горизонтальные линии", "swatch": "#7A4A2A", "material": "МДФ, шпон", "description": "Тёплый рисунок ореха, две линии делят полотно на три части.", "media": "teplo-exterior" },
+        { "id": "orekh-svetlyj", "side": "interior", "name": "Светлый орех", "swatch": "#B98A5E", "material": "МДФ, шпон", "description": "Фото стороны прихожей готовится. Показан образец отделки.", "media": null }
+      ],
+      "variants": [
+        { "id": "orekh-orekh", "exteriorFinishId": "orekh-linii", "interiorFinishId": "orekh-svetlyj", "sku": null, "price": null, "isDefault": true }
+      ],
+      "hardware": [{ "name": "Ручка-скоба чёрная", "description": "Прямая матовая ручка на всю высоту средней части полотна.", "media": null }],
+      "specs": [
+        { "group": "Полотно", "label": "Толщина полотна", "value": "100 мм" },
+        { "group": "Коробка", "label": "Терморазрыв", "value": "Есть" },
+        { "group": "Уплотнение", "label": "Контуры", "value": "Три контура" },
+        { "group": "Открывание", "label": "Направление", "value": "Наружу" }
+      ],
+      "sizes": { "widthMinMm": 900, "widthMaxMm": 1200, "heightMinMm": 2050, "heightMaxMm": 2400 },
+      "priceIncludes": ["Полотно и коробка по размерам", "Отделка снаружи и изнутри", "Ручка-скоба"],
+      "priceExtras": ["Доставка", "Установка"],
+      "priceFactors": ["Ширина проёма", "Порода и рисунок шпона", "Замки"],
+      "orderTerms": [],
+      "warranty": null,
+      "faq": [],
+      "alternatives": [
+        { "slug": "gran-g01", "difference": "Графитовый рельеф и латунная ручка вместо дерева" },
+        { "slug": "bazalt-b06", "difference": "Антрацит с вертикальными пазами, без древесной отделки" }
+      ],
+      "seo": { "title": "Входная дверь «Тепло» T-02 — орех, горизонтальные линии | GAUS", "description": "Уличная бронированная дверь «Тепло» T-02 под орех с горизонтальными линиями. Изготовление по размерам в Бишкеке. GAUS." }
+    },
+    {
+      "slug": "kontur-k03", "sku": "K-03", "name": "Контур", "kind": "Входная дверь", "status": "published",
+      "tagline": "Олива / Филёнка",
+      "purposes": ["house", "apartment"],
+      "price": null,
+      "cover": "kontur-exterior", "coverInterior": null,
+      "elevation": { "leaf": "panels-2", "leafColor": "#4F5741", "frameColor": "#3E4535", "handle": "lever", "handleColor": "#C49A4C", "hinge": "left", "accentColor": null },
+      "facets": { "purpose": ["dom", "kvartira"], "color": ["oliva"], "material": ["mdf-frezerovka"], "construction": ["ulichnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 30,
+      "lead": "Две классические филёнки в глубоком оливковом цвете и латунная нажимная ручка. Подходит к фасаду из камня и к дому с историей.",
+      "story": [],
+      "gallery": { "exterior": ["kontur-exterior"], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "oliva-filenka", "side": "exterior", "name": "Олива и филёнка", "swatch": "#4F5741", "material": "МДФ с фрезеровкой", "description": "Две рельефные филёнки, ровная матовая окраска.", "media": "kontur-exterior" },
+        { "id": "oliva-gladkaya", "side": "interior", "name": "Олива гладкая", "swatch": "#5D654D", "material": "МДФ, плёнка", "description": "Фото стороны прихожей готовится. Показан образец отделки.", "media": null },
+        { "id": "belyj-filenka", "side": "interior", "name": "Белая филёнка", "swatch": "#ECEAE4", "material": "МДФ с фрезеровкой", "description": "Фото варианта готовится. Показан образец отделки.", "media": null }
+      ],
+      "variants": [
+        { "id": "oliva-oliva", "exteriorFinishId": "oliva-filenka", "interiorFinishId": "oliva-gladkaya", "sku": null, "price": null, "isDefault": true },
+        { "id": "oliva-belyj", "exteriorFinishId": "oliva-filenka", "interiorFinishId": "belyj-filenka", "sku": null, "price": null, "isDefault": false }
+      ],
+      "hardware": [{ "name": "Нажимная ручка оттенка латуни", "description": "Классическая форма, накладка с цилиндром.", "media": null }],
+      "specs": [
+        { "group": "Полотно", "label": "Толщина полотна", "value": "80 мм" },
+        { "group": "Уплотнение", "label": "Контуры", "value": "Два контура" },
+        { "group": "Открывание", "label": "Направление", "value": "Наружу" }
+      ],
+      "sizes": { "widthMinMm": 800, "widthMaxMm": 1000, "heightMinMm": 1950, "heightMaxMm": 2200 },
+      "priceIncludes": ["Полотно и коробка по размерам", "Отделка снаружи и изнутри", "Нажимная ручка"],
+      "priceExtras": ["Доставка", "Установка"],
+      "priceFactors": ["Размер проёма", "Отделка изнутри", "Замки"],
+      "orderTerms": [],
+      "warranty": null,
+      "faq": [],
+      "alternatives": [
+        { "slug": "sever-s09", "difference": "Четыре филёнки в графите и открывание внутрь" },
+        { "slug": "gran-g01", "difference": "Современный рельеф и латунная скоба вместо классики" }
+      ],
+      "seo": { "title": "Входная дверь «Контур» K-03 — олива, филёнки | GAUS", "description": "Бронированная дверь «Контур» K-03 с двумя филёнками в оливковом цвете. На заказ по размерам проёма в Бишкеке. GAUS." }
+    },
+    {
+      "slug": "liniya-l04", "sku": "L-04", "name": "Линия", "kind": "Входная дверь", "status": "published",
+      "tagline": "Белый / Горизонтальная фрезеровка",
+      "purposes": ["apartment"],
+      "price": { "kind": "from", "amountSom": 19000 },
+      "cover": null, "coverInterior": null,
+      "elevation": { "leaf": "grooves-h", "leafColor": "#ECEAE4", "frameColor": "#D9D6CE", "handle": "lever", "handleColor": "#1F2322", "hinge": "right", "accentColor": null },
+      "facets": { "purpose": ["kvartira"], "color": ["belyj"], "material": ["mdf-plenka"], "construction": ["kvartirnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 40,
+      "lead": "Светлая дверь для подъезда с частой горизонтальной фрезеровкой. Базовая комплектация линейки.",
+      "story": [],
+      "gallery": { "exterior": [], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "belyj-frezerovka", "side": "exterior", "name": "Белый, горизонтальная фрезеровка", "swatch": "#ECEAE4", "material": "МДФ, плёнка", "description": null, "media": null },
+        { "id": "belyj-gladkij", "side": "interior", "name": "Белый гладкий", "swatch": "#F2F0EA", "material": "МДФ, плёнка", "description": null, "media": null }
+      ],
+      "variants": [{ "id": "belyj-belyj", "exteriorFinishId": "belyj-frezerovka", "interiorFinishId": "belyj-gladkij", "sku": null, "price": { "kind": "from", "amountSom": 19000 }, "isDefault": true }],
+      "hardware": [],
+      "specs": [{ "group": "Полотно", "label": "Толщина полотна", "value": "70 мм" }, { "group": "Открывание", "label": "Направление", "value": "Наружу" }],
+      "sizes": { "widthMinMm": 800, "widthMaxMm": 960, "heightMinMm": 1950, "heightMaxMm": 2100 },
+      "priceIncludes": ["Полотно и коробка", "Отделка с двух сторон", "Нажимная ручка"],
+      "priceExtras": ["Доставка", "Установка"],
+      "priceFactors": ["Размер проёма", "Замки"],
+      "orderTerms": [], "warranty": null, "faq": [],
+      "alternatives": [{ "slug": "tishina-t10", "difference": "Гладкое светло-серое полотно" }, { "slug": "kvarc-k11", "difference": "Латунная вставка и более высокая комплектация" }],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "kvartal-q05", "sku": "Q-05", "name": "Квартал", "kind": "Входная дверь", "status": "published",
+      "tagline": "Венге / Гладкая",
+      "purposes": ["apartment"],
+      "price": { "kind": "from", "amountSom": 22500 },
+      "cover": null, "coverInterior": null,
+      "elevation": { "leaf": "flat", "leafColor": "#3E2E26", "frameColor": "#2A201B", "handle": "lever", "handleColor": "#8C8F8A", "hinge": "left", "accentColor": null },
+      "facets": { "purpose": ["kvartira"], "color": ["venge"], "material": ["mdf-plenka"], "construction": ["kvartirnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 50,
+      "lead": "Спокойное гладкое полотно цвета венге для подъезда и светлая панель изнутри.",
+      "story": [],
+      "gallery": { "exterior": [], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "venge", "side": "exterior", "name": "Венге", "swatch": "#3E2E26", "material": "МДФ, плёнка", "description": null, "media": null },
+        { "id": "belyj", "side": "interior", "name": "Белый", "swatch": "#ECEAE4", "material": "МДФ, плёнка", "description": null, "media": null },
+        { "id": "venge-in", "side": "interior", "name": "Венге", "swatch": "#3E2E26", "material": "МДФ, плёнка", "description": null, "media": null }
+      ],
+      "variants": [
+        { "id": "venge-belyj", "exteriorFinishId": "venge", "interiorFinishId": "belyj", "sku": null, "price": { "kind": "from", "amountSom": 22500 }, "isDefault": true },
+        { "id": "venge-venge", "exteriorFinishId": "venge", "interiorFinishId": "venge-in", "sku": null, "price": { "kind": "from", "amountSom": 22500 }, "isDefault": false }
+      ],
+      "hardware": [],
+      "specs": [{ "group": "Полотно", "label": "Толщина полотна", "value": "75 мм" }],
+      "sizes": { "widthMinMm": 800, "widthMaxMm": 980, "heightMinMm": 1950, "heightMaxMm": 2100 },
+      "priceIncludes": ["Полотно и коробка", "Отделка с двух сторон"],
+      "priceExtras": ["Доставка", "Установка"],
+      "priceFactors": ["Размер проёма"],
+      "orderTerms": [], "warranty": null, "faq": [],
+      "alternatives": [{ "slug": "liniya-l04", "difference": "Светлая отделка с фрезеровкой" }, { "slug": "polden-p07", "difference": "Светлый дуб снаружи" }],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "bazalt-b06", "sku": "B-06", "name": "Базальт", "kind": "Входная дверь", "status": "published",
+      "tagline": "Антрацит / Вертикальные пазы",
+      "purposes": ["house"],
+      "price": { "kind": "from", "amountSom": 36900 },
+      "cover": null, "coverInterior": null,
+      "elevation": { "leaf": "grooves-v", "leafColor": "#3B3F42", "frameColor": "#26292B", "handle": "bar-long", "handleColor": "#151617", "hinge": "right", "accentColor": null },
+      "facets": { "purpose": ["dom"], "color": ["antracit"], "material": ["poroshkovaya-okraska"], "construction": ["ulichnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 60,
+      "lead": "Строгое полотно антрацитового цвета с ритмом вертикальных пазов для уличного входа.",
+      "story": [],
+      "gallery": { "exterior": [], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "antracit-pazy", "side": "exterior", "name": "Антрацит, пазы", "swatch": "#3B3F42", "material": "Порошковая окраска", "description": null, "media": null },
+        { "id": "seryj-dub", "side": "interior", "name": "Серый дуб", "swatch": "#9C968C", "material": "МДФ, шпон", "description": null, "media": null }
+      ],
+      "variants": [{ "id": "antracit-seryj", "exteriorFinishId": "antracit-pazy", "interiorFinishId": "seryj-dub", "sku": null, "price": { "kind": "from", "amountSom": 36900 }, "isDefault": true }],
+      "hardware": [],
+      "specs": [{ "group": "Полотно", "label": "Толщина полотна", "value": "100 мм" }, { "group": "Коробка", "label": "Терморазрыв", "value": "Есть" }],
+      "sizes": { "widthMinMm": 900, "widthMaxMm": 1200, "heightMinMm": 2050, "heightMaxMm": 2400 },
+      "priceIncludes": ["Полотно и коробка", "Отделка с двух сторон", "Ручка-скоба"],
+      "priceExtras": ["Доставка", "Установка"],
+      "priceFactors": ["Размер проёма", "Замки"],
+      "orderTerms": [], "warranty": null, "faq": [],
+      "alternatives": [{ "slug": "gran-g01", "difference": "Рельеф только у петель и латунная ручка" }, { "slug": "brus-b12", "difference": "Чёрный цвет с древесными вставками" }],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "polden-p07", "sku": "P-07", "name": "Полдень", "kind": "Входная дверь", "status": "published",
+      "tagline": "Светлый дуб / Рамка",
+      "purposes": ["apartment"],
+      "price": { "kind": "from", "amountSom": 27900 },
+      "cover": null, "coverInterior": null,
+      "elevation": { "leaf": "frame-inset", "leafColor": "#C9A26C", "frameColor": "#1F2322", "handle": "bar-short", "handleColor": "#1F2322", "hinge": "left", "accentColor": null },
+      "facets": { "purpose": ["kvartira"], "color": ["dub-svetlyj"], "material": ["mdf-shpon"], "construction": ["kvartirnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 70,
+      "lead": "Светлый дуб в тонкой тёмной рамке — для подъезда, где хочется больше света.",
+      "story": [],
+      "gallery": { "exterior": [], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "dub-ramka", "side": "exterior", "name": "Светлый дуб в рамке", "swatch": "#C9A26C", "material": "МДФ, шпон", "description": null, "media": null },
+        { "id": "dub", "side": "interior", "name": "Светлый дуб", "swatch": "#C9A26C", "material": "МДФ, шпон", "description": null, "media": null }
+      ],
+      "variants": [{ "id": "dub-dub", "exteriorFinishId": "dub-ramka", "interiorFinishId": "dub", "sku": null, "price": { "kind": "from", "amountSom": 27900 }, "isDefault": true }],
+      "hardware": [],
+      "specs": [{ "group": "Полотно", "label": "Толщина полотна", "value": "80 мм" }],
+      "sizes": { "widthMinMm": 800, "widthMaxMm": 1000, "heightMinMm": 1950, "heightMaxMm": 2200 },
+      "priceIncludes": ["Полотно и коробка", "Отделка с двух сторон"],
+      "priceExtras": ["Доставка", "Установка"],
+      "priceFactors": ["Размер проёма"],
+      "orderTerms": [], "warranty": null, "faq": [],
+      "alternatives": [{ "slug": "kvartal-q05", "difference": "Тёмное венге и гладкое полотно" }, { "slug": "kvarc-k11", "difference": "Белое полотно с латунной полосой" }],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "fasad-f08", "sku": "F-08", "name": "Фасад", "kind": "Входная дверь", "status": "published",
+      "tagline": "Терракота / Стеклянная полоса",
+      "purposes": ["house"],
+      "price": null,
+      "cover": null, "coverInterior": null,
+      "elevation": { "leaf": "glass-strip", "leafColor": "#9A5236", "frameColor": "#3A2A22", "handle": "bar-long", "handleColor": "#C49A4C", "hinge": "left", "accentColor": "#E8E2D2" },
+      "facets": { "purpose": ["dom"], "color": ["terrakota"], "material": ["poroshkovaya-okraska"], "construction": ["ulichnaya"], "opening": ["vnutr"] },
+      "sortOrder": 80,
+      "lead": "Тёплая терракота с узкой матовой стеклянной полосой, которая пропускает дневной свет в прихожую.",
+      "story": [],
+      "gallery": { "exterior": [], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "terrakota", "side": "exterior", "name": "Терракота со стеклом", "swatch": "#9A5236", "material": "Порошковая окраска", "description": null, "media": null },
+        { "id": "belyj", "side": "interior", "name": "Белый", "swatch": "#ECEAE4", "material": "МДФ, плёнка", "description": null, "media": null }
+      ],
+      "variants": [{ "id": "terrakota-belyj", "exteriorFinishId": "terrakota", "interiorFinishId": "belyj", "sku": null, "price": null, "isDefault": true }],
+      "hardware": [],
+      "specs": [{ "group": "Открывание", "label": "Направление", "value": "Внутрь" }],
+      "sizes": null,
+      "priceIncludes": [], "priceExtras": [], "priceFactors": ["Размер стекла", "Размер проёма"],
+      "orderTerms": [], "warranty": null, "faq": [],
+      "alternatives": [{ "slug": "teplo-t02", "difference": "Глухое полотно под орех" }, { "slug": "sever-s09", "difference": "Классика без стекла, открывание внутрь" }],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "sever-s09", "sku": "S-09", "name": "Север", "kind": "Входная дверь", "status": "published",
+      "tagline": "Графит / Четыре филёнки",
+      "purposes": ["house"],
+      "price": { "kind": "from", "amountSom": 41500 },
+      "cover": null, "coverInterior": null,
+      "elevation": { "leaf": "panels-4", "leafColor": "#2B2E2C", "frameColor": "#1B1D1C", "handle": "lever", "handleColor": "#C49A4C", "hinge": "right", "accentColor": null },
+      "facets": { "purpose": ["dom"], "color": ["grafit"], "material": ["mdf-frezerovka"], "construction": ["ulichnaya"], "opening": ["vnutr"] },
+      "sortOrder": 90,
+      "lead": "Четыре филёнки в графите для дома в классическом стиле. Открывание внутрь.",
+      "story": [],
+      "gallery": { "exterior": [], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "grafit-filenki", "side": "exterior", "name": "Графит, четыре филёнки", "swatch": "#2B2E2C", "material": "МДФ с фрезеровкой", "description": null, "media": null },
+        { "id": "orekh", "side": "interior", "name": "Орех", "swatch": "#7A4A2A", "material": "МДФ, шпон", "description": null, "media": null }
+      ],
+      "variants": [{ "id": "grafit-orekh", "exteriorFinishId": "grafit-filenki", "interiorFinishId": "orekh", "sku": null, "price": { "kind": "from", "amountSom": 41500 }, "isDefault": true }],
+      "hardware": [],
+      "specs": [{ "group": "Открывание", "label": "Направление", "value": "Внутрь" }],
+      "sizes": { "widthMinMm": 900, "widthMaxMm": 1100, "heightMinMm": 2050, "heightMaxMm": 2300 },
+      "priceIncludes": ["Полотно и коробка", "Отделка с двух сторон", "Нажимная ручка"],
+      "priceExtras": ["Доставка", "Установка"],
+      "priceFactors": ["Размер проёма", "Замки"],
+      "orderTerms": [], "warranty": null, "faq": [],
+      "alternatives": [{ "slug": "kontur-k03", "difference": "Две филёнки в оливковом цвете, открывание наружу" }, { "slug": "bazalt-b06", "difference": "Современные пазы вместо классики" }],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "tishina-t10", "sku": "T-10", "name": "Тишина", "kind": "Входная дверь", "status": "published",
+      "tagline": "Светло-серый / Гладкая",
+      "purposes": ["apartment"],
+      "price": { "kind": "from", "amountSom": 25800 },
+      "cover": null, "coverInterior": null,
+      "elevation": { "leaf": "flat", "leafColor": "#B9BBB6", "frameColor": "#8E918C", "handle": "bar-short", "handleColor": "#1F2322", "hinge": "right", "accentColor": null },
+      "facets": { "purpose": ["kvartira"], "color": ["seryj"], "material": ["poroshkovaya-okraska"], "construction": ["kvartirnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 100,
+      "lead": "Гладкое светло-серое полотно без лишних деталей. Для квартиры, где важна тишина.",
+      "story": [],
+      "gallery": { "exterior": [], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "seryj", "side": "exterior", "name": "Светло-серый", "swatch": "#B9BBB6", "material": "Порошковая окраска", "description": null, "media": null },
+        { "id": "belyj", "side": "interior", "name": "Белый", "swatch": "#ECEAE4", "material": "МДФ, плёнка", "description": null, "media": null }
+      ],
+      "variants": [{ "id": "seryj-belyj", "exteriorFinishId": "seryj", "interiorFinishId": "belyj", "sku": null, "price": { "kind": "from", "amountSom": 25800 }, "isDefault": true }],
+      "hardware": [],
+      "specs": [{ "group": "Уплотнение", "label": "Контуры", "value": "Три контура" }],
+      "sizes": { "widthMinMm": 800, "widthMaxMm": 980, "heightMinMm": 1950, "heightMaxMm": 2100 },
+      "priceIncludes": ["Полотно и коробка", "Отделка с двух сторон"],
+      "priceExtras": ["Доставка", "Установка"],
+      "priceFactors": ["Размер проёма"],
+      "orderTerms": [], "warranty": null, "faq": [],
+      "alternatives": [{ "slug": "liniya-l04", "difference": "Белая фрезеровка и базовая комплектация" }, { "slug": "kvartal-q05", "difference": "Тёмное венге снаружи" }],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "kvarc-k11", "sku": "K-11", "name": "Кварц", "kind": "Входная дверь", "status": "published",
+      "tagline": "Белый / Латунная полоса",
+      "purposes": ["apartment"],
+      "price": { "kind": "from", "amountSom": 31200 },
+      "cover": null, "coverInterior": null,
+      "elevation": { "leaf": "frame-inset", "leafColor": "#ECEAE4", "frameColor": "#C9C5BC", "handle": "bar-long", "handleColor": "#C49A4C", "hinge": "left", "accentColor": "#C49A4C" },
+      "facets": { "purpose": ["kvartira"], "color": ["belyj"], "material": ["mdf-plenka"], "construction": ["kvartirnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 110,
+      "lead": "Белое полотно с тонкой латунной рамкой и длинной скобой.",
+      "story": [],
+      "gallery": { "exterior": [], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "belyj-latun", "side": "exterior", "name": "Белый с латунью", "swatch": "#ECEAE4", "material": "МДФ, плёнка", "description": null, "media": null },
+        { "id": "belyj", "side": "interior", "name": "Белый", "swatch": "#F2F0EA", "material": "МДФ, плёнка", "description": null, "media": null }
+      ],
+      "variants": [{ "id": "belyj-belyj", "exteriorFinishId": "belyj-latun", "interiorFinishId": "belyj", "sku": null, "price": { "kind": "from", "amountSom": 31200 }, "isDefault": true }],
+      "hardware": [],
+      "specs": [{ "group": "Полотно", "label": "Толщина полотна", "value": "80 мм" }],
+      "sizes": { "widthMinMm": 800, "widthMaxMm": 1000, "heightMinMm": 1950, "heightMaxMm": 2200 },
+      "priceIncludes": ["Полотно и коробка", "Отделка с двух сторон", "Ручка-скоба"],
+      "priceExtras": ["Доставка", "Установка"],
+      "priceFactors": ["Размер проёма"],
+      "orderTerms": [], "warranty": null, "faq": [],
+      "alternatives": [{ "slug": "liniya-l04", "difference": "Без латуни, базовая комплектация" }, { "slug": "polden-p07", "difference": "Светлый дуб в тёмной рамке" }],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "brus-b12", "sku": "B-12", "name": "Брус", "kind": "Входная дверь", "status": "published",
+      "tagline": "Чёрный / Пазы с орехом",
+      "purposes": ["house"],
+      "price": null,
+      "cover": null, "coverInterior": null,
+      "elevation": { "leaf": "grooves-v", "leafColor": "#17181A", "frameColor": "#0F1011", "handle": "bar-long", "handleColor": "#7A4A2A", "hinge": "left", "accentColor": "#7A4A2A" },
+      "facets": { "purpose": ["dom"], "color": ["chernyj"], "material": ["poroshkovaya-okraska"], "construction": ["ulichnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 120,
+      "lead": "Чёрный металл и вставки под орех в вертикальных пазах.",
+      "story": [],
+      "gallery": { "exterior": [], "interior": [], "detail": [] },
+      "finishes": [
+        { "id": "chernyj-orekh", "side": "exterior", "name": "Чёрный с орехом", "swatch": "#17181A", "material": "Порошковая окраска", "description": null, "media": null },
+        { "id": "orekh", "side": "interior", "name": "Орех", "swatch": "#7A4A2A", "material": "МДФ, шпон", "description": null, "media": null }
+      ],
+      "variants": [{ "id": "chernyj-orekh", "exteriorFinishId": "chernyj-orekh", "interiorFinishId": "orekh", "sku": null, "price": null, "isDefault": true }],
+      "hardware": [],
+      "specs": [],
+      "sizes": null,
+      "priceIncludes": [], "priceExtras": [], "priceFactors": ["Размер проёма", "Количество вставок"],
+      "orderTerms": [], "warranty": null, "faq": [],
+      "alternatives": [{ "slug": "bazalt-b06", "difference": "Антрацит без древесных вставок" }, { "slug": "teplo-t02", "difference": "Полностью древесная отделка" }],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "staryj-dvor-a13", "sku": "A-13", "name": "Старый двор", "kind": "Входная дверь", "status": "archived",
+      "tagline": "Бронза / Ковка",
+      "purposes": ["house"],
+      "price": null,
+      "cover": null, "coverInterior": null,
+      "elevation": { "leaf": "panels-4", "leafColor": "#5A4632", "frameColor": "#3A2D20", "handle": "lever", "handleColor": "#C49A4C", "hinge": "left", "accentColor": null },
+      "facets": { "purpose": ["dom"], "color": ["orekh"], "material": ["poroshkovaya-okraska"], "construction": ["ulichnaya"], "opening": ["naruzhu"] },
+      "sortOrder": 900,
+      "lead": "Модель снята с публикации. Страница оставлена, чтобы старые ссылки вели к похожим дверям.",
+      "story": [],
+      "gallery": { "exterior": [], "interior": [], "detail": [] },
+      "finishes": [{ "id": "bronza", "side": "exterior", "name": "Бронза", "swatch": "#5A4632", "material": null, "description": null, "media": null }, { "id": "orekh", "side": "interior", "name": "Орех", "swatch": "#7A4A2A", "material": null, "description": null, "media": null }],
+      "variants": [{ "id": "bronza-orekh", "exteriorFinishId": "bronza", "interiorFinishId": "orekh", "sku": null, "price": null, "isDefault": true }],
+      "hardware": [], "specs": [], "sizes": null,
+      "priceIncludes": [], "priceExtras": [], "priceFactors": [],
+      "orderTerms": [], "warranty": null, "faq": [],
+      "alternatives": [{ "slug": "sever-s09", "difference": "Классические филёнки в графите" }, { "slug": "kontur-k03", "difference": "Филёнки в оливковом цвете" }],
+      "seo": { "title": null, "description": null }
+    }
+  ],
+  "services": [
+    {
+      "slug": "zamer", "name": "Замер", "h1": "Замер дверного проёма",
+      "lead": "Пример страницы услуги. Опубликуется после того, как GAUS подтвердит территорию, стоимость выезда и порядок записи.",
+      "sections": [{ "title": "Что входит", "body": ["Мастер измеряет проём, проверяет стены и порог, обсуждает открывание и отделку."], "list": ["Ширина и высота в трёх точках", "Толщина стены и перепад пола", "Направление открывания"] }],
+      "territory": "Бишкек и пригород — уточняется", "priceNote": "Стоимость выезда уточняется",
+      "includes": ["Замер проёма", "Консультация по отделке"], "prepare": ["Освободите доступ к проёму", "Подготовьте фото фасада или прихожей"],
+      "confirmed": false, "cover": "workshop-measure", "sortOrder": 20,
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "dostavka-i-ustanovka", "name": "Доставка и установка", "h1": "Доставка и установка двери",
+      "lead": "Пример страницы услуги. Территория, стоимость и порядок работ публикуются после подтверждения GAUS.",
+      "sections": [{ "title": "Как проходит установка", "body": ["Демонтаж старой двери, установка коробки, навеска полотна, регулировка и проверка замков."] }],
+      "territory": null, "priceNote": null,
+      "includes": ["Доставка до подъезда или дома", "Установка и регулировка"], "prepare": ["Согласуйте с соседями время работ", "Уберите вещи от проёма"],
+      "confirmed": false, "cover": null, "sortOrder": 30,
+      "seo": { "title": null, "description": null }
+    }
+  ],
+  "projects": [
+    {
+      "slug": "grafit-dlya-chastnogo-doma", "title": "Графитовая дверь для частного дома",
+      "objectType": "house", "area": "Бишкек, частный сектор", "cover": "gran-exterior",
+      "productSlug": "gran-g01", "year": 2026,
+      "task": "Заменить старую дверь в широком проёме с травертиновой облицовкой. Снаружи — строгий тёмный цвет к камню, изнутри — тёплая прихожая.",
+      "solution": "Дверь «Грань» по размерам проёма: графит с рельефом снаружи и светлый дуб изнутри.",
+      "finishes": "Снаружи графит, внутри светлый дуб",
+      "before": [], "after": ["gran-exterior", "gran-interior"],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "orekh-dlya-doma-s-sadom", "title": "Ореховая дверь для дома с садом",
+      "objectType": "house", "area": "Пригород Бишкека", "cover": "teplo-exterior",
+      "productSlug": "teplo-t02", "year": 2026,
+      "task": "Светлый фасад и сад у входа. Хотелось тёплого дерева без тяжёлых деталей.",
+      "solution": "Дверь «Тепло» с горизонтальными линиями и чёрной ручкой-скобой.",
+      "finishes": "Снаружи орех",
+      "before": [], "after": ["teplo-exterior"],
+      "seo": { "title": null, "description": null }
+    },
+    {
+      "slug": "klassika-v-kamennom-portale", "title": "Классика в каменном портале",
+      "objectType": "house", "area": "Бишкек", "cover": "kontur-exterior",
+      "productSlug": "kontur-k03", "year": 2025,
+      "task": "Дом с каменным порталом и карнизом. Нужна дверь, которая не спорит с классическим фасадом.",
+      "solution": "«Контур» с двумя филёнками в оливковом цвете и латунной ручкой.",
+      "finishes": "Снаружи олива",
+      "before": [], "after": ["kontur-exterior"],
+      "seo": { "title": null, "description": null }
+    }
+  ],
+  "articles": [
+    {
+      "slug": "kak-izmerit-dvernoj-proem", "title": "Как измерить дверной проём перед заказом",
+      "lead": "Пять минут с рулеткой — и менеджер сможет сделать предварительный расчёт. Рассказываем, что и где мерить.",
+      "cover": "workshop-measure", "publishedAt": "2026-11-20T09:00:00Z", "updatedAt": "2026-12-10T09:00:00Z", "readingMinutes": 4,
+      "body": [
+        { "type": "p", "text": "Для предварительного расчёта достаточно примерных размеров. Точные размеры проверяют перед изготовлением, но чем аккуратнее вы измерите проём сейчас, тем ближе будет первая цифра к итоговой." },
+        { "type": "h2", "text": "Ширина" },
+        { "type": "p", "text": "Измерьте расстояние между стенами проёма в трёх местах: сверху, посередине и внизу. Запишите наименьшее значение — дверь должна пройти по самому узкому месту." },
+        { "type": "h2", "text": "Высота" },
+        { "type": "p", "text": "Измерьте от пола до верхней части проёма слева, по центру и справа. Если пол ещё не закончен, отметьте это: готовое покрытие уменьшит высоту." },
+        { "type": "list", "items": ["Ширина — три замера, берём меньший", "Высота — три замера, берём меньший", "Толщина стены — по краю проёма", "Есть ли порог или перепад пола"] },
+        { "type": "tip", "text": "Если старая дверь ещё стоит, измерьте её коробку снаружи и сфотографируйте проём с двух сторон. Этого хватит для первого разговора с менеджером." },
+        { "type": "h2", "text": "Что прислать менеджеру" },
+        { "type": "p", "text": "Ширину и высоту в миллиметрах, фото проёма снаружи и изнутри и тип объекта: квартира, частный дом или другое помещение." }
+      ],
+      "relatedProducts": ["gran-g01", "liniya-l04"],
+      "seo": { "title": "Как измерить дверной проём для входной двери | GAUS", "description": "Как самостоятельно измерить ширину и высоту дверного проёма перед заказом входной двери. Пошагово, с подсказками." }
+    },
+    {
+      "slug": "dver-v-kvartiru-ili-v-dom", "title": "Дверь в квартиру и в частный дом: в чём разница",
+      "lead": "Уличная дверь и дверь в подъезде работают в разных условиях. От этого зависят конструкция и отделка.",
+      "cover": null, "publishedAt": "2026-12-02T09:00:00Z", "updatedAt": "2026-12-02T09:00:00Z", "readingMinutes": 3,
+      "body": [
+        { "type": "p", "text": "Дверь частного дома выходит прямо на улицу: на неё попадают солнце, дождь и мороз. Дверь квартиры стоит в подъезде, где перепады температуры меньше, зато важнее тишина и вид со стороны лестничной площадки." },
+        { "type": "h2", "text": "Для дома" },
+        { "type": "list", "items": ["Утепление и защита от промерзания", "Отделка, устойчивая к солнцу и влаге", "Сочетание с фасадом и навесом над входом"] },
+        { "type": "h2", "text": "Для квартиры" },
+        { "type": "list", "items": ["Шумоизоляция и уплотнение", "Отделка прихожей изнутри", "Правила дома для внешнего вида двери"] },
+        { "type": "tip", "text": "Не уверены, какую конструкцию выбрать? Опишите задачу в расчёте — менеджер подскажет." }
+      ],
+      "relatedProducts": ["teplo-t02", "tishina-t10"],
+      "seo": { "title": "Входная дверь в квартиру или в частный дом — в чём разница | GAUS", "description": "Чем уличная входная дверь отличается от квартирной: утепление, отделка, шумоизоляция." }
+    }
+  ],
+  "reviews": [
+    { "id": "demo-review-1", "author": "Пример отзыва", "text": "Здесь появится подтверждённый отзыв клиента GAUS со ссылкой на источник — Instagram или 2ГИС.", "source": "Instagram", "sourceUrl": null, "date": null, "verified": false },
+    { "id": "demo-review-2", "author": "Пример отзыва", "text": "Отзывы публикуются только с разрешения клиента и после проверки. Вымышленные отзывы на сайте не размещаются.", "source": "2ГИС", "sourceUrl": null, "date": null, "verified": false }
+  ]
+}

@@ -1,0 +1,27 @@
+{{define "mediaSelect"}}<select name="{{.Name}}"><option value="">— нет —</option>{{range .Opts}}<option value="{{.ID}}" {{if eq $.Cur .ID}}selected{{end}}>{{.Label}}</option>{{end}}</select>{{end}}
+{{define "content"}}{{$d := .Data}}{{$i := $d.Item}}{{$e := .Errors}}
+<div class="row" style="justify-content:space-between"><h1>{{if $d.IsNew}}Новая статья{{else}}{{$i.Title}}{{end}}</h1>
+{{if not $d.IsNew}}<a class="btn ghost" target="_blank" rel="noopener" href="{{$d.PreviewURL}}">Предпросмотр</a>{{end}}</div>
+{{with index $e "_"}}<div class="err">{{.}}</div>{{end}}
+<form method="post" action="{{if $d.IsNew}}/admin/articles{{else}}/admin/articles/{{$i.ID}}{{end}}">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<div class="card"><div class="grid">
+<div><label>Адрес на сайте{{if not $d.IsNew}} — не меняется{{end}}</label><input type="text" name="slug" value="{{$i.Slug}}" {{if not $d.IsNew}}readonly{{else}}required{{end}}>{{if $e.slug}}<div class="fe">{{$e.slug}}</div>{{end}}</div>
+<div><label>Заголовок</label><input type="text" name="title" value="{{$i.Title}}" required>{{if $e.title}}<div class="fe">{{$e.title}}</div>{{end}}</div>
+<div><label>Дата публикации</label><input type="date" name="published_at" value="{{index $d.Extra "date"}}">{{if $e.published_at}}<div class="fe">{{$e.published_at}}</div>{{end}}</div>
+<div><label>Обложка</label>{{template "mediaSelect" (dict3 "cover_media" (deref $i.CoverMedia) $d.MediaOpts)}}</div>
+<div><label>Связанные модели (адреса через запятую)</label><input type="text" name="related" value="{{index $d.Extra "related"}}"></div>
+</div>
+<p><label>Вступление</label><textarea name="lead">{{$i.Lead}}</textarea></p>
+<p><label>Текст</label><textarea name="body" style="min-height:360px;font-family:ui-monospace,monospace">{{index $d.Extra "body"}}</textarea>{{if $e.body}}<span class="fe">{{$e.body}}</span>{{end}}
+<span class="hint">Абзацы — через пустую строку. «## » — подзаголовок. Строки с «- » — список, с «1. » — нумерованный список. «&gt; » — совет. Фото: <code>![подпись](media:ID)</code>, ID берётся в «Медиатеке».</span></p>
+<p><label>SEO title</label><input type="text" name="seo_title" value="{{deref $i.SeoTitle}}"></p>
+<p><label>SEO description</label><textarea name="seo_description" style="min-height:60px">{{deref $i.SeoDescription}}</textarea></p>
+{{if $d.IsNew}}<p class="checks"><label><input type="checkbox" name="is_demo" value="1"> Демо-запись</label></p>{{end}}
+</div>
+<div class="bar"><button class="btn brass" name="action" value="publish">Опубликовать</button><button class="btn" name="action" value="draft">Сохранить черновик</button>
+{{if not $d.IsNew}}<span class="tag {{$i.Status}}">{{statusRu $i.Status}}</span>{{if eq $i.Status "published"}}<button class="btn ghost" name="action" value="unpublish">Снять с публикации</button>{{end}}{{end}}</div>
+</form>
+{{if not $d.IsNew}}<form method="post" action="/admin/articles/{{$i.ID}}/delete" style="margin-top:30px"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="btn danger sm" data-confirm="Удалить статью?">Удалить</button></form>{{end}}
+{{end}}
+{{template "layout" .}}

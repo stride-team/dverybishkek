@@ -1,0 +1,33 @@
+{{define "mediaSelect"}}<select name="{{.Name}}"><option value="">— нет —</option>{{range .Opts}}<option value="{{.ID}}" {{if eq $.Cur .ID}}selected{{end}}>{{.Label}}</option>{{end}}</select>{{end}}
+{{define "content"}}{{$d := .Data}}{{$i := $d.Item}}{{$e := .Errors}}
+<div class="row" style="justify-content:space-between"><h1>{{if $d.IsNew}}Новая работа{{else}}{{$i.Title}}{{end}}</h1>
+{{if not $d.IsNew}}<a class="btn ghost" target="_blank" rel="noopener" href="{{$d.PreviewURL}}">Предпросмотр</a>{{end}}</div>
+{{with index $e "_"}}<div class="err">{{.}}</div>{{end}}
+<form method="post" action="{{if $d.IsNew}}/admin/projects{{else}}/admin/projects/{{$i.ID}}{{end}}">
+<input type="hidden" name="csrf" value="{{.CSRF}}">
+<div class="card"><div class="grid">
+<div><label>Адрес на сайте{{if not $d.IsNew}} — не меняется{{end}}</label><input type="text" name="slug" value="{{$i.Slug}}" {{if not $d.IsNew}}readonly{{else}}required{{end}}>{{if $e.slug}}<div class="fe">{{$e.slug}}</div>{{end}}</div>
+<div><label>Название</label><input type="text" name="title" value="{{$i.Title}}" required>{{if $e.title}}<div class="fe">{{$e.title}}</div>{{end}}</div>
+<div><label>Тип объекта</label><select name="object_type"><option value="apartment" {{if eq $i.ObjectType "apartment"}}selected{{end}}>Квартира</option><option value="house" {{if eq $i.ObjectType "house"}}selected{{end}}>Дом</option><option value="other" {{if eq $i.ObjectType "other"}}selected{{end}}>Другое</option></select></div>
+<div><label>Район (без улицы и номера дома)</label><input type="text" name="area" value="{{deref $i.Area}}" placeholder="Бишкек, частный сектор"></div>
+<div><label>Модель</label><select name="product_slug"><option value="">— нет —</option>{{range $d.Products}}<option value="{{.Slug}}" {{if eq (deref $i.ProductSlug) .Slug}}selected{{end}}>{{.Title}}</option>{{end}}</select></div>
+<div><label>Год</label><input type="number" name="year" value="{{derefInt $i.Year}}">{{if $e.year}}<div class="fe">{{$e.year}}</div>{{end}}</div>
+<div><label>Обложка</label>{{template "mediaSelect" (dict3 "cover_media" (deref $i.CoverMedia) $d.MediaOpts)}}</div>
+<div><label>Порядок</label><input type="number" name="sort_order" value="{{$i.SortOrder}}"></div>
+</div>
+<p><label>Задача</label><textarea name="task">{{$i.Task}}</textarea></p>
+<p><label>Решение</label><textarea name="solution">{{$i.Solution}}</textarea></p>
+<p><label>Отделка</label><input type="text" name="finishes" value="{{deref $i.Finishes}}" placeholder="Снаружи графит, внутри светлый дуб"></p>
+<div class="grid"><div><label>Фото «до» — ID из медиатеки, по одному в строке</label><textarea name="before">{{index $d.Extra "before"}}</textarea></div>
+<div><label>Фото «после» — ID из медиатеки, по одному в строке</label><textarea name="after">{{index $d.Extra "after"}}</textarea></div></div>
+<p class="hint">ID виден в разделе «Медиатека» под каждым фото.</p>
+<p><label>SEO title</label><input type="text" name="seo_title" value="{{deref $i.SeoTitle}}"></p>
+<p><label>SEO description</label><textarea name="seo_description" style="min-height:60px">{{deref $i.SeoDescription}}</textarea></p>
+{{if $d.IsNew}}<p class="checks"><label><input type="checkbox" name="is_demo" value="1"> Демо-запись</label></p>{{end}}
+</div>
+<div class="bar"><button class="btn brass" name="action" value="publish">Опубликовать</button><button class="btn" name="action" value="draft">Сохранить черновик</button>
+{{if not $d.IsNew}}<span class="tag {{$i.Status}}">{{statusRu $i.Status}}</span>{{if eq $i.Status "published"}}<button class="btn ghost" name="action" value="unpublish">Снять с публикации</button>{{end}}{{end}}</div>
+</form>
+{{if not $d.IsNew}}<form method="post" action="/admin/projects/{{$i.ID}}/delete" style="margin-top:30px"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="btn danger sm" data-confirm="Удалить работу?">Удалить</button></form>{{end}}
+{{end}}
+{{template "layout" .}}

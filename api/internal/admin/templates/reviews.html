@@ -1,0 +1,11 @@
+{{define "content"}}
+<div class="row" style="justify-content:space-between"><h1>Отзывы</h1><a class="btn brass" href="/admin/reviews/new">Добавить</a></div>
+<p class="hint">В публичном режиме показываются только проверенные отзывы.</p>
+<table><tr><th>Автор</th><th>Текст</th><th>Источник</th><th>Проверен</th><th>Статус</th><th></th></tr>
+{{range .Data}}<tr><td>{{.Author}}</td><td>{{.Text}}</td><td>{{.Source}}</td>
+<td>{{if .Verified}}<span class="tag published">да</span>{{else}}<span class="tag draft">нет</span>{{end}}</td>
+<td><span class="tag {{.Status}}">{{statusRu .Status}}</span>{{if .IsDemo}} <span class="tag demo">демо</span>{{end}}</td>
+<td><a class="btn ghost sm" href="/admin/reviews/{{.ID}}">Открыть</a></td></tr>
+{{else}}<tr><td colspan="6">Пока пусто</td></tr>{{end}}</table>
+{{end}}
+{{template "layout" .}}

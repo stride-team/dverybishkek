@@ -1,0 +1,94 @@
+{{define "layout"}}<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{.Title}} — GAUS, управление</title>
+<style>
+:root{--ink:#202422;--paper:#F8F7F2;--brass:#C49A4C;--line:#dcd9cf;--soft:#efede5;--bad:#a2382a;--ok:#3d6b4a;--mut:#6b6e69}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+a{color:inherit}
+.top{background:var(--ink);color:var(--paper);display:flex;align-items:center;gap:20px;padding:0 20px;min-height:52px;flex-wrap:wrap}
+.top .brand{font-weight:700;letter-spacing:.12em;color:var(--brass);text-decoration:none}
+.top nav{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+.top nav a{color:#e6e3d8;text-decoration:none;padding:15px 11px;font-size:14px}
+.top nav a.on,.top nav a:hover{color:#fff;box-shadow:inset 0 -2px var(--brass)}
+.top form{margin:0}.top .who{font-size:13px;color:#b9b6aa;margin-right:8px}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 80px}
+h1{font-size:24px;margin:0 0 18px}h2{font-size:17px;margin:28px 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px 20px;margin-bottom:16px}
+.grid{display:grid;gap:12px 16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],input[type=url],select,textarea{width:100%;padding:8px 10px;border:1px solid #c9c6ba;border-radius:4px;background:#fff;font:inherit;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brass);outline-offset:-1px}
+.btn{display:inline-block;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:8px 16px;border-radius:4px;font:inherit;cursor:pointer;text-decoration:none}
+.btn.brass{background:var(--brass);border-color:var(--brass);color:#1c1c1a}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.danger{background:transparent;color:var(--bad);border-color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.bar{position:sticky;bottom:0;background:rgba(248,247,242,.96);border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{background:var(--soft);font-weight:600;font-size:13px}
+td input,td select{padding:5px 7px;font-size:14px}
+.rows td{padding:4px 5px}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;background:var(--soft);border:1px solid var(--line)}
+.tag.published,.tag.done{background:#e3efe6;border-color:#b9d3c0;color:var(--ok)}
+.tag.draft,.tag.new{background:#f6ecd5;border-color:#e2cf9d}
+.tag.archived,.tag.spam{background:#eee;color:#777}
+.tag.demo{background:#dfe6f2;border-color:#b6c4de;color:#2c4a7e}
+.flash{background:#e3efe6;border:1px solid #b9d3c0;padding:10px 14px;border-radius:4px;margin-bottom:16px}
+.err{background:#f8e4e0;border:1px solid #e3b4ab;color:var(--bad);padding:10px 14px;border-radius:4px;margin-bottom:16px}
+.fe{color:var(--bad);font-size:13px;margin-top:3px}
+.hint{color:var(--mut);font-size:13px;margin:4px 0 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.checks label{display:inline-flex;gap:6px;align-items:center;color:var(--ink);font-size:14px;margin:0 14px 4px 0}
+.thumb{width:72px;height:96px;object-fit:cover;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
+.mgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.mgrid .card{margin:0}.mgrid img{width:100%;height:220px;object-fit:cover;border-radius:3px;background:var(--soft)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px 18px;min-width:130px}.stat b{display:block;font-size:26px}
+.login{max-width:380px;margin:12vh auto}
+details>summary{cursor:pointer;font-weight:600;padding:6px 0}
+code{background:var(--soft);padding:1px 5px;border-radius:3px;font-size:13px}
+</style>
+</head>
+<body>
+{{if .User}}<header class="top">
+<a class="brand" href="/admin/">GAUS</a>
+<nav>
+<a href="/admin/leads" {{if eq .Section "leads"}}class="on"{{end}}>Заявки</a>
+<a href="/admin/products" {{if eq .Section "products"}}class="on"{{end}}>Модели</a>
+<a href="/admin/categories" {{if eq .Section "categories"}}class="on"{{end}}>Категории</a>
+<a href="/admin/services" {{if eq .Section "services"}}class="on"{{end}}>Услуги</a>
+<a href="/admin/projects" {{if eq .Section "projects"}}class="on"{{end}}>Работы</a>
+<a href="/admin/articles" {{if eq .Section "articles"}}class="on"{{end}}>Статьи</a>
+<a href="/admin/reviews" {{if eq .Section "reviews"}}class="on"{{end}}>Отзывы</a>
+<a href="/admin/media" {{if eq .Section "media"}}class="on"{{end}}>Медиатека</a>
+<a href="/admin/settings" {{if eq .Section "settings"}}class="on"{{end}}>Настройки</a>
+</nav>
+<span class="who">{{.User}}</span>
+<form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{.CSRF}}"><button class="btn ghost sm" style="color:#fff;border-color:#777">Выйти</button></form>
+</header>{{end}}
+<main>
+{{if .Flash}}<div class="flash">{{.Flash}}</div>{{end}}
+{{if .Error}}<div class="err">{{.Error}}</div>{{end}}
+{{template "content" .}}
+</main>
+<script>
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-add-row]');if(!b)return;
+  var t=document.getElementById(b.getAttribute('data-add-row'));if(!t)return;
+  var rows=t.querySelectorAll('tbody tr');var last=rows[rows.length-1];if(!last)return;
+  var c=last.cloneNode(true);
+  c.querySelectorAll('input,select,textarea').forEach(function(i){if(i.type==='radio'||i.type==='checkbox'){i.checked=false}else if(i.tagName==='SELECT'){i.selectedIndex=0}else{i.value=''}});
+  last.parentNode.appendChild(c);
+});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-confirm]');if(b&&!confirm(b.getAttribute('data-confirm'))){e.preventDefault()}
+});
+</script>
+</body>
+</html>{{end}}

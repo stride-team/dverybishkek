@@ -1,0 +1,21 @@
+{{define "content"}}{{$d := .Data}}
+<h1>Медиатека</h1>
+<form method="post" enctype="multipart/form-data" action="/admin/media" class="card"><input type="hidden" name="csrf" value="{{.CSRF}}">
+<div class="grid"><div><label>Файлы JPEG, PNG или WebP — до 20 МБ и 40 Мп</label><input type="file" name="files" multiple required accept="image/jpeg,image/png,image/webp"></div>
+<div><label>Описание (alt) — для всех файлов этой загрузки</label><input type="text" name="alt"></div></div>
+<p class="hint">Для каждого фото создаются AVIF и WebP шириной от 320 до 1920 px. Метаданные (в том числе геопозиция) удаляются, поворот по EXIF применяется. Загрузка занимает до минуты на фото.</p>
+<button class="btn brass">Загрузить</button></form>
+<div class="mgrid">
+{{range $d.Items}}<div class="card"><img src="{{thumb .Media}}" alt="" loading="lazy" width="{{.Width}}" height="{{.Height}}">
+<p class="hint">{{.Width}}×{{.Height}} · {{.CreatedAt}} · использований: {{.Used}}{{if .IsDemo}} · <span class="tag demo">демо</span>{{end}}<br>ID: <code>{{.ID}}</code></p>
+<form method="post" action="/admin/media/{{.ID}}"><input type="hidden" name="csrf" value="{{$.CSRF}}">
+<label>Описание (alt)</label><input type="text" name="alt" value="{{.Alt}}">
+<div class="row" style="margin-top:6px"><input type="text" name="fx" size="4" value="{{frame .Frame "x"}}" placeholder="x"><input type="text" name="fy" size="4" value="{{frame .Frame "y"}}" placeholder="y"><input type="text" name="fw" size="4" value="{{frame .Frame "w"}}" placeholder="ш"><input type="text" name="fh" size="4" value="{{frame .Frame "h"}}" placeholder="в"></div>
+<p class="hint">Рамка двери в кадре: x, y, ширина, высота — от 0 до 1</p>
+<button class="btn sm">Сохранить</button></form>
+<form method="post" action="/admin/media/{{.ID}}/delete" style="margin-top:6px"><input type="hidden" name="csrf" value="{{$.CSRF}}"><button class="btn danger sm" data-confirm="Удалить файл?">Удалить</button></form></div>
+{{else}}<p>Фото пока нет</p>{{end}}
+</div>
+{{if gt $d.Pages 1}}<p class="row">{{range seq $d.Pages}}<a class="btn {{if ne (add . 1) $d.Page}}ghost{{end}} sm" href="/admin/media?page={{add . 1}}">{{add . 1}}</a>{{end}}</p>{{end}}
+{{end}}
+{{template "layout" .}}
