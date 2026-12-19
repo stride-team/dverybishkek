@@ -6,7 +6,7 @@ import {
 import { localBusinessLd, websiteLd } from '~/lib/seo';
 import { som, plural } from '~/lib/format';
 import { routes } from '~/lib/routes';
-import { studioDoors } from '~/lib/studio-doors';
+import { showroomDoors } from '~/lib/studio-doors';
 import type { ProductCard, Project } from '~/lib/types';
 import Hero from '~/components/home/Hero.astro';
 import WhereDoor from '~/components/home/WhereDoor.astro';
@@ -24,7 +24,7 @@ const [settings, catalog, services, articles, projectCards, reviews] = await Pro
   getSettings(), getCatalog(), getServices(), getArticles(), getProjects(), getReviews(),
 ]);
 
-const heroModels = studioDoors.slice(0, 3);
+const heroModels = showroomDoors.slice(0, 3);
 const priceFrom = catalog.linePriceFromSom ?? settings.linePriceFromSom;
 
 // «Куда нужна дверь»
