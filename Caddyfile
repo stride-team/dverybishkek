@@ -1,0 +1,51 @@
+# GAUS front door. One public port; everything else stays on the internal network.
+#   /api/*, /admin*  -> Go API
+#   /media/*         -> processed images straight from the shared volume
+#   everything else  -> Astro SSR
+#
+# X-Forwarded-For: no trusted_proxies are configured, so Caddy replaces any
+# client-supplied value with the real peer address. The API (TRUST_PROXY=true)
+# therefore sees an address the client cannot forge. If a load balancer is put
+# in front of Caddy later, list its address in `servers { trusted_proxies ... }`.
+{
+	admin off
+	auto_https off
+}
+
+:8080 {
+	encode zstd gzip
+	header -Server
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy api:8081
+	}
+
+	@admin path /admin /admin/*
+	handle @admin {
+		reverse_proxy api:8081
+	}
+
+	# Only generated variants are public: /media/<hash>/<width>.<avif|webp|jpg>.
+	# Originals and anything else on the volume are never served.
+	@media path_regexp media ^/media/[a-f0-9]{16,64}/[0-9]{2,4}\.(avif|webp|jpg)$
+	handle @media {
+		root * /srv
+		header Cache-Control "public, max-age=31536000, immutable"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+	handle /media/* {
+		respond 404
+	}
+
+	# Hashed build assets never change.
+	handle /_astro/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		reverse_proxy web:4321
+	}
+
+	handle {
+		reverse_proxy web:4321
+	}
+}
