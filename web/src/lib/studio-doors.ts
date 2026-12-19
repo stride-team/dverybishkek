@@ -28,6 +28,32 @@ function studioPhoto(slug: string, alt: string): Media {
   };
 }
 
+/** The catalog pairs the same photographed doors with warm showroom lighting. */
+export function catalogDoorPhoto(photo: Media): Media {
+  const catalogPath = (url: string) => url.replace('/doors/', '/doors/catalog/');
+  return {
+    ...photo,
+    id: `${photo.id}-catalog`,
+    color: '#3b3631',
+    src: catalogPath(photo.src),
+    variants: photo.variants.map((variant) => ({ ...variant, url: catalogPath(variant.url) })),
+  };
+}
+
+export const catalogCover: Media = {
+  id: 'steel-doors-campaign',
+  alt: 'Две стальные двери GAUS с остеклением в тёплом студийном свете',
+  width: 1120,
+  height: 1400,
+  src: '/brand/steel-doors-campaign.jpg',
+  variants: [520, 840, 1120].map((width) => ({
+    width, height: width * 5 / 4, format: 'webp', url: `/brand/steel-doors-campaign-${width}.webp`,
+  })),
+  color: '#3b3631',
+  frame: null,
+  isDemo: false,
+};
+
 export const studioDoors: StudioDoor[] = [
   {
     slug: 'graphite-keypad',

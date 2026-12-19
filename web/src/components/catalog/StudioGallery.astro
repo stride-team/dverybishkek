@@ -1,12 +1,16 @@
 ---
-import { studioDoors } from '~/lib/studio-doors';
+import { catalogDoorPhoto, studioDoors } from '~/lib/studio-doors';
 import { routes } from '~/lib/routes';
 import Icon from '~/components/ui/Icon.astro';
 import Picture from '~/components/ui/Picture.astro';
 
 interface Props { preview?: boolean }
 const { preview = false } = Astro.props;
-const doors = preview ? studioDoors.slice(0, 3) : studioDoors;
+const doors = preview ? studioDoors.slice(0, 3) : studioDoors.map((door) => ({
+  ...door,
+  cover: catalogDoorPhoto(door.cover),
+  coverInterior: door.coverInterior && catalogDoorPhoto(door.coverInterior),
+}));
 ---
 
 <section class:list={['studio', { 'container section': preview }]} id="door-photos" aria-labelledby="studio-title">
@@ -16,7 +20,7 @@ const doors = preview ? studioDoors.slice(0, 3) : studioDoors;
   </div>
   <ul class="studio__grid" role="list">
     {doors.map((door) => (
-      <li class="studio__card">
+      <li class="studio__card" data-studio-door={door.slug}>
         <a class="studio__image" href={door.cover.src} aria-label={`Увеличить фото: ${door.name}`}>
           <Picture media={door.cover} fit="contain" sizes="(min-width: 1024px) 30vw, (min-width: 540px) 45vw, 100vw" />
         </a>
