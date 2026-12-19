@@ -1,0 +1,128 @@
+---
+import Base from '~/layouts/Base.astro';
+import PageHead from '~/components/content/PageHead.astro';
+import NotFound from '~/components/layout/NotFound.astro';
+import ProductCard from '~/components/catalog/ProductCard.astro';
+import Picture from '~/components/ui/Picture.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { framePos, objectTypeLabel } from '~/components/content/util';
+import { getSettings, getProject } from '~/lib/api';
+import { breadcrumbLd } from '~/lib/seo';
+import { routes, calcHref } from '~/lib/routes';
+
+const { slug } = Astro.params;
+const [settings, project] = await Promise.all([getSettings(), getProject(slug ?? '')]);
+if (!project) Astro.response.status = 404;
+const crumbs = project ? [
+  { label: 'Главная', href: routes.home },
+  { label: 'Наши работы', href: routes.projects },
+  { label: project.title, href: routes.project(project.slug) },
+] : [];
+const main = project?.after[0] ?? project?.cover ?? null;
+---
+{!project ? (
+  <Base title="Работа не найдена | GAUS" description="Такой работы нет на сайте GAUS." noindex canonical={null}>
+    <NotFound title="Такой работы нет" />
+  </Base>
+) : (
+  <Base
+    title={project.seo.title ?? `${project.title} — работа GAUS в Бишкеке`}
+    description={project.seo.description ?? project.task}
+    ogImage={main}
+    jsonLd={[breadcrumbLd(settings, crumbs)]}
+  >
+    <PageHead crumbs={crumbs} title={project.title}>
+      <p class="pj__meta">
+        {objectTypeLabel[project.objectType]}{project.area ? ` · ${project.area}` : ''}{project.year ? ` · ${project.year}` : ''}
+        {project.isDemo && <> <span class="demo-tag">Демо: пример работы</span></>}
+      </p>
+    </PageHead>
+
+    <div class="container grid-12 pj">
+      {main && (
+        <figure class="pj__main">
+          <Picture media={main} sizes="(min-width: 1024px) 42vw, 100vw" position={framePos(main)} priority />
+          {main.isDemo && <figcaption>Фото условное</figcaption>}
+        </figure>
+      )}
+      <div class="pj__text">
+        <section class="pj__sec"><h2 class="h4">Задача</h2><p>{project.task}</p></section>
+        <section class="pj__sec"><h2 class="h4">Решение</h2><p>{project.solution}</p></section>
+        {project.finishes && <section class="pj__sec"><h2 class="h4">Отделка</h2><p>{project.finishes}</p></section>}
+        <div class="pj__actions">
+          <a class="btn" href={calcHref({ project: project.slug, model: project.productSlug })}>Хочу похожую <Icon name="arrow-right" class="btn__icon" size={24} /></a>
+          {project.productSlug && <a class="link-arrow" href={routes.catalogItem(project.productSlug)}>Модель «{project.productName}» <Icon name="arrow-up-right" size={20} /></a>}
+        </div>
+      </div>
+    </div>
+
+    {(() => {
+      const gallery = project.before.length > 0 || project.after.length > 2;
+      const rest = project.after.slice(project.before.length > 0 ? 0 : 1);
+      if (gallery) return (
+        <>
+          <section class="container pj__ba" aria-labelledby="ba-h">
+            <h2 id="ba-h" class="h2">{project.before.length > 0 ? 'До и после' : 'Результат'}</h2>
+            <div class="pj__ba-grid">
+              {project.before.map((m) => (<figure><Picture media={m} sizes="(min-width: 1024px) 28vw, 100vw" position={framePos(m)} /><figcaption>До</figcaption></figure>))}
+              {rest.map((m) => (<figure><Picture media={m} sizes="(min-width: 1024px) 28vw, 100vw" position={framePos(m)} /><figcaption>{project.before.length > 0 ? 'После' : m.alt}</figcaption></figure>))}
+            </div>
+          </section>
+          {project.product && (
+            <section class="container pj__prod" aria-labelledby="prod-h">
+              <h2 id="prod-h" class="h2">Использованная модель</h2>
+              <div class="pj__card"><ProductCard product={project.product} sizes="(min-width: 1024px) 30vw, 100vw" headingLevel="h3" /></div>
+            </section>
+          )}
+        </>
+      );
+      if (rest.length === 0 && !project.product) return null;
+      return (
+        <section class="container grid-12 pj__combo" aria-label="Результат и модель">
+          {rest[0] && (
+            <figure class="pj__c-ph"><Picture media={rest[0]} sizes="(min-width: 1024px) 56vw, 100vw" position={framePos(rest[0])} /><figcaption>{rest[0].alt}</figcaption></figure>
+          )}
+          {project.product && (
+            <div class="pj__c-card">
+              <h2 class="h3">Использованная модель</h2>
+              <ProductCard product={project.product} sizes="(min-width: 1024px) 30vw, 100vw" headingLevel="h3" />
+            </div>
+          )}
+        </section>
+      );
+    })()}
+    <div class="end"></div>
+  </Base>
+)}
+<style>
+  .pj__meta { color: var(--ink-2); }
+  .pj { row-gap: var(--s-10); align-items: start; }
+  .pj__main { grid-column: 1 / -1; display: grid; gap: var(--s-2); }
+  .pj__main :global(picture) { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--milk-2); }
+  .pj__main :global(img) { width: 100%; height: 100%; }
+  figcaption { font-size: var(--t-small); color: var(--ink-3); }
+  .pj__text { grid-column: 1 / -1; display: grid; }
+  .pj__sec { display: grid; gap: var(--s-3); padding-block: var(--s-6); border-top: 1px solid var(--line-strong); }
+  .pj__sec p { color: var(--ink-2); font-size: var(--t-lead); line-height: 1.5; max-width: 36rem; }
+  .pj__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-8); padding-top: var(--s-6); border-top: 1px solid var(--line-strong); }
+  .pj__ba { padding-top: var(--section-y); display: grid; gap: var(--s-10); }
+  .pj__ba-grid { display: grid; gap: var(--s-8) var(--col-gap); }
+  .pj__ba-grid figure { display: grid; gap: var(--s-2); }
+  .pj__ba-grid :global(picture) { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--milk-2); }
+  .pj__ba-grid :global(img) { width: 100%; height: 100%; }
+  .pj__prod { padding-top: var(--section-y); display: grid; gap: var(--s-10); }
+  .pj__card { max-width: 30rem; }
+  .pj__combo { padding-top: var(--section-y); row-gap: var(--s-10); align-items: start; }
+  .pj__c-ph { grid-column: 1 / -1; display: grid; gap: var(--s-2); }
+  .pj__c-ph :global(picture) { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--milk-2); }
+  .pj__c-ph :global(img) { width: 100%; height: 100%; }
+  .pj__c-card { grid-column: 1 / -1; display: grid; gap: var(--s-6); max-width: 30rem; }
+  .end { height: var(--section-y); }
+  @media (min-width: 1024px) {
+    .pj__main { grid-column: 1 / span 6; }
+    .pj__text { grid-column: 8 / -1; position: sticky; top: var(--s-8); }
+    .pj__ba-grid { grid-template-columns: repeat(3, 1fr); }
+    .pj__c-ph { grid-column: 1 / span 6; }
+    .pj__c-card { grid-column: 8 / -1; }
+  }
+</style>

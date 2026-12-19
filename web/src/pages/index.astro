@@ -1,0 +1,95 @@
+---
+import Base from '~/layouts/Base.astro';
+import {
+  getSettings, getCatalog, getProduct, getProjects, getProject, getServices, getArticles, getReviews,
+} from '~/lib/api';
+import { localBusinessLd, websiteLd } from '~/lib/seo';
+import { som, plural } from '~/lib/format';
+import { routes } from '~/lib/routes';
+import type { ProductCard, Project } from '~/lib/types';
+import { avifSrcset } from '~/components/content/util';
+import Hero from '~/components/home/Hero.astro';
+import WhereDoor from '~/components/home/WhereDoor.astro';
+import Models from '~/components/home/Models.astro';
+import BothSides from '~/components/home/BothSides.astro';
+import PriceBreakdown from '~/components/home/PriceBreakdown.astro';
+import Construction from '~/components/home/Construction.astro';
+import Installed from '~/components/home/Installed.astro';
+import Workshop from '~/components/home/Workshop.astro';
+import OrderSteps from '~/components/home/OrderSteps.astro';
+import Reviews from '~/components/home/Reviews.astro';
+import HomeFaq from '~/components/home/HomeFaq.astro';
+import ContactBand from '~/components/home/ContactBand.astro';
+
+const [settings, catalog, services, articles, projectCards, reviews] = await Promise.all([
+  getSettings(), getCatalog(), getServices(), getArticles(), getProjects(), getReviews(),
+]);
+
+const withPhoto = catalog.products.filter((p) => p.cover);
+const heroModels = withPhoto.slice(0, 3);
+const priceFrom = catalog.linePriceFromSom ?? settings.linePriceFromSom;
+
+// «Куда нужна дверь»
+const usedCover = new Set<string>();
+function whereItem(purpose: 'apartment' | 'house', title: string) {
+  const cat = catalog.categories.find((c) => c.purpose === purpose);
+  const models = catalog.products.filter((p) => p.purposes.includes(purpose));
+  if (!cat || !models.length) return null;
+  const interior = purpose === 'apartment' ? models.find((m) => m.coverInterior)?.coverInterior : null;
+  const pick = cat.cover
+    ?? interior
+    ?? (models.find((m) => m.cover && !usedCover.has(m.cover.id)) ?? models.find((m) => m.cover))?.cover
+    ?? null;
+  if (!pick) return null;
+  usedCover.add(pick.id);
+  const n = models.length;
+  return { href: routes.catalogItem(cat.slug), title, note: `${n} ${plural(n, ['модель', 'модели', 'моделей'])}`, media: pick };
+}
+const apartment = whereItem('apartment', 'Для квартиры');
+const house = whereItem('house', 'Для дома');
+const showCustom = services.some((s) => s.slug === 'na-zakaz');
+
+// both sides + price: «Грань» if present
+const sidesCard: ProductCard | undefined =
+  catalog.products.find((p) => p.slug === 'gran-g01' && p.cover && p.coverInterior)
+  ?? catalog.products.find((p) => p.cover && p.coverInterior);
+const priceProduct = (await getProduct('gran-g01')) ?? (sidesCard ? await getProduct(sidesCard.slug) : null);
+const hasPrice = !!priceProduct && (priceProduct.priceIncludes.length || priceProduct.priceExtras.length);
+const showConstruction = settings.mode === 'demo' && !!priceProduct && priceProduct.specs.length > 0;
+
+// projects
+const projects = (await Promise.all(projectCards.slice(0, 2).map((p) => getProject(p.slug)))).filter((p): p is Project => !!p);
+
+// workshop photo
+const workshop = (services.find((s) => s.slug === 'zamer')?.cover ?? services.find((s) => s.cover)?.cover ?? articles.find((a) => a.cover)?.cover) ?? null;
+
+const first = heroModels[0]?.cover ?? null;
+const avif = avifSrcset(first);
+const preloadImage = first && avif ? { srcset: avif, sizes: '(min-width: 1024px) 40vw, 100vw', type: 'image/avif' } : null;
+
+const priceTxt = priceFrom ? ` — от ${som(priceFrom).replace(/\u202f/g, ' ')} сом` : '';
+const title = `Входные двери в Бишкеке на заказ${priceTxt} | GAUS`;
+const description = `Бронированные входные двери GAUS по вашим размерам в Бишкеке. Каталог моделей, расчёт стоимости${priceFrom ? ` — от ${som(priceFrom).replace(/\u202f/g, ' ')} сом` : ''}, изготовление под нестандартный проём.`;
+---
+<Base
+  title={title}
+  description={description}
+  headerVariant="home"
+  preloadAccent
+  preloadImage={preloadImage}
+  ogImage={first}
+  jsonLd={[localBusinessLd(settings), websiteLd(settings)]}
+>
+  <Hero settings={settings} models={heroModels} priceFrom={priceFrom} />
+  {(apartment || house) && <WhereDoor apartment={apartment} house={house} showCustom={showCustom} />}
+  {heroModels.length > 0 && <Models models={heroModels} />}
+  {sidesCard && <BothSides product={sidesCard} />}
+  {hasPrice && priceProduct && <PriceBreakdown product={priceProduct} priceFrom={priceFrom} demo={priceProduct.isDemo} />}
+  {showConstruction && priceProduct && <Construction specs={priceProduct.specs} name={priceProduct.name} />}
+  {projects.length > 0 && <Installed projects={projects} />}
+  {workshop && <Workshop media={workshop} />}
+  <OrderSteps />
+  {reviews.some((r) => !r.isDemo) && <Reviews reviews={reviews.filter((r) => !r.isDemo)} />}
+  {settings.homeFaq.length > 0 && <HomeFaq items={settings.homeFaq} />}
+  <ContactBand settings={settings} />
+</Base>

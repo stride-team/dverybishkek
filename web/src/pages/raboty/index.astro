@@ -1,0 +1,84 @@
+---
+import Base from '~/layouts/Base.astro';
+import PageHead from '~/components/content/PageHead.astro';
+import CtaBand from '~/components/content/CtaBand.astro';
+import Picture from '~/components/ui/Picture.astro';
+import EmptyState from '~/components/content/EmptyState.astro';
+import { framePos, objectTypeLabel } from '~/components/content/util';
+import { getSettings, getProjects } from '~/lib/api';
+import { breadcrumbLd } from '~/lib/seo';
+import { routes } from '~/lib/routes';
+
+const [settings, all] = await Promise.all([getSettings(), getProjects()]);
+const typeParam = Astro.url.searchParams.get('type');
+const filter = typeParam === 'house' || typeParam === 'apartment' ? typeParam : null;
+const types = (['apartment', 'house'] as const).filter((t) => all.some((p) => p.objectType === t));
+const items = filter ? all.filter((p) => p.objectType === filter) : all;
+const hasQuery = Astro.url.search !== '';
+const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Наши работы', href: routes.projects }];
+const tabs = [
+  { href: routes.projects, label: 'Все работы', on: !filter },
+  ...types.map((t) => ({ href: `${routes.projects}?type=${t}`, label: t === 'house' ? 'Частные дома' : 'Квартиры', on: filter === t })),
+];
+---
+{all.length === 0 ? (
+  <Base title="Наши работы — GAUS в Бишкеке" description="Фотографии установленных дверей GAUS публикуем в Instagram. Узнайте стоимость или откройте каталог." noindex canonical={null}>
+    <PageHead crumbs={crumbs} title="Наши работы" lead="Фотографии установленных дверей сейчас публикуем в Instagram. Адреса клиентов не раскрываем." />
+    <EmptyState text="Выберите модель в каталоге: менеджер подскажет, как она подойдёт к вашему проёму." instagram />
+  </Base>
+) : (
+  <Base
+    title="Наши работы — установленные двери GAUS в Бишкеке"
+    description="Установленные двери GAUS: задача, решение, отделка и использованная модель. Выберите похожую работу и узнайте стоимость."
+    noindex={hasQuery}
+    canonical={routes.projects}
+    jsonLd={[breadcrumbLd(settings, crumbs)]}
+  >
+    <PageHead crumbs={crumbs} title="Наши работы" lead="У каждой работы своя задача, отделка и модель. Адреса клиентов не публикуем." />
+
+    {types.length > 0 && (
+      <nav class="container rb__tabs" aria-label="Тип объекта">
+        <ul role="list">
+          {tabs.map((t) => <li><a href={t.href} aria-current={t.on ? 'page' : undefined}>{t.label}</a></li>)}
+        </ul>
+      </nav>
+    )}
+
+    <section class="container" aria-label="Работы">
+      <ul class="rb grid-12" role="list">
+        {items.map((p, i) => (
+          <li class:list={['rb__item', `rb__item--${i % 4}`]}>
+            <a href={routes.project(p.slug)}>
+              <span class="rb__ph">{p.cover && <Picture media={p.cover} sizes="(min-width: 1024px) 40vw, 100vw" position={framePos(p.cover)} priority={i === 0} />}</span>
+              <span class="rb__t h3">{p.title}</span>
+              <span class="rb__m">{objectTypeLabel[p.objectType]}{p.area ? ` · ${p.area}` : ''}{p.year ? ` · ${p.year}` : ''}{p.productName ? ` · ${p.productName}` : ''}</span>
+            </a>
+            {p.isDemo && <span class="demo-tag">Демо</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+    <CtaBand title="Хотите так же" text="Выберите похожую работу или расскажите о своём проёме." />
+    <div class="end"></div>
+  </Base>
+)}
+<style>
+  .rb__tabs ul { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-8); padding: 0 0 var(--s-8); }
+  .rb__tabs a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; }
+  .rb__tabs a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--brass); }
+  .rb { padding: 0; row-gap: var(--s-12); align-items: start; }
+  .rb__item { grid-column: 1 / -1; display: grid; gap: var(--s-3); justify-items: start; }
+  .rb__item > a { display: grid; gap: var(--s-3); width: 100%; color: var(--ink); text-decoration: none; }
+  .rb__ph { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--milk-2); }
+  .rb__ph :global(img) { width: 100%; height: 100%; transition: transform 900ms var(--ease); }
+  .rb__item a:hover .rb__ph :global(img) { transform: scale(1.02); }
+  .rb__m { color: var(--ink-2); font-size: var(--t-small); }
+  @media (min-width: 768px) {
+    .rb__item--0, .rb__item--3 { grid-column: span 7; }
+    .rb__item--1, .rb__item--2 { grid-column: span 5; }
+    .rb__item--1 { margin-top: var(--s-24); }
+    .rb__item--3 { margin-top: calc(var(--s-24) * -1); }
+    .rb__item--3 .rb__ph, .rb__item--0 .rb__ph { aspect-ratio: 3 / 4; }
+  }
+  .end { height: var(--section-y); }
+</style>

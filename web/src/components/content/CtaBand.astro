@@ -1,0 +1,20 @@
+---
+/** Quiet closing action used at the bottom of content pages. */
+import Icon from '~/components/ui/Icon.astro';
+import { calcHref } from '~/lib/routes';
+interface Props { title?: string; text?: string; href?: string; label?: string }
+const { title = 'Узнать стоимость', text = 'Размеры можно указать позже — менеджер уточнит их при расчёте.', href = calcHref(), label = 'Перейти к расчёту' } = Astro.props;
+---
+<section class="cta container" aria-label={title}>
+  <div class="cta__in">
+    <h2 class="h2">{title}</h2>
+    <p class="lead">{text}</p>
+    <a class="btn" href={href}>{label} <Icon name="arrow-right" class="btn__icon" size={24} /></a>
+  </div>
+</section>
+<style>
+  .cta { padding-block: var(--section-y) 0; }
+  .cta__in { display: grid; gap: var(--s-6); justify-items: start; padding-top: var(--s-10); border-top: 1px solid var(--line-strong); }
+  .cta__in .lead { max-width: 34rem; }
+  @media (min-width: 1024px) { .cta__in { grid-template-columns: 5fr 5fr auto; align-items: start; column-gap: var(--col-gap); } .cta__in .btn { justify-self: end; } }
+</style>

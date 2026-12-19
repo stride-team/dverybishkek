@@ -1,0 +1,62 @@
+---
+import Base from '~/layouts/Base.astro';
+import PageHead from '~/components/content/PageHead.astro';
+import EmptyState from '~/components/content/EmptyState.astro';
+import Picture from '~/components/ui/Picture.astro';
+import { getSettings, getArticles } from '~/lib/api';
+import { breadcrumbLd } from '~/lib/seo';
+import { routes } from '~/lib/routes';
+import { dateRu } from '~/lib/format';
+
+const [settings, articles] = await Promise.all([getSettings(), getArticles()]);
+const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Статьи', href: routes.articles }];
+const list = [...articles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+---
+{!articles.length ? (
+  <Base title="Статьи о входных дверях | GAUS" description="Статьи GAUS о выборе входной двери пока не опубликованы. Откройте каталог или рассчитайте стоимость." noindex canonical={null}>
+    <PageHead crumbs={crumbs} title="Статьи" lead="Статей пока нет." />
+    <EmptyState text="Статей пока нет. Выбрать модель можно в каталоге, а стоимость под ваш проём рассчитаем по размерам." />
+  </Base>
+) : (
+  <Base
+    title="Статьи о входных дверях — как выбрать и измерить проём | GAUS"
+    description="Полезные статьи GAUS: как измерить проём, чем отличается дверь для квартиры и для дома, на что смотреть при выборе."
+    jsonLd={[breadcrumbLd(settings, crumbs)]}
+  >
+    <PageHead crumbs={crumbs} title="Статьи" lead="Коротко о том, что важно знать перед заказом двери." />
+    <section class="container" aria-label="Список статей">
+      <ul class="st" role="list">
+        {list.map((a) => (
+          <li class="st__row grid-12">
+            <a class="st__ph" href={routes.article(a.slug)} tabindex="-1" aria-hidden="true">
+              {a.cover ? <Picture media={a.cover} sizes="(min-width: 1024px) 28vw, 100vw" alt="" /> : <span class="st__empty"></span>}
+            </a>
+            <div class="st__text">
+              <p class="st__meta"><time datetime={a.publishedAt}>{dateRu(a.publishedAt)}</time> · {a.readingMinutes} мин {a.isDemo && <span class="demo-tag">Демо</span>}</p>
+              <h2 class="h3"><a href={routes.article(a.slug)}>{a.title}</a></h2>
+              <p class="st__lead">{a.lead}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <div class="end"></div>
+  </Base>
+)}
+<style>
+  .st { padding: 0; border-top: 1px solid var(--graphite); }
+  .st__row { row-gap: var(--s-5); padding-block: var(--s-8); border-bottom: 1px solid var(--line); align-items: center; }
+  .st__ph { grid-column: 1 / -1; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: var(--milk-2); }
+  .st__ph :global(img) { width: 100%; height: 100%; }
+  .st__empty { display: block; width: 100%; height: 100%; }
+  .st__text { grid-column: 1 / -1; display: grid; gap: var(--s-3); }
+  .st__text h2 a { text-decoration: none; }
+  .st__text h2 a:hover { text-decoration: underline; text-decoration-color: var(--brass); }
+  .st__meta { font-size: var(--t-small); color: var(--ink-2); }
+  .st__lead { color: var(--ink-2); max-width: 40rem; }
+  .end { height: var(--section-y); }
+  @media (min-width: 1024px) {
+    .st__ph { grid-column: 1 / span 4; }
+    .st__text { grid-column: 6 / span 6; }
+  }
+</style>

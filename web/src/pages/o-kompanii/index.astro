@@ -1,0 +1,69 @@
+---
+import Base from '~/layouts/Base.astro';
+import PageHead from '~/components/content/PageHead.astro';
+import CtaBand from '~/components/content/CtaBand.astro';
+import Picture from '~/components/ui/Picture.astro';
+import { getSettings, getServices, getArticles } from '~/lib/api';
+import { breadcrumbLd, localBusinessLd } from '~/lib/seo';
+import { routes } from '~/lib/routes';
+import { telHref } from '~/lib/format';
+
+const [settings, services, articles] = await Promise.all([getSettings(), getServices(), getArticles()]);
+const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'О GAUS', href: routes.about }];
+const photo = services.find((s) => s.slug === 'zamer')?.cover ?? services.find((s) => s.cover)?.cover ?? articles.find((a) => a.cover)?.cover ?? null;
+---
+<Base
+  title="О GAUS — бронированные входные двери на заказ в Бишкеке"
+  description="GAUS изготавливает бронированные входные двери по размерам клиента в Бишкеке. Три менеджера на связи, расчёт по размерам или фото."
+  jsonLd={[breadcrumbLd(settings, crumbs), localBusinessLd(settings)]}
+>
+  <PageHead crumbs={crumbs} title="О GAUS" lead="GAUS — бронированные входные двери на заказ в Бишкеке. Двери изготавливают по размерам клиента." />
+
+  <div class="container grid-12 ab">
+    {photo && (
+      <figure class="ab__ph">
+        <Picture media={photo} sizes="(min-width: 1024px) 38vw, 100vw" priority />
+        {photo.isDemo && <figcaption>Фото мастерской условное</figcaption>}
+      </figure>
+    )}
+    <div class="ab__text">
+      <section>
+        <h2 class="h3">Что мы делаем</h2>
+        <p>Бронированные входные двери для квартир и частных домов. Каждую дверь изготавливают под размеры проёма, отделку снаружи и изнутри выбирают вместе с вами.</p>
+      </section>
+      <section>
+        <h2 class="h3">Как работаем</h2>
+        <p>Вы выбираете модель или рассказываете о задаче и присылаете размеры — можно примерные. Менеджер рассчитывает стоимость, согласует детали и называет условия, сроки, доставку и установку.</p>
+      </section>
+      <section>
+        <h2 class="h3">На связи</h2>
+        <ul role="list" class="ab__mgr">
+          {settings.managers.map((m) => (
+            <li><a href={telHref(m.phone)}><span>{m.name}</span><span class="num">{m.display}</span></a></li>
+          ))}
+        </ul>
+        <p class="ab__addr">{settings.address.text}{!settings.address.confirmed && settings.address.note ? `. ${settings.address.note}` : ''}</p>
+      </section>
+    </div>
+  </div>
+  <CtaBand />
+  <div class="end"></div>
+</Base>
+<style>
+  .ab { row-gap: var(--s-10); align-items: start; }
+  .ab__ph { grid-column: 1 / -1; display: grid; gap: var(--s-2); }
+  .ab__ph :global(picture) { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--milk-2); }
+  .ab__ph :global(img) { width: 100%; height: 100%; }
+  figcaption { font-size: var(--t-small); color: var(--ink-3); }
+  .ab__text { grid-column: 1 / -1; display: grid; gap: var(--s-10); }
+  .ab__text section { display: grid; gap: var(--s-4); padding-top: var(--s-6); border-top: 1px solid var(--line-strong); }
+  .ab__text p { max-width: var(--measure); color: var(--ink-2); }
+  .ab__mgr { padding: 0; display: grid; max-width: 28rem; }
+  .ab__mgr a { display: flex; justify-content: space-between; gap: var(--s-4); min-height: 56px; align-items: center; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .ab__mgr li:first-child a { border-top: 1px solid var(--line); }
+  .end { height: var(--section-y); }
+  @media (min-width: 1024px) {
+    .ab__ph { grid-column: 1 / span 5; }
+    .ab__text { grid-column: 7 / -1; }
+  }
+</style>

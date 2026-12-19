@@ -1,0 +1,131 @@
+---
+/**
+ * Schematic door elevation (SVG), same viewBox and door-opening coordinates as the catalog photos
+ * (583×887, opening x .23 w .55 y .13 h .73), so schemes and photos stand at one scale.
+ * `dimensions` adds width/height dimension lines from `sizes` for the "Схема" block.
+ */
+import type { Elevation, SizeRange } from '~/lib/types';
+interface Props {
+  elevation: Elevation;
+  sizes?: SizeRange | null;
+  dimensions?: boolean;
+  /** 'slice' fills a photo-shaped box (cards); 'meet' keeps the whole drawing (scheme block). */
+  fit?: 'slice' | 'meet';
+  label?: string;
+  class?: string;
+}
+const { elevation: e, sizes = null, dimensions = false, fit = 'slice', label = 'Схема двери', class: cls } = Astro.props;
+
+const W = 583, H = 887;
+const ox = Math.round(W * 0.23), ow = Math.round(W * 0.55), oy = Math.round(H * 0.13), oh = Math.round(H * 0.73);
+const fr = 11; // frame (коробка) width
+const lx = ox + fr, ly = oy + fr, lw = ow - fr * 2, lh = oh - fr; // leaf: sits on the threshold
+const hingeLeft = e.hinge === 'left';
+const rng = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+// handle
+const handleSide = hingeLeft ? lx + lw - 34 : lx + 34;
+const hy = ly + lh * 0.5;
+const isBar = e.handle !== 'lever';
+const barH = e.handle === 'bar-long' ? lh * 0.46 : lh * 0.2;
+const barTop = e.handle === 'bar-long' ? ly + lh * 0.27 : hy - barH / 2;
+
+// dimension labels
+const fmt = (a: number, b: number) => (a === b ? `${a}` : `${a}–${b}`);
+const wText = sizes ? `Ш ${fmt(sizes.widthMinMm, sizes.widthMaxMm)} мм` : null;
+const hText = sizes ? `В ${fmt(sizes.heightMinMm, sizes.heightMaxMm)} мм` : null;
+const dimY = oy + oh + 62;
+const dimX = ox - 46;
+---
+<svg
+  class:list={['elev', cls]}
+  viewBox={`0 0 ${W} ${H}`}
+  preserveAspectRatio={fit === 'slice' ? 'xMidYMid slice' : 'xMidYMid meet'}
+  role="img"
+  aria-label={label}
+  focusable="false"
+>
+  <rect width={W} height={H} style="fill:var(--milk-2)" />
+  <rect y={oy + oh} width={W} height={H - oy - oh} style="fill:var(--milk-3)" />
+  {/* wall reveal */}
+  <rect x={ox - 14} y={oy - 14} width={ow + 28} height={oh + 14} style="fill:var(--milk-3)" opacity=".7" />
+  {/* frame */}
+  <rect x={ox} y={oy} width={ow} height={oh} fill={e.frameColor} />
+  {/* leaf */}
+  <rect x={lx} y={ly} width={lw} height={lh} fill={e.leafColor} />
+  <g>
+    {e.leaf === 'fluted' && rng(Math.floor((lw * 0.44) / 9)).map((i) => (
+      <>
+        <rect x={(hingeLeft ? lx + 10 : lx + lw - 10 - Math.floor((lw * 0.44) / 9) * 9) + i * 9} y={ly + 14} width="3" height={lh - 28} fill="#000" opacity=".3" />
+        <rect x={(hingeLeft ? lx + 13 : lx + lw - 7 - Math.floor((lw * 0.44) / 9) * 9) + i * 9} y={ly + 14} width="1.5" height={lh - 28} fill="#fff" opacity=".1" />
+      </>
+    ))}
+    {e.leaf === 'grooves-h' && rng(5).map((i) => (
+      <>
+        <rect x={lx + 8} y={ly + lh * ((i + 1) / 6)} width={lw - 16} height="3" fill="#000" opacity=".3" />
+        <rect x={lx + 8} y={ly + lh * ((i + 1) / 6) + 3} width={lw - 16} height="1.5" fill="#fff" opacity=".12" />
+      </>
+    ))}
+    {e.leaf === 'grooves-v' && rng(6).map((i) => (
+      <>
+        <rect x={lx + lw * ((i + 1) / 7) - 1.5} y={ly + 8} width="3" height={lh - 16} fill="#000" opacity=".3" />
+        <rect x={lx + lw * ((i + 1) / 7) + 1.5} y={ly + 8} width="1.5" height={lh - 16} fill="#fff" opacity=".12" />
+      </>
+    ))}
+    {e.leaf === 'panels-2' && (
+      <>
+        {[[0.06, 0.4], [0.5, 0.44]].map(([t, h]) => (
+          <>
+            <rect x={lx + lw * 0.14} y={ly + lh * t!} width={lw * 0.72} height={lh * h!} fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3" />
+            <rect x={lx + lw * 0.14 + 7} y={ly + lh * t! + 7} width={lw * 0.72 - 14} height={lh * h! - 14} fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2" />
+          </>
+        ))}
+      </>
+    )}
+    {e.leaf === 'panels-4' && (
+      <>
+        {[0, 1].flatMap((c) => [0, 1].map((r) => (
+          <>
+            <rect x={lx + lw * (0.1 + c * 0.42)} y={ly + lh * (0.06 + r * 0.47)} width={lw * 0.38} height={lh * 0.39} fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3" />
+            <rect x={lx + lw * (0.1 + c * 0.42) + 6} y={ly + lh * (0.06 + r * 0.47) + 6} width={lw * 0.38 - 12} height={lh * 0.39 - 12} fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2" />
+          </>
+        )))}
+      </>
+    )}
+    {e.leaf === 'glass-strip' && (
+      <rect x={hingeLeft ? lx + lw - lw * 0.3 : lx + lw * 0.12} y={ly + lh * 0.1} width={lw * 0.18} height={lh * 0.62} fill={e.accentColor ?? '#e8e2d2'} stroke="#000" stroke-opacity=".35" stroke-width="3" />
+    )}
+    {e.leaf === 'frame-inset' && (
+      <>
+        <rect x={lx + 26} y={ly + 26} width={lw - 52} height={lh - 52} fill="none" stroke={e.accentColor ?? '#000'} stroke-opacity={e.accentColor ? 0.9 : 0.3} stroke-width={e.accentColor ? 2.5 : 3} />
+        {!e.accentColor && <rect x={lx + 31} y={ly + 31} width={lw - 62} height={lh - 62} fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2" />}
+      </>
+    )}
+  </g>
+  {/* hinge side shade */}
+  <rect x={hingeLeft ? lx : lx + lw - 16} y={ly} width="16" height={lh} fill="#000" opacity=".16" />
+  {/* handle */}
+  {isBar ? (
+    <rect x={handleSide - 3.5} y={barTop} width="7" height={barH} rx="3" fill={e.handleColor} />
+  ) : (
+    <>
+      <circle cx={handleSide} cy={hy} r="11" fill={e.handleColor} />
+      <rect x={hingeLeft ? handleSide - 50 : handleSide - 4} y={hy - 4} width="54" height="8" rx="4" fill={e.handleColor} />
+    </>
+  )}
+  {/* threshold + floor line */}
+  <rect x={ox - 6} y={oy + oh - 4} width={ow + 12} height="9" fill="#000" opacity=".28" />
+  <rect x="0" y={oy + oh + 5} width={W} height="1.5" fill="#000" opacity=".1" />
+
+  {dimensions && sizes && (
+    <g fill="none" style="stroke:var(--brass-ink)" stroke-width="1.5">
+      <path d={`M${ox} ${dimY}H${ox + ow}M${ox} ${dimY - 8}v16M${ox + ow} ${dimY - 8}v16`} />
+      <path d={`M${dimX} ${oy}V${oy + oh}M${dimX - 8} ${oy}h16M${dimX - 8} ${oy + oh}h16`} />
+      <text x={ox + ow / 2} y={dimY + 34} text-anchor="middle" stroke="none" style="fill:var(--brass-ink)" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500">{wText}</text>
+      <text transform={`translate(${dimX - 18} ${oy + oh / 2}) rotate(-90)`} text-anchor="middle" stroke="none" style="fill:var(--brass-ink)" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="500">{hText}</text>
+    </g>
+  )}
+</svg>
+<style>
+  .elev { width: 100%; height: 100%; }
+</style>

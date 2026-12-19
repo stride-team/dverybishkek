@@ -1,0 +1,73 @@
+---
+/** «Из чего складывается цена»: data of one model (priceIncludes / priceExtras / priceFactors). */
+import type { Product } from '~/lib/types';
+import Icon from '~/components/ui/Icon.astro';
+import { calcHref } from '~/lib/routes';
+import { somNb } from '~/components/content/util';
+
+interface Props { product: Product; priceFrom: number | null; demo?: boolean }
+const { product: p, priceFrom, demo = false } = Astro.props;
+---
+<section class="pb section container grid-12" aria-labelledby="pb-h">
+  <div class="pb__head">
+    <h2 id="pb-h" class="h2">Из чего складывается цена</h2>
+    <p class="lead">Показываем на примере комплектации «{p.name}»{demo && <> <span class="demo-tag">Демо: данные условные</span></>}</p>
+  </div>
+
+  <div class="pb__cols">
+    {p.priceIncludes.length > 0 && (
+      <div class="pb__col">
+        <h3 class="pb__h">В базовой цене</h3>
+        <ul role="list">
+          {p.priceIncludes.map((t) => <li><Icon name="check" size={20} class="pb__ic" /><span>{t}</span></li>)}
+        </ul>
+      </div>
+    )}
+    {p.priceExtras.length > 0 && (
+      <div class="pb__col">
+        <h3 class="pb__h">Оплачивается отдельно</h3>
+        <ul role="list">
+          {p.priceExtras.map((t) => <li><span class="pb__plus" aria-hidden="true">+</span><span>{t}</span></li>)}
+        </ul>
+      </div>
+    )}
+  </div>
+
+  {p.priceFactors.length > 0 && (
+    <div class="pb__factors">
+      <h3 class="pb__h">От чего зависит итог</h3>
+      <ol role="list">
+        {p.priceFactors.map((t, i) => <li><span class="num pb__n">{String(i + 1).padStart(2, '0')}</span><span>{t}</span></li>)}
+      </ol>
+    </div>
+  )}
+
+  <div class="pb__foot">
+    {priceFrom && <p class="pb__from">Стартовая цена линейки — <span class="num">от {somNb(priceFrom)}&nbsp;сом</span></p>}
+    <a class="link-arrow" href={calcHref({ model: p.slug })}>Узнать стоимость <Icon name="arrow-up-right" size={20} /></a>
+  </div>
+</section>
+
+<style>
+  .pb { row-gap: var(--s-12); }
+  .pb__head { grid-column: 1 / -1; display: grid; gap: var(--s-4); }
+  .pb__cols { grid-column: 1 / -1; display: grid; gap: var(--s-10) var(--col-gap); }
+  .pb__h { font-family: var(--f-ui); font-size: var(--t-small); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-2); padding-bottom: var(--s-4); border-bottom: 1px solid var(--graphite); }
+  .pb ul, .pb ol { padding: 0; }
+  .pb li { display: grid; grid-template-columns: 28px 1fr; gap: var(--s-3); align-items: baseline; padding-block: var(--s-4); border-bottom: 1px solid var(--line); }
+  .pb__ic { color: var(--brass-ink); transform: translateY(4px); }
+  .pb__plus { font-family: var(--f-display); color: var(--brass-ink); font-size: 1.25rem; line-height: 1; }
+  .pb__factors { grid-column: 1 / -1; }
+  .pb__factors ol { display: grid; gap: 0 var(--col-gap); }
+  .pb__factors li { grid-template-columns: 40px 1fr; }
+  .pb__n { color: var(--brass-ink); font-size: var(--t-small); font-weight: 600; }
+  .pb__foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-8); padding-top: var(--s-4); }
+  .pb__from { font-family: var(--f-display); font-size: var(--t-h3); letter-spacing: var(--track-head); }
+  @media (min-width: 1024px) {
+    .pb__head { grid-column: 1 / span 5; position: sticky; top: var(--s-12); align-self: start; grid-row: 1 / span 2; }
+    .pb__cols { grid-column: 7 / -1; grid-template-columns: 1fr 1fr; }
+    .pb__factors { grid-column: 7 / -1; }
+    .pb__factors ol { grid-template-columns: 1fr 1fr; }
+    .pb__foot { grid-column: 7 / -1; }
+  }
+</style>

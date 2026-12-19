@@ -1,0 +1,205 @@
+---
+/**
+ * Site header. default: PDF page 2 (logo, nav with active underline, favourites, «Расчёт»).
+ * home: lives inside the hero's left column, no full-width line, bigger logo.
+ * Under 1024 px: logo + favourites + menu button → full-screen <dialog>.
+ */
+import type { SiteSettings } from '~/lib/types';
+import Logo from '~/components/brand/Logo.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { mainNav, routes, calcHref } from '~/lib/routes';
+import { telHref } from '~/lib/format';
+
+interface Props { settings: SiteSettings; variant?: 'default' | 'home' }
+const { settings, variant = 'default' } = Astro.props;
+const path = Astro.url.pathname;
+const isHome = variant === 'home';
+const nav = isHome ? mainNav.filter((n) => n.href !== routes.about) : mainNav;
+const current = (href: string) => path === href || path.startsWith(href);
+const calc = calcHref();
+---
+<header class:list={['hdr', { 'hdr--home': isHome }]}>
+  <div class:list={['hdr__wrap', { container: !isHome }]}>
+    <div class="hdr__bar">
+      <a class="hdr__logo" href="/" aria-label="GAUS — на главную">
+        <Logo width={isHome ? 190 : 150} class={isHome ? 'hdr__logo-big' : undefined} />
+        {isHome && <Logo width={150} class="hdr__logo-sm" />}
+      </a>
+
+      <nav class="hdr__nav" aria-label="Основная навигация">
+        <ul role="list">
+          {nav.map((n) => (
+            <li>
+              <a href={n.href} aria-current={current(n.href) ? 'page' : undefined}>{n.label}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="hdr__actions">
+        <a class="hdr__fav" href={routes.favorites} aria-label="Избранное">
+          <Icon name="bookmark" size={24} />
+          <span class="hdr__count num" data-count-of="favorites" hidden></span>
+        </a>
+        {!isHome && (
+          <a class="btn hdr__cta" href={calc}>
+            Расчёт <Icon name="arrow-right" class="btn__icon" size={24} />
+          </a>
+        )}
+        <button class="hdr__menu" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" data-menu-open>
+          <Icon name="menu" size={28} />
+          <span class="visually-hidden">Меню</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="site-menu" class="menu" aria-label="Меню сайта">
+    <div class="menu__top">
+      <a class="menu__logo" href="/" aria-label="GAUS — на главную"><Logo width={150} /></a>
+      <button class="menu__close" type="button" data-menu-close>
+        <Icon name="close" size={28} />
+        <span class="visually-hidden">Закрыть меню</span>
+      </button>
+    </div>
+    <nav class="menu__nav" aria-label="Меню">
+      <ul role="list">
+        {mainNav.map((n) => (
+          <li><a class="h2" href={n.href} aria-current={current(n.href) ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+        <li><a class="h2" href={routes.favorites}>Избранное</a></li>
+      </ul>
+    </nav>
+    <div class="menu__foot">
+      <a class="btn btn--block" href={calc}>Расчёт <Icon name="arrow-right" class="btn__icon" size={24} /></a>
+      <ul role="list" class="menu__phones">
+        {settings.managers.map((m) => (
+          <li>
+            <a href={telHref(m.phone)}><span>{m.name}</span><span class="num">{m.display}</span></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </dialog>
+</header>
+
+<style>
+  .hdr { position: relative; z-index: var(--z-header); }
+  .hdr__bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-6);
+    min-height: clamp(72px, 6.4vw, 96px);
+    border-bottom: 1px solid var(--line);
+  }
+  .hdr--home .hdr__bar { border-bottom: 0; }
+  :global(.hdr__logo-sm) { display: none !important; }
+  @media (max-width: 1279px) { :global(.hdr__logo-big) { display: none !important; } :global(.hdr__logo-sm) { display: block !important; } }
+  .hdr__logo { display: block; flex: none; line-height: 0; }
+
+  .hdr__nav { margin-inline: auto; display: none; }
+  .hdr__nav ul { display: flex; gap: clamp(16px, 2.6vw, 48px); padding: 0; margin: 0; }
+  .hdr__nav a {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: 1.0625rem;
+    text-decoration: none;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .hdr__nav a::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: 4px;
+    height: 2px;
+    background: var(--brass);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--d-micro) var(--ease);
+  }
+  .hdr__nav a:hover::after, .hdr__nav a[aria-current='page']::after { transform: scaleX(1); }
+  .hdr--home .hdr__nav { margin-inline: clamp(12px, 2.4vw, 56px) auto; }
+  .hdr--home .hdr__nav ul { gap: clamp(12px, 1.7vw, 48px); }
+  @media (min-width: 1024px) and (max-width: 1279px) { .hdr--home .hdr__nav { margin-inline: var(--s-4) auto; } .hdr--home .hdr__nav ul { gap: var(--s-3); } .hdr--home .hdr__nav a { font-size: 0.9375rem; } }
+  .hdr--home .hdr__nav a { font-size: clamp(0.9375rem, 1.1vw, 1.0625rem); }
+
+  .hdr__actions { display: flex; align-items: center; gap: var(--s-2); margin-left: auto; }
+  .hdr__fav {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    width: var(--tap); height: var(--tap);
+    color: var(--ink);
+  }
+  .hdr__count {
+    position: absolute;
+    top: 4px; right: 0;
+    min-width: 18px; height: 18px;
+    padding: 0 4px;
+    border-radius: var(--r-1);
+    background: var(--graphite);
+    color: var(--on-dark);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+  }
+  .hdr__count[hidden] { display: none; }
+  .hdr__cta { display: none; min-width: 256px; min-height: var(--h-control); margin-left: var(--s-4); }
+  .hdr__menu {
+    display: inline-grid; place-items: center;
+    width: var(--tap); height: var(--tap);
+    padding: 0; border: 0; background: none; color: var(--ink);
+  }
+  @media (min-width: 1024px) {
+    .hdr__nav { display: block; }
+    .hdr__menu { display: none; }
+    .hdr__cta { display: inline-flex; min-width: clamp(180px, 15vw, 256px); }
+    .hdr--home .hdr__actions { margin-left: 0; }
+  }
+
+  /* full-screen menu */
+  .menu {
+    width: 100%; max-width: none; height: 100%; max-height: none;
+    margin: 0; padding: 0; border: 0;
+    background: var(--milk); color: var(--ink);
+  }
+  .menu[open] { display: flex; flex-direction: column; }
+  .menu::backdrop { background: var(--milk); }
+  .menu__top { display: flex; align-items: center; justify-content: space-between; min-height: 72px; padding-inline: var(--gutter); border-bottom: 1px solid var(--line); }
+  .menu__logo { line-height: 0; }
+  .menu__close { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); margin-right: -10px; padding: 0; border: 0; background: none; color: var(--ink); }
+  .menu__nav { flex: 1; padding: var(--s-8) var(--gutter); overflow-y: auto; }
+  .menu__nav ul { padding: 0; display: grid; }
+  .menu__nav a {
+    display: flex; align-items: center; min-height: 64px;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none; color: var(--ink);
+    font-family: var(--f-display); letter-spacing: var(--track-head); font-weight: 400;
+  }
+  .menu__nav a[aria-current='page'] { box-shadow: inset 2px 0 0 var(--brass); padding-left: var(--s-4); }
+  .menu__foot { display: grid; gap: var(--s-6); padding: var(--s-6) var(--gutter) calc(var(--s-8) + env(safe-area-inset-bottom)); }
+  .menu__phones { padding: 0; display: grid; }
+  .menu__phones a {
+    display: flex; justify-content: space-between; align-items: center; gap: var(--s-4);
+    min-height: var(--tap); text-decoration: none; color: var(--ink);
+  }
+  .menu__phones a span:first-child { color: var(--ink-2); font-size: var(--t-small); }
+</style>
+
+<script>
+  import { initCountBadges } from '~/scripts/store';
+  initCountBadges();
+
+  const dlg = document.querySelector<HTMLDialogElement>('#site-menu');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  if (dlg && openBtn) {
+    const set = (v: boolean) => openBtn.setAttribute('aria-expanded', String(v));
+    openBtn.addEventListener('click', () => { dlg.showModal(); set(true); document.documentElement.style.overflow = 'hidden'; });
+    dlg.querySelector('[data-menu-close]')?.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('close', () => { set(false); document.documentElement.style.overflow = ''; openBtn.focus(); });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => { if (e.matches && dlg.open) dlg.close(); });
+  }
+</script>

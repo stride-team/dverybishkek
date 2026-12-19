@@ -1,0 +1,54 @@
+---
+import Base from '~/layouts/Base.astro';
+import PageHead from '~/components/content/PageHead.astro';
+import { getSettings } from '~/lib/api';
+import { breadcrumbLd } from '~/lib/seo';
+import { routes } from '~/lib/routes';
+import { telHref } from '~/lib/format';
+
+const settings = await getSettings();
+const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Политика конфиденциальности', href: routes.privacy }];
+const secs = [
+  { t: 'Какие данные мы собираем', p: ['Через формы на сайте мы получаем только то, что вы вводите сами: имя, номер телефона, размеры проёма и комментарий.', 'Другие персональные данные через формы не запрашиваются.'] },
+  { t: 'Зачем нужны данные', p: ['Данные нужны, чтобы перезвонить вам, рассчитать стоимость двери и согласовать детали заказа.'] },
+  { t: 'Как мы храним данные', p: ['Заявки хранятся в базе данных GAUS и доступны только сотрудникам, которые обрабатывают обращения. Номер телефона и имя не попадают в адрес страницы, в журналы сервера и в аналитику.'] },
+  { t: 'Передача третьим лицам', p: ['Мы не передаём ваши данные третьим лицам.'] },
+  { t: 'Как удалить данные', p: ['Чтобы удалить заявку или получить информацию о ваших данных, позвоните любому менеджеру и назовите номер телефона, который указывали в форме.'] },
+];
+---
+<Base
+  title="Политика конфиденциальности | GAUS"
+  description="Какие данные GAUS получает через формы сайта, зачем они нужны, как хранятся и как запросить их удаление."
+  jsonLd={[breadcrumbLd(settings, crumbs)]}
+>
+  <PageHead crumbs={crumbs} title="Политика конфиденциальности" lead="Коротко и по существу: что вы отправляете через формы сайта и что мы с этим делаем.">
+    {settings.mode === 'demo' && <p class="demo-tag">Черновик, требует юридической проверки</p>}
+  </PageHead>
+  <div class="container grid-12 pp">
+    <div class="pp__body">
+      {secs.map((s) => (
+        <section>
+          <h2 class="h4">{s.t}</h2>
+          <div>{s.p.map((t) => <p>{t}</p>)}</div>
+        </section>
+      ))}
+      <section>
+        <h2 class="h4">Контакты для обращений</h2>
+        <ul role="list">
+          {settings.managers.map((m) => <li><a class="text-link" href={telHref(m.phone)}>{m.name}, <span class="num">{m.display}</span></a></li>)}
+        </ul>
+      </section>
+    </div>
+  </div>
+  <div class="end"></div>
+</Base>
+<style>
+  .pp__body { grid-column: 1 / -1; display: grid; }
+  .pp__body section { display: grid; gap: var(--s-3); padding-block: var(--s-6); border-top: 1px solid var(--line-strong); }
+  .pp__body p { max-width: var(--measure); color: var(--ink-2); }
+  .pp__body div { display: grid; gap: var(--s-3); }
+  .pp__body ul { padding: 0; display: grid; }
+  .pp__body li a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .end { height: var(--section-y); }
+  @media (min-width: 1024px) { .pp__body { grid-column: 1 / span 8; } }
+</style>

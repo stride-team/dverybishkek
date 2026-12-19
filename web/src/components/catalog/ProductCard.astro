@@ -1,0 +1,113 @@
+---
+/**
+ * Catalog card (PDF page 2): whole door in one scale, bookmark tile on the photo,
+ * name left / price right, finish line, SKU. Photo and name link to the model page.
+ * Hover: a thin brass line along the right edge of the photo, no scaling.
+ */
+import type { ProductCard as Card } from '~/lib/types';
+import { skuDisplay } from '~/lib/format';
+import { routes } from '~/lib/routes';
+import Picture from '~/components/ui/Picture.astro';
+import DoorElevation from './DoorElevation.astro';
+import FavoriteButton from './FavoriteButton.astro';
+import CompareToggle from './CompareToggle.astro';
+import PriceTag from './PriceTag.astro';
+
+export interface Props {
+  product: Card;
+  sizes?: string;            // default '(min-width: 1024px) 30vw, 50vw'
+  priority?: boolean;        // true only if the card image is the LCP element
+  headingLevel?: 'h2' | 'h3';
+  showCompare?: boolean;     // compare toggle on catalog/favourites
+  /** Optional line under the card (alternatives: how this model differs). */
+  note?: string | null;
+  /** false when the same model appears twice on one page (view-transition names must be unique). */
+  morph?: boolean;
+}
+const {
+  product, sizes = '(min-width: 1024px) 30vw, 50vw', priority = false, headingLevel = 'h3',
+  showCompare = false, note = null, morph = true,
+} = Astro.props;
+const H = headingLevel;
+const href = routes.catalogItem(product.slug);
+const vt = morph ? `view-transition-name:door-${product.slug}` : undefined;
+const archived = product.status === 'archived';
+---
+<article class="pcard" data-pcard={product.slug}>
+  <div class="pcard__media">
+    <a class="pcard__photo" href={href} tabindex="-1" aria-hidden="true">
+      {product.cover ? (
+        <Picture media={product.cover} sizes={sizes} priority={priority} alt="" transitionName={morph ? `door-${product.slug}` : undefined}
+          position={product.cover.frame ? `50% ${(product.cover.frame.y + product.cover.frame.h / 2) * 100}%` : undefined} />
+      ) : product.elevation ? (
+        <div class="pcard__elev" style={vt}>
+          <DoorElevation elevation={product.elevation} label="" />
+        </div>
+      ) : (
+        <div class="pcard__elev" style={vt}></div>
+      )}
+      {!product.cover && product.elevation && <span class="pcard__scheme">Схема</span>}
+    </a>
+    <FavoriteButton slug={product.slug} name={product.name} class="pcard__fav" />
+  </div>
+  <div class="pcard__row">
+    <H class="pcard__name"><a href={href}>{product.name}</a></H>
+    <PriceTag price={product.price} class="pcard__price" />
+  </div>
+  <p class="pcard__finish">{product.tagline}</p>
+  <div class="pcard__meta">
+    <p class="pcard__id"><span class="pcard__sku num">{skuDisplay(product.sku)}</span>{archived && <span class="pcard__flag">Снята с публикации</span>}</p>
+    {showCompare && <CompareToggle slug={product.slug} class="pcard__cmp" />}
+  </div>
+  {note && <p class="pcard__note">{note}</p>}
+</article>
+
+<style>
+  .pcard { position: relative; display: block; min-width: 0; }
+  .pcard__media { position: relative; }
+  .pcard__photo {
+    position: relative; display: block; overflow: hidden;
+    aspect-ratio: var(--card-ratio, 491 / 575);
+    background: var(--milk-2);
+    border-radius: var(--r-1);
+  }
+  .pcard__photo :global(picture), .pcard__photo :global(img), .pcard__elev { width: 100%; height: 100%; }
+  .pcard__photo :global(img) { object-fit: cover; transition: filter var(--d-reveal) var(--ease); }
+  .pcard__elev { transition: filter var(--d-reveal) var(--ease); }
+  /* light at the edge: brass hairline on the right edge of the photo */
+  .pcard__photo::after {
+    content: ''; position: absolute; top: 0; right: 0; bottom: 0; width: 1px;
+    background: var(--brass); opacity: 0; transform: scaleY(0.4); transform-origin: 50% 50%;
+    transition: opacity var(--d-micro) var(--ease), transform var(--d-reveal) var(--ease);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .pcard:hover .pcard__photo::after, .pcard:focus-within .pcard__photo::after { opacity: 1; transform: none; }
+    .pcard:hover .pcard__photo :global(img), .pcard:hover .pcard__elev { filter: brightness(1.04); }
+  }
+  .pcard__scheme {
+    position: absolute; left: var(--s-3); bottom: var(--s-3);
+    font-size: var(--t-micro); letter-spacing: 0.04em; color: var(--ink-2);
+  }
+  .pcard :global(.pcard__fav) { position: absolute; top: var(--s-4); right: var(--s-4); z-index: 2; }
+  .pcard__row {
+    display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
+    margin-top: var(--s-5);
+  }
+  .pcard__name { margin: 0; font-family: var(--f-display); font-weight: 500; font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.125rem); line-height: 1.1; letter-spacing: -0.035em; }
+  .pcard__name a { color: inherit; text-decoration: none; }
+  .pcard__name a::after { content: ''; position: absolute; inset: 0 0 auto 0; aspect-ratio: var(--card-ratio, 491 / 575); }
+  .pcard :global(.pcard__price) { font-size: var(--t-body); font-weight: 400; text-align: right; }
+  .pcard__finish { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--t-body); line-height: 1.4; }
+  .pcard__meta { margin-top: 0; display: flex; justify-content: space-between; gap: var(--s-3); align-items: center; min-height: var(--tap); font-size: var(--t-small); color: var(--ink-3); }
+  .pcard__id { display: flex; gap: var(--s-3); margin: 0; }
+  .pcard__sku { letter-spacing: 0.06em; }
+  .pcard__flag { color: var(--danger); }
+  .pcard__note { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--t-small); max-width: 38ch; }
+  .pcard :global(.pcard__cmp) { position: relative; z-index: 2; }
+  @media (max-width: 520px) {
+    .pcard__row { flex-direction: column; gap: var(--s-1); align-items: flex-start; margin-top: var(--s-4); }
+    .pcard :global(.pcard__price) { text-align: left; font-size: var(--t-small); }
+    .pcard :global(.pcard__fav) { top: var(--s-2); right: var(--s-2); }
+  }
+</style>

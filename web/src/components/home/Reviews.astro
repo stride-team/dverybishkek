@@ -1,0 +1,33 @@
+---
+import type { Review } from '~/lib/types';
+interface Props { reviews: Review[] }
+const { reviews } = Astro.props;
+---
+<section class="rv section container" aria-labelledby="rv-h">
+  <h2 id="rv-h" class="h2">Отзывы</h2>
+  <ul class="rv__list" role="list">
+    {reviews.map((r) => (
+      <li>
+        <blockquote>
+          <p class="rv__text">{r.text}</p>
+          <footer>
+            <span class="rv__who">{r.author}</span>
+            <span class="rv__src">
+              {r.sourceUrl ? <a class="text-link" href={r.sourceUrl} rel="noopener" target="_blank">{r.source}</a> : r.source}
+            </span>
+            {r.isDemo && <span class="demo-tag">Демо</span>}
+          </footer>
+        </blockquote>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .rv__list { padding: 0; margin-top: var(--s-12); display: grid; gap: var(--s-10) var(--col-gap); }
+  .rv__list li { padding-top: var(--s-6); border-top: 1px solid var(--line-strong); }
+  blockquote { margin: 0; display: grid; gap: var(--s-6); }
+  .rv__text { font-family: var(--f-display); font-size: var(--t-h3); line-height: 1.25; letter-spacing: -0.02em; max-width: 30ch; }
+  footer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); font-size: var(--t-small); color: var(--ink-2); }
+  .rv__who { color: var(--ink); font-weight: 500; }
+  @media (min-width: 1024px) { .rv__list { grid-template-columns: repeat(2, 1fr); } }
+</style>

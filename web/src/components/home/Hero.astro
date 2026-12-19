@@ -1,0 +1,189 @@
+---
+/**
+ * Home hero (PDF page 1). ≥1024 px: 60/40, left column carries header, title, price, actions and the
+ * bottom row (other side thumbnail, «Посмотреть изнутри», model index); right — full-height DoorStage.
+ * <1024 px: own composition — brand, title, price, full-width action, photo with an
+ * «Снаружи | Изнутри» switch. All state is the door-gallery contract (data-dg-*): no extra JS.
+ */
+import type { ProductCard, SiteSettings } from '~/lib/types';
+import Header from '~/components/layout/Header.astro';
+import DoorStage from '~/components/motion/DoorStage.astro';
+import Picture from '~/components/ui/Picture.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { calcHref, routes } from '~/lib/routes';
+import { framePos, somNb } from '~/components/content/util';
+
+interface Props { settings: SiteSettings; models: ProductCard[]; priceFrom: number | null }
+const { settings, models, priceFrom } = Astro.props;
+
+type Side = 'exterior' | 'interior';
+const sideWord: Record<Side, { to: string; label: string }> = {
+  exterior: { to: 'Посмотреть изнутри', label: 'Снаружи' },
+  interior: { to: 'Посмотреть снаружи', label: 'Изнутри' },
+};
+const pad = (n: number) => String(n).padStart(2, '0');
+const total = models.length;
+
+const frames = models.flatMap((m) => [
+  { key: `${m.slug}:exterior`, media: m.cover! },
+  ...(m.coverInterior ? [{ key: `${m.slug}:interior`, media: m.coverInterior }] : []),
+]);
+
+const panels = frames.map((f) => {
+  const [slug, side] = f.key.split(':') as [string, Side];
+  const i = models.findIndex((m) => m.slug === slug);
+  const m = models[i]!;
+  const otherSide: Side = side === 'exterior' ? 'interior' : 'exterior';
+  const other = side === 'exterior' ? m.coverInterior : m.cover;
+  return {
+    key: f.key, m, i, side, otherSide, other,
+    toKey: other ? `${slug}:${otherSide}` : null,
+    prev: `${models[(i - 1 + total) % total]!.slug}:exterior`,
+    next: `${models[(i + 1) % total]!.slug}:exterior`,
+  };
+});
+---
+<section class:list={['hero', { 'hero--plain': !total }]} data-door-gallery aria-label="Входные двери на заказ">
+  <div class="hero__left">
+    <div class="hero__head"><Header settings={settings} variant="home" /></div>
+
+    <div class="hero__body">
+      <p class="eyebrow eyebrow--line hero__eyebrow">{settings.city} <span aria-hidden="true">/</span> Кыргызстан</p>
+      <h1 class="display hero__title">Входные двери <span class="accent hero__accent">на заказ</span></h1>
+      <div class="hero__sub">
+        <p class="hero__lead">Бронированные двери по&nbsp;вашим размерам.</p>
+        {priceFrom && <p class="hero__price num">от {somNb(priceFrom)}&nbsp;сом</p>}
+      </div>
+      <div class="hero__actions">
+        <a class="btn" href={routes.catalog}>Открыть каталог <Icon name="arrow-right" class="btn__icon" size={24} /></a>
+        <a class="link-arrow" href={calcHref()}>Узнать стоимость <Icon name="arrow-up-right" size={20} /></a>
+      </div>
+    </div>
+
+    <div class="hero__foot">
+      {panels.map((p) => (
+        <div class="hero__panel" data-dg-caption={p.key} hidden={p.key !== frames[0]!.key}>
+          {p.other && (
+            <span class="hero__thumb">
+              <Picture media={p.other} sizes="88px" alt="" position={framePos(p.other)} />
+            </span>
+          )}
+          <div class="hero__cap">
+            <p class="hero__name">{p.m.name} <span aria-hidden="true">/</span> <span class="num">{pad(p.i + 1)}</span></p>
+            {p.toKey
+              ? <button class="link-arrow hero__flip" type="button" data-dg-target={p.toKey}>{sideWord[p.side].to} <Icon name="arrow-up-right" size={20} /></button>
+              : <p class="hero__tag">{p.m.tagline}</p>}
+          </div>
+          {total > 1 && (
+            <div class="hero__index">
+              <button type="button" class="hero__step" data-dg-target={p.prev} aria-label="Предыдущая модель"><Icon name="arrow-left" size={20} /></button>
+              <span class="num hero__idx" aria-label={`Модель ${p.i + 1} из ${total}`}>{pad(p.i + 1)}<i aria-hidden="true"></i>{pad(total)}</span>
+              <button type="button" class="hero__step" data-dg-target={p.next} aria-label="Следующая модель"><Icon name="arrow-right" size={20} /></button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+
+  {total > 0 && <div class="hero__stage">
+    <DoorStage id="hero-stage" frames={frames} sizes="(min-width: 1024px) 40vw, 100vw" priority fit="cover" class="hero__door" />
+
+    <div class="hero__seg-wrap">
+      {panels.filter((p) => p.toKey).map((p) => (
+        <div class="hero__seg" role="group" aria-label="Сторона двери" data-dg-caption={p.key} hidden={p.key !== frames[0]!.key}>
+          {(['exterior', 'interior'] as Side[]).map((s) => (
+            <button type="button" data-dg-target={`${p.m.slug}:${s}`} aria-pressed={s === p.side ? 'true' : 'false'}>{sideWord[s].label}</button>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>}
+
+  {total > 0 && <div class="hero__m-cap">
+    {panels.map((p) => (
+      <div class="hero__m-row" data-dg-caption={p.key} hidden={p.key !== frames[0]!.key}>
+        <p><span class="hero__m-name">{p.m.name}</span> <span class="hero__m-tag">{p.m.tagline}</span></p>
+        {total > 1 && (
+          <div class="hero__index">
+            <button type="button" class="hero__step" data-dg-target={p.prev} aria-label="Предыдущая модель"><Icon name="arrow-left" size={20} /></button>
+            <span class="num hero__idx">{pad(p.i + 1)}<i aria-hidden="true"></i>{pad(total)}</span>
+            <button type="button" class="hero__step" data-dg-target={p.next} aria-label="Следующая модель"><Icon name="arrow-right" size={20} /></button>
+          </div>
+        )}
+      </div>
+    ))}
+  </div>}
+</section>
+
+<style>
+  .hero { display: block; }
+  .hero [hidden] { display: none !important; }
+
+  /* ---------- phone / tablet: own composition ---------- */
+  .hero__head { padding-inline: var(--gutter); border-bottom: 1px solid var(--line); margin-inline: var(--gutter); padding-inline: 0; }
+  .hero__body { display: grid; gap: var(--s-6); padding: var(--s-10) var(--gutter) var(--s-8); }
+  .hero__title { font-size: clamp(2.5rem, 12.2vw, 4.5rem); }
+  .hero__accent { display: block; letter-spacing: -0.02em; }
+  .hero__sub { display: grid; gap: var(--s-2); }
+  .hero__lead { font-size: var(--t-lead); color: var(--ink); line-height: 1.35; }
+  .hero__price { font-family: var(--f-display); font-size: var(--t-h3); letter-spacing: var(--track-head); font-weight: 600; }
+  .hero__actions { display: grid; gap: var(--s-2); justify-items: start; }
+  .hero__actions .btn { width: 100%; }
+  .hero__foot { display: none; }
+
+  .hero__stage { position: relative; }
+  .hero__stage :global(.door-stage) { width: 100%; aspect-ratio: 2 / 3 !important; }
+  .hero__seg-wrap { position: absolute; left: var(--s-4); right: var(--s-4); bottom: var(--s-4); }
+  .hero__seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--milk); border: 1px solid var(--line); border-radius: var(--r-1); padding: var(--s-1); gap: var(--s-1); }
+  .hero__seg button {
+    min-height: var(--tap); border: 0; border-radius: var(--r-1); background: transparent; color: var(--ink-2);
+    font-size: var(--t-small); font-weight: 500; position: relative;
+    transition: background-color var(--d-micro) var(--ease), color var(--d-micro) var(--ease);
+  }
+  .hero__seg button[aria-pressed='true'] { background: var(--graphite); color: var(--on-dark); }
+  .hero__seg button[aria-pressed='true']::after { content: ''; position: absolute; left: 12px; right: 12px; bottom: 6px; height: 1px; background: var(--brass); }
+
+  .hero__m-cap { padding: var(--s-4) var(--gutter) 0; }
+  .hero__m-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: var(--tap); }
+  .hero__m-name { font-family: var(--f-display); font-size: var(--t-h4); font-weight: 500; letter-spacing: -0.01em; }
+  .hero__m-tag { display: block; color: var(--ink-2); font-size: var(--t-small); }
+
+  .hero__index { display: inline-flex; align-items: center; gap: var(--s-2); flex: none; }
+  .hero__idx { display: inline-flex; align-items: center; gap: var(--s-3); font-size: var(--t-lead); color: var(--ink); }
+  .hero__idx i { display: block; width: 44px; height: 1px; background: var(--brass); }
+  .hero__step { display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink); }
+  .hero__step:hover { color: var(--brass-ink); }
+
+  /* ---------- desktop: 60 / 40, full viewport height ---------- */
+  @media (min-width: 1024px) {
+    .hero--plain { grid-template-columns: 1fr !important; }
+    .hero {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      height: clamp(640px, 100svh, 1000px);
+    }
+    :global(html[data-mode='demo']) .hero { height: clamp(640px, calc(100svh - 30px), 1000px); }
+    .hero__left { display: flex; flex-direction: column; min-width: 0; padding-left: var(--gutter); }
+    .hero__head { margin: 0; padding-right: var(--gutter); border: 0; }
+    .hero__head :global(.hdr--home .hdr__bar) { border-bottom: 1px solid var(--line); }
+    .hero__body { flex: 1; align-content: center; padding: var(--s-6) var(--gutter) var(--s-6) 0; gap: var(--s-8); }
+    .hero__title { font-size: var(--t-display); }
+    .hero__sub { gap: var(--s-1); }
+    .hero__actions { display: flex; align-items: center; gap: var(--s-12); }
+    .hero__actions .btn { width: auto; min-width: 288px; }
+    .hero__foot { display: block; margin-right: var(--gutter); border-top: 1px solid var(--line); }
+    .hero__panel { display: flex; align-items: center; gap: var(--s-6); min-height: clamp(104px, 14svh, 144px); }
+    .hero__thumb { flex: none; width: 64px; aspect-ratio: 3 / 4; overflow: hidden; background: var(--milk-2); }
+    .hero__thumb :global(img) { width: 100%; height: 100%; }
+    .hero__cap { display: grid; gap: var(--s-1); margin-right: auto; }
+    .hero__name { font-size: var(--t-micro); font-weight: 600; letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--brass-ink); }
+    .hero__flip { white-space: nowrap; background-color: transparent; border: 0; padding: 0; text-align: left; font-family: inherit; }
+    .hero__tag { color: var(--ink-2); font-size: var(--t-small); }
+
+    .hero__stage { height: 100%; }
+    .hero__stage::before { content: ''; position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: 1px; background: var(--brass); pointer-events: none; }
+    .hero__stage :global(.door-stage) { aspect-ratio: auto !important; height: 100%; }
+    .hero__seg-wrap, .hero__m-cap { display: none; }
+  }
+</style>

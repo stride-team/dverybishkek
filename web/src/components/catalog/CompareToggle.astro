@@ -1,0 +1,45 @@
+---
+/** «Сравнить» toggle, up to 3 models (store.ts, gaus:compare). */
+import Icon from '~/components/ui/Icon.astro';
+interface Props { slug: string; class?: string }
+const { slug, class: cls } = Astro.props;
+---
+<button type="button" class:list={['cmp', cls]} data-compare={slug} aria-pressed="false">
+  <Icon name="compare" size={18} />
+  <span data-cmp-text>Сравнить</span>
+</button>
+<style>
+  .cmp {
+    display: inline-flex; align-items: center; gap: var(--s-2);
+    min-height: var(--tap); padding: 0; border: 0; background: none;
+    color: var(--ink-2); font-size: var(--t-small); font-weight: 500;
+    transition: color var(--d-micro) var(--ease);
+  }
+  .cmp:hover { color: var(--graphite); }
+  .cmp[aria-pressed='true'] { color: var(--brass-ink); }
+  .cmp[aria-pressed='true'] :global(svg) { stroke-width: 2; }
+</style>
+<script>
+  import { has, toggle } from '~/scripts/store';
+  import { toast } from '~/scripts/catalog';
+  type W = Window & { __gausCmp?: boolean };
+  function sync(): void {
+    document.querySelectorAll<HTMLButtonElement>('[data-compare]').forEach((b) => {
+      const on = has('compare', b.dataset.compare!);
+      b.setAttribute('aria-pressed', String(on));
+      const t = b.querySelector('[data-cmp-text]');
+      if (t) t.textContent = on ? 'В сравнении' : 'Сравнить';
+    });
+  }
+  if (!(window as W).__gausCmp) {
+    (window as W).__gausCmp = true;
+    document.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('[data-compare]');
+      if (!b) return;
+      const r = toggle('compare', b.dataset.compare!);
+      if (r.full) toast('Сравнивать можно до трёх моделей. Уберите одну из выбранных.');
+    });
+    ['gaus:compare-change', 'storage', 'pageshow'].forEach((ev) => window.addEventListener(ev, sync));
+  }
+  sync();
+</script>

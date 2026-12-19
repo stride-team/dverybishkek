@@ -1,0 +1,165 @@
+/* GAUS design tokens. Owner: lead (art direction). Every page and agent uses these names.
+   Do not hard-code colours, font stacks, durations or easing elsewhere. */
+
+/* ---------- fonts: local, variable, only cyrillic + latin subsets ---------- */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/fonts/manrope-cyrillic-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url('/fonts/manrope-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-cyrillic-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/lora-cyrillic-400-italic.woff2') format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Lora';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/lora-latin-400-italic.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Metric-matched fallbacks keep CLS near zero while the web fonts swap in. */
+@font-face {
+  font-family: 'Manrope Fallback';
+  src: local('Arial');
+  size-adjust: 103%;
+  ascent-override: 103%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Lora Fallback';
+  src: local('Georgia');
+  size-adjust: 98%;
+  ascent-override: 104%;
+  descent-override: 28%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* ---------- colour ---------- */
+  --milk: #f8f7f2;          /* page */
+  --milk-2: #f1efe8;        /* quiet raised surface, form fields */
+  --milk-3: #e8e5dc;        /* pressed / selected surface */
+  --paper: #fcfbf8;
+  --graphite: #202422;      /* primary text, primary buttons, dark sections */
+  --graphite-2: #2b2f2d;
+  --ink: var(--graphite);
+  --ink-2: #5c605b;         /* secondary text: 5.97:1 on milk */
+  --ink-3: #666a64;         /* muted meta text: 5.14:1 on milk */
+  --brass: #c49a4c;         /* lines, icons, large accents, text on graphite (6.04:1) */
+  --brass-ink: #866024;     /* small brass text on milk: 5.27:1 */
+  --brass-soft: #e9d9b6;
+  --line: rgb(32 36 34 / 0.14);      /* hairline */
+  --line-strong: rgb(32 36 34 / 0.28);
+  --on-dark: #f8f7f2;
+  --on-dark-2: #b9b7ae;     /* 7.81:1 on graphite */
+  --line-dark: rgb(248 247 242 / 0.16);
+  --danger: #a63a2b;        /* 6.0:1 on milk */
+  --ok: #3e6b4a;
+  --focus: #866024;
+
+  /* ---------- type ---------- */
+  --f-display: 'Manrope', 'Manrope Fallback', system-ui, sans-serif;
+  --f-ui: 'Inter', 'Inter Fallback', system-ui, sans-serif;
+  --f-accent: 'Lora', 'Lora Fallback', Georgia, serif;
+
+  /* fluid scale, tuned so 1400 px matches the PDF layout */
+  --t-display: clamp(2.5rem, 1.05rem + 5.4vw, 6.75rem);   /* hero H1: ~92 px @1400, 40 px @390 */
+  --t-h1: clamp(2.25rem, 1.15rem + 4.1vw, 5.25rem);       /* page H1: ~76 px @1400 */
+  --t-h2: clamp(1.875rem, 1.1rem + 2.6vw, 3.75rem);       /* section titles */
+  --t-h3: clamp(1.375rem, 1.1rem + 0.9vw, 2rem);
+  --t-h4: clamp(1.125rem, 1.02rem + 0.35vw, 1.375rem);
+  --t-lead: clamp(1.125rem, 1.02rem + 0.42vw, 1.4375rem);
+  --t-body: 1.0625rem;      /* 17 px */
+  --t-small: 0.9375rem;     /* 15 px */
+  --t-micro: 0.8125rem;     /* 13 px, eyebrows only */
+  --lh-tight: 1.02;
+  --lh-head: 1.12;
+  --lh-body: 1.6;
+  --track-display: -0.045em;
+  --track-head: -0.03em;
+  --track-eyebrow: 0.14em;
+
+  /* ---------- space (4 px grid) ---------- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px;
+  --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-14: 56px; --s-16: 64px; --s-20: 80px;
+  --s-24: 96px; --s-32: 128px; --s-40: 160px;
+  --gutter: clamp(20px, 4.6vw, 72px);          /* page side margin */
+  --col-gap: clamp(16px, 1.9vw, 32px);
+  --section-y: clamp(72px, 4vw + 56px, 160px);  /* vertical rhythm between sections */
+  --container: 1760px;
+  --measure: 62ch;
+  --header-h: clamp(64px, 5vw + 44px, 120px);
+
+  /* ---------- shape ---------- */
+  --r-1: 2px;   /* buttons, thumbnails: the PDF is almost square */
+  --r-2: 4px;   /* inputs, chips */
+  --r-3: 8px;   /* sheets, dialogs */
+  --h-control: 56px;
+  --h-control-lg: 64px;
+  --tap: 44px;  /* minimum touch target */
+
+  /* ---------- motion ---------- */
+  --ease: cubic-bezier(0.22, 0.7, 0.12, 1);       /* standard ease-out */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);  /* mask wipes */
+  --d-micro: 180ms;   /* hover, press, counters */
+  --d-reveal: 420ms;  /* door side change */
+  --d-page: 360ms;    /* view transitions */
+
+  /* ---------- layers ---------- */
+  --z-header: 50;
+  --z-sheet: 80;
+  --z-dialog: 90;
+  --z-toast: 100;
+
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --d-micro: 0ms;
+    --d-reveal: 0ms;
+    --d-page: 0ms;
+  }
+}

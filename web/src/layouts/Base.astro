@@ -1,0 +1,106 @@
+---
+/**
+ * Page shell for every public page. Owner: lead.
+ * Handles <head> SEO (title, description, canonical, robots, OG, JSON-LD), demo marker,
+ * font preloads, speculation rules and the header/footer frame.
+ */
+import '~/styles/global.css';
+import { getSettings } from '~/lib/api';
+import { ldJson } from '~/lib/seo';
+import type { Media } from '~/lib/types';
+import LogoSymbol from '~/components/brand/LogoSymbol.astro';
+import Header from '~/components/layout/Header.astro';
+import Footer from '~/components/layout/Footer.astro';
+import DemoBanner from '~/components/layout/DemoBanner.astro';
+
+export interface Props {
+  title: string;
+  description: string;
+  /** Path for <link rel=canonical>. Default: current path without query. null = omit. */
+  canonical?: string | null;
+  /** Force noindex for this page (filters, calc, favourites, compare, archived models). */
+  noindex?: boolean;
+  ogImage?: Media | null;
+  ogType?: 'website' | 'product' | 'article';
+  jsonLd?: unknown[];
+  /** 'home' lets the hero place the header inside its left column (PDF page 1). */
+  headerVariant?: 'default' | 'home';
+  /** Preload the LCP image (only the hero/product main photo). */
+  preloadImage?: { srcset: string; sizes: string; type: string } | null;
+  /** Preload Lora italic when an accent word sits in the first viewport. */
+  preloadAccent?: boolean;
+  bodyClass?: string;
+}
+
+const {
+  title, description, canonical, noindex = false, ogImage = null, ogType = 'website', jsonLd = [],
+  headerVariant = 'default', preloadImage = null, preloadAccent = false, bodyClass,
+} = Astro.props;
+
+const settings = await getSettings();
+const robotsNoindex = noindex || !settings.indexable;
+const canonicalPath = canonical === undefined ? Astro.url.pathname : canonical;
+const canonicalUrl = canonicalPath ? settings.siteUrl + canonicalPath : null;
+const ogImg = ogImage
+  ? settings.siteUrl + (ogImage.variants.filter((v) => v.format !== 'avif').sort((a, b) => b.width - a.width)[0]?.url ?? ogImage.src)
+  : settings.siteUrl + (settings.mode === 'demo' ? '/brand/og-default.jpg' : '/brand/og-brand.jpg'); // public mode never shows demo photography
+
+if (robotsNoindex) Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+
+const speculation = {
+  prerender: [{
+    where: { and: [
+      { href_matches: '/*' },
+      { not: { href_matches: '/admin*' } },
+      { not: { href_matches: '/api/*' } },
+      { not: { href_matches: '/dev-media/*' } },
+      { not: { href_matches: '/raschet/*' } },
+      { not: { href_matches: '/*\\?*' } },
+      { not: { selector_matches: '[rel~=nofollow], [data-no-prerender]' } },
+    ] },
+    eagerness: 'moderate',
+  }],
+};
+---
+<!doctype html>
+<html lang="ru" data-mode={settings.mode}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    <meta name="robots" content={robotsNoindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <meta name="theme-color" content="#f8f7f2" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    {preloadAccent && <link rel="preload" href="/fonts/lora-cyrillic-400-italic.woff2" as="font" type="font/woff2" crossorigin />}
+    {preloadImage && (
+      <link rel="preload" as="image" type={preloadImage.type} imagesrcset={preloadImage.srcset} imagesizes={preloadImage.sizes} fetchpriority="high" />
+    )}
+    <meta property="og:site_name" content={settings.brand} />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={ogImg} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd.map((d) => <script type="application/ld+json" set:html={ldJson(d)} />)}
+    <script type="speculationrules" set:html={JSON.stringify(speculation)} />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip-link" href="#main">Перейти к содержанию</a>
+    <LogoSymbol />
+    {settings.mode === 'demo' && <DemoBanner />}
+    {headerVariant !== 'home' && <Header settings={settings} />}
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer settings={settings} />
+    <slot name="after" />
+  </body>
+</html>

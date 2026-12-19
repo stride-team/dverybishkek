@@ -1,0 +1,13 @@
+---
+/** Price text. short: «По запросу» / «от 19 000 сом» (cards). full: «Цена по запросу» (product page). */
+import type { Price } from '~/lib/types';
+import { priceLabel, priceShort } from '~/lib/format';
+interface Props { price: Price | null; variant?: 'short' | 'full'; class?: string; live?: boolean }
+const { price, variant = 'short', class: cls, live = false } = Astro.props;
+const text = variant === 'full' ? priceLabel(price) : priceShort(price);
+---
+<span class:list={['price num', price ? 'price--set' : 'price--ask', cls]} data-price-live={live ? '' : undefined}>{text}</span>
+<style>
+  .price { white-space: nowrap; font-variant-numeric: tabular-nums lining-nums; }
+  .price--ask { color: var(--ink-2); }
+</style>

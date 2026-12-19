@@ -1,0 +1,116 @@
+---
+import type { SiteSettings } from '~/lib/types';
+import Logo from '~/components/brand/Logo.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { getCatalog, getServices, getProjects, getArticles } from '~/lib/api';
+import { routes } from '~/lib/routes';
+import { telHref } from '~/lib/format';
+
+interface Props { settings: SiteSettings }
+const { settings } = Astro.props;
+
+const [catalog, services, projects, articles] = await Promise.all([
+  getCatalog(), getServices(), getProjects(), getArticles(),
+]);
+const categories = catalog.categories.filter((c) => catalog.products.some((p) => c.purpose && p.purposes.includes(c.purpose)));
+const models = catalog.products.slice(0, 5);
+const company = [
+  { href: routes.about, label: 'О GAUS' },
+  ...(projects.length ? [{ href: routes.projects, label: 'Наши работы' }] : []),
+  { href: routes.warranty, label: 'Гарантия' },
+  ...(articles.length ? [{ href: routes.articles, label: 'Статьи' }] : []),
+  { href: routes.contacts, label: 'Контакты' },
+];
+const path = Astro.url.pathname;
+const noteOnPage = path.startsWith(routes.contacts) || path.startsWith(routes.about);
+const year = new Date().getFullYear();
+---
+<footer class="ftr on-dark">
+  <div class="container">
+    <div class="ftr__top grid-12">
+      <div class="ftr__brand">
+        <a href="/" aria-label="GAUS — на главную"><Logo width={170} class="ftr__logo" /></a>
+        <p>{settings.tagline} в {settings.city === 'Бишкек' ? 'Бишкеке' : settings.city}. Бронированные двери по размерам клиента.</p>
+      </div>
+
+      <nav class="ftr__col" aria-labelledby="f-catalog">
+        <h2 id="f-catalog" class="ftr__h">Каталог</h2>
+        <ul role="list">
+          <li><a href={routes.catalog}>Все двери</a></li>
+          {categories.map((c) => <li><a href={routes.catalogItem(c.slug)}>{c.name}</a></li>)}
+          {models.map((m) => <li><a class="ftr__sub" href={routes.catalogItem(m.slug)}>{m.name}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="ftr__col" aria-labelledby="f-services">
+        <h2 id="f-services" class="ftr__h">Услуги</h2>
+        <ul role="list">
+          {services.map((s) => <li><a href={routes.service(s.slug)}>{s.name}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="ftr__col" aria-labelledby="f-company">
+        <h2 id="f-company" class="ftr__h">Компания</h2>
+        <ul role="list">
+          {company.map((c) => <li><a href={c.href}>{c.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <div class="ftr__col ftr__contacts">
+        <h2 class="ftr__h">Контакты</h2>
+        <ul role="list" class="ftr__ph">
+          {settings.managers.map((m) => (
+            <li><a href={telHref(m.phone)}><span class="ftr__who">{m.name}</span><span class="num">{m.display}</span></a></li>
+          ))}
+        </ul>
+        <p class="ftr__addr">
+          {settings.address.text}
+          {!settings.address.confirmed && !noteOnPage && <span class="ftr__note">{settings.address.note ?? 'Перед визитом позвоните менеджеру'}</span>}
+        </p>
+        <ul role="list" class="ftr__ext">
+          {settings.instagram && <li><a href={settings.instagram} rel="noopener" target="_blank">Instagram <Icon name="arrow-up-right" size={16} /></a></li>}
+          {settings.twoGis && <li><a href={settings.twoGis} rel="noopener" target="_blank">2ГИС <Icon name="arrow-up-right" size={16} /></a></li>}
+        </ul>
+      </div>
+    </div>
+
+    <div class="ftr__bottom">
+      <p>© {year} {settings.brand}</p>
+      <a href={routes.privacy}>Политика конфиденциальности</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr { border-top: 1px solid var(--line-dark); background: var(--graphite); color: var(--on-dark); padding-top: var(--s-20); }
+  .ftr a { color: var(--on-dark); text-decoration: none; }
+  .ftr a:hover { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 0.3em; }
+  .ftr__top { row-gap: var(--s-12); }
+  .ftr__brand { grid-column: 1 / -1; display: grid; gap: var(--s-5); align-content: start; }
+  .ftr__brand p { max-width: 30ch; color: var(--on-dark-2); font-size: var(--t-small); }
+  .ftr__brand :global(.gaus-logo), .ftr__logo { color: var(--on-dark); }
+  .ftr__col { grid-column: span 6; }
+  .ftr__contacts { grid-column: 1 / -1; }
+  .ftr__h { margin-bottom: var(--s-4); font-family: var(--f-ui); font-size: var(--t-small); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--on-dark-2); }
+  .ftr ul { padding: 0; display: grid; }
+  .ftr__col li a { display: inline-flex; align-items: center; min-height: var(--tap); font-size: 1.0625rem; }
+  .ftr__sub { color: var(--on-dark-2) !important; font-size: var(--t-small) !important; }
+  .ftr__ph a { display: flex; justify-content: space-between; gap: var(--s-4); width: 100%; max-width: 360px; border-bottom: 1px solid var(--line-dark); }
+  .ftr__who { color: var(--on-dark-2); }
+  .ftr__addr { margin-top: var(--s-6); max-width: 32ch; }
+  .ftr__note { display: block; margin-top: var(--s-1); color: var(--on-dark-2); font-size: var(--t-small); }
+  .ftr__ext { grid-auto-flow: column; justify-content: start; gap: var(--s-6); margin-top: var(--s-2); }
+  .ftr__ext a { gap: var(--s-1); color: var(--brass); }
+  .ftr__bottom {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-4);
+    margin-top: var(--s-16); padding-block: var(--s-6) calc(var(--s-6) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line-dark); color: var(--on-dark-2); font-size: var(--t-small);
+  }
+  .ftr__bottom a { color: var(--on-dark-2); display: inline-flex; align-items: center; min-height: var(--tap); }
+  .ftr__bottom p { align-self: center; }
+  @media (min-width: 1024px) {
+    .ftr__brand { grid-column: 1 / span 3; }
+    .ftr__col { grid-column: span 2; }
+    .ftr__contacts { grid-column: span 3; }
+  }
+</style>

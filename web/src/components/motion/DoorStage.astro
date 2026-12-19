@@ -1,0 +1,86 @@
+---
+/**
+ * Door stage: stacked photos of the same door (outside / inside / detail / other models),
+ * one visible at a time, fixed aspect box so nothing jumps. Owner: gaus-motion (baseline by lead).
+ *
+ * Controls live anywhere inside the nearest [data-door-gallery] root:
+ *   <button data-dg-target="exterior">  — activates a frame (tabs, thumbnails, toggles)
+ *   [data-dg-caption="exterior"]          — caption block shown with that frame
+ *   [data-dg-label-for="exterior"]        — any element whose visibility follows the frame
+ * Use role="tab"/aria-controls for tab lists; plain buttons with aria-pressed for toggles.
+ */
+import type { Media } from '~/lib/types';
+import Picture from '~/components/ui/Picture.astro';
+
+export interface StageFrame {
+  key: string; // unique within the gallery root, e.g. "exterior", "gran-g01:interior"
+  media: Media;
+  alt?: string;
+}
+interface Props {
+  id: string; // DOM id of the stage (aria-controls target)
+  frames: StageFrame[];
+  initial?: string;
+  sizes: string;
+  priority?: boolean; // first frame is the LCP image
+  ratio?: string; // CSS aspect-ratio, default from the first media
+  class?: string;
+  transitionName?: string; // view-transition-name on the initial frame (catalog → product morph)
+  fit?: 'cover' | 'contain';
+  morph?: boolean; // keep view-transition-name `door-<slug>` on the visible frame (slug = key before ':')
+}
+const { id, frames, initial, sizes, priority = false, ratio, class: cls, transitionName, fit = 'cover', morph = false } = Astro.props;
+const active = initial ?? frames[0]?.key;
+const first = frames[0]?.media;
+const aspect = ratio ?? (first ? `${first.width} / ${first.height}` : '2 / 3');
+---
+<div id={id} class:list={['door-stage', cls]} data-dg-stage data-fit={fit} data-dg-morph={morph ? '' : undefined} style={`aspect-ratio:${aspect}`} aria-live="polite">
+  {frames.map((f) => (
+    <div class="door-stage__frame" data-dg-frame={f.key} data-dg-box={f.media.frame ? `${f.media.frame.x},${f.media.frame.y},${f.media.frame.w},${f.media.frame.h}` : undefined} data-active={f.key === active ? '' : undefined} hidden={f.key !== active}>
+      <Picture
+        media={f.media}
+        alt={f.alt}
+        sizes={sizes}
+        priority={priority && f.key === active}
+        fit={fit}
+        transitionName={f.key === active ? transitionName : undefined}
+        position={f.media.frame ? `${(f.media.frame.x + f.media.frame.w / 2) * 100}% ${(f.media.frame.y + f.media.frame.h / 2) * 100}%` : undefined}
+      />
+    </div>
+  ))}
+  <span class="door-stage__edge" aria-hidden="true"></span>
+  <span class="door-stage__note" data-dg-note></span>
+</div>
+
+<style>
+  .door-stage {
+    position: relative;
+    overflow: hidden;
+    background: var(--milk-2);
+    isolation: isolate;
+    touch-action: pan-y; /* vertical scroll stays native, horizontal swipe is ours */
+  }
+  .door-stage[aria-busy='true'] { cursor: progress; }
+  .door-stage__frame { position: absolute; inset: 0; }
+  .door-stage__frame[hidden] { display: none; }
+  .door-stage__frame :global(picture), .door-stage__frame :global(img) { width: 100%; height: 100%; }
+  .door-stage__frame :global(img) { -webkit-user-drag: none; user-select: none; }
+  .door-stage__note {
+    position: absolute; left: var(--s-3); right: var(--s-3); bottom: var(--s-3); z-index: 3;
+    width: fit-content; max-width: calc(100% - var(--s-6)); padding: var(--s-2) var(--s-3);
+    background: var(--graphite); color: var(--on-dark); font-size: var(--t-small); line-height: 1.3;
+    opacity: 0; pointer-events: none; transition: opacity var(--d-micro) var(--ease);
+  }
+  .door-stage__note[data-show] { opacity: 1; }
+  .door-stage__note:empty { display: none; }
+  .door-stage__edge {
+    position: absolute; top: 0; bottom: 0; left: 0; width: 1px; z-index: 2;
+    background: var(--brass); opacity: 0; pointer-events: none;
+    box-shadow: 0 0 10px 1px color-mix(in srgb, var(--brass) 45%, transparent); /* light along the edge */
+  }
+</style>
+
+<script>
+  import { initDoorGalleries } from '~/scripts/door-gallery';
+  initDoorGalleries();
+</script>

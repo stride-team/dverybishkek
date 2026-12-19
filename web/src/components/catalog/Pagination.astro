@@ -1,0 +1,30 @@
+---
+interface Props { page: number; pages: number; hrefFor: (n: number) => string }
+const { page, pages, hrefFor } = Astro.props;
+const nums = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1);
+---
+{pages > 1 && (
+  <nav class="pager" aria-label="Страницы каталога">
+    {page > 1 ? <a class="pager__step" href={hrefFor(page - 1)} rel="prev">Назад</a> : <span class="pager__step is-off" aria-hidden="true">Назад</span>}
+    <ol role="list" class="pager__list">
+      {nums.map((n, i) => (
+        <>
+          {i > 0 && n - nums[i - 1]! > 1 && <li class="pager__gap" aria-hidden="true">…</li>}
+          <li>{n === page
+            ? <span class="pager__n is-current num" aria-current="page">{n}</span>
+            : <a class="pager__n num" href={hrefFor(n)} aria-label={`Страница ${n}`}>{n}</a>}</li>
+        </>
+      ))}
+    </ol>
+    {page < pages ? <a class="pager__step" href={hrefFor(page + 1)} rel="next">Дальше</a> : <span class="pager__step is-off" aria-hidden="true">Дальше</span>}
+  </nav>
+)}
+<style>
+  .pager { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-16); padding-top: var(--s-6); border-top: 1px solid var(--line); }
+  .pager__list { display: flex; gap: var(--s-1); list-style: none; padding: 0; margin: 0; align-items: center; }
+  .pager__n, .pager__step { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); padding-inline: var(--s-3); text-decoration: none; color: var(--ink-2); font-weight: 500; }
+  .pager__n.is-current { color: var(--graphite); box-shadow: inset 0 -2px 0 var(--brass); }
+  .pager a:hover { color: var(--graphite); }
+  .pager__step.is-off { visibility: hidden; } /* keeps the row width; nothing to read or press */
+  .pager__gap { color: var(--ink-3); padding-inline: var(--s-1); }
+</style>

@@ -1,0 +1,8 @@
+---
+import Base from '~/layouts/Base.astro';
+import NotFound from '~/components/layout/NotFound.astro';
+Astro.response.status = 500;
+---
+<Base title="Сайт временно недоступен | GAUS" description="На сайте GAUS произошла ошибка." noindex canonical={null}>
+  <NotFound code="500" title="Что-то пошло не так" text="Страница не открылась. Попробуйте обновить её чуть позже или позвоните менеджеру — рассчитаем и по телефону." />
+</Base>

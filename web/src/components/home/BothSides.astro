@@ -1,0 +1,95 @@
+---
+/**
+ * «По обе стороны двери» (PDF page 7). ≥1024: both sides together in one scale with a brass vertical
+ * line between them. Phone: one DoorStage with an Снаружи/Изнутри switch; caption and link follow the frame.
+ */
+import type { ProductCard } from '~/lib/types';
+import DoorStage from '~/components/motion/DoorStage.astro';
+import Picture from '~/components/ui/Picture.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { framePos } from '~/components/content/util';
+import { routes } from '~/lib/routes';
+
+interface Props { product: ProductCard }
+const { product: p } = Astro.props;
+const ext = p.cover!, int = p.coverInterior!;
+const href = (v: 'exterior' | 'interior') => `${routes.catalogItem(p.slug)}?view=${v}`;
+const sides = [
+  { key: 'exterior', word: 'Снаружи', finish: p.defaultExterior, media: ext },
+  { key: 'interior', word: 'Изнутри', finish: p.defaultInterior, media: int },
+] as const;
+---
+<section class="bs section container grid-12" aria-labelledby="bs-h">
+  <div class="bs__text">
+    <h2 id="bs-h" class="h2">По обе стороны <span class="accent">двери</span></h2>
+    <p class="lead">Со стороны улицы и из прихожей — две стороны одной модели «{p.name}» в одном масштабе. Так проще подобрать отделку и к фасаду, и к интерьеру.</p>
+  </div>
+
+  <!-- desktop: both sides together -->
+  <div class="bs__pair">
+    {sides.map((s) => (
+      <figure class="bs__side">
+        <a href={href(s.key)} class="bs__ph" aria-label={`Открыть модель «${p.name}» — ${s.word.toLowerCase()}`}>
+          <Picture media={s.media} sizes="(min-width: 1024px) 26vw, 50vw" position={framePos(s.media)} />
+        </a>
+        <figcaption>
+          <span class="bs__w">{s.word}</span>
+          {s.finish && <span class="bs__f">{s.finish}</span>}
+          <a class="link-arrow" href={href(s.key)}>Открыть с этим видом <Icon name="arrow-up-right" size={20} /></a>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+
+  <!-- phone: one stage + switch -->
+  <div class="bs__m" data-door-gallery>
+    <DoorStage
+      id="bs-stage"
+      frames={sides.map((s) => ({ key: s.key, media: s.media }))}
+      sizes="100vw"
+      ratio="4 / 5"
+    />
+    <div class="bs__seg" role="group" aria-label="Сторона двери">
+      {sides.map((s, i) => (
+        <button type="button" data-dg-target={s.key} aria-pressed={i === 0 ? 'true' : 'false'}>{s.word}</button>
+      ))}
+    </div>
+    {sides.map((s, i) => (
+      <div class="bs__mcap" data-dg-caption={s.key} hidden={i !== 0}>
+        <p><span class="bs__w">{s.word}</span> {s.finish && <span class="bs__f">{s.finish}</span>}</p>
+        <a class="btn btn--block" href={href(s.key)}>Открыть модель с этим видом <Icon name="arrow-right" class="btn__icon" size={24} /></a>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .bs { row-gap: var(--s-10); }
+  .bs [hidden] { display: none !important; }
+  .bs__text { grid-column: 1 / -1; display: grid; gap: var(--s-6); align-content: start; }
+  .bs__text .lead { max-width: 34rem; }
+  .bs__pair { display: none; }
+  .bs__m { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  .bs__mcap .btn { white-space: normal; justify-content: space-between; text-align: left; gap: var(--s-4); }
+  .bs__seg { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line-strong); border-radius: var(--r-1); padding: var(--s-1); gap: var(--s-1); }
+  .bs__seg button { min-height: var(--tap); border: 0; border-radius: var(--r-1); background: transparent; font-weight: 500; color: var(--ink-2); transition: background-color var(--d-micro) var(--ease), color var(--d-micro) var(--ease); }
+  .bs__seg button[aria-pressed='true'] { background: var(--graphite); color: var(--on-dark); }
+  .bs__mcap { display: grid; gap: var(--s-4); }
+  .bs__w { font-family: var(--f-display); font-size: var(--t-h4); font-weight: 500; letter-spacing: -0.01em; }
+  .bs__f { color: var(--ink-2); font-size: var(--t-small); }
+
+  @media (min-width: 1024px) {
+    .bs { align-items: start; }
+    .bs__text { grid-column: 1 / span 4; position: sticky; top: var(--s-12); }
+    .bs__m { display: none; }
+    .bs__pair { display: grid; grid-column: 6 / -1; grid-template-columns: 1fr 1px 1fr; column-gap: var(--s-6); }
+    .bs__pair::before { content: ''; grid-column: 2; grid-row: 1; background: var(--brass); }
+    .bs__side:first-child { grid-column: 1; grid-row: 1; }
+    .bs__side:last-child { grid-column: 3; grid-row: 1; }
+    .bs__side { display: grid; gap: var(--s-4); align-content: start; }
+    .bs__ph { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--milk-2); }
+    .bs__ph :global(img) { width: 100%; height: 100%; }
+    .bs__side figcaption { display: grid; gap: var(--s-1); }
+    .bs__side .link-arrow { margin-top: var(--s-2); justify-self: start; }
+  }
+</style>

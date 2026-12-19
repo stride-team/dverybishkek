@@ -1,0 +1,26 @@
+---
+import Icon from '~/components/ui/Icon.astro';
+import { getSettings } from '~/lib/api';
+import { calcHref } from '~/lib/routes';
+import { telHref } from '~/lib/format';
+
+interface Props { title?: string; text?: string }
+const {
+  title = 'Модели ещё не опубликованы',
+  text = 'Двери GAUS делаем под размеры проёма. Рассчитайте стоимость или позвоните менеджеру: подскажем подходящий вариант.',
+} = Astro.props;
+const settings = await getSettings();
+---
+<div class="empty" data-empty-catalog>
+  <h2 class="h3">{title}</h2>
+  <p class="lead">{text}</p>
+  <div class="empty__actions">
+    <a class="btn" href={calcHref()}><span>Узнать стоимость</span><Icon name="arrow-right" class="btn__icon" /></a>
+    {settings.managers.slice(0, 1).map((m) => <a class="btn btn--ghost" href={telHref(m.phone)}><span>Позвонить {m.display}</span></a>)}
+  </div>
+</div>
+<style>
+  .empty { padding-block: var(--s-16); max-width: 640px; display: grid; gap: var(--s-4); justify-items: start; }
+  .empty__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-4); }
+  .empty__actions .btn { min-height: var(--h-control); }
+</style>

@@ -1,0 +1,32 @@
+---
+import type { Faq } from '~/lib/types';
+import Icon from '~/components/ui/Icon.astro';
+interface Props { items: Faq[] }
+const { items } = Astro.props;
+---
+<section class="fq section container grid-12" aria-labelledby="fq-h">
+  <h2 id="fq-h" class="h2 fq__title">Вопросы</h2>
+  <div class="fq__list">
+    {items.map((f) => (
+      <details>
+        <summary><span>{f.q}</span><Icon name="chevron-down" size={24} class="fq__ic" /></summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+<style>
+  .fq { row-gap: var(--s-8); }
+  .fq__title { grid-column: 1 / -1; }
+  .fq__list { grid-column: 1 / -1; border-top: 1px solid var(--graphite); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s-6); min-height: 72px; padding-block: var(--s-4); cursor: pointer; list-style: none; font-family: var(--f-display); font-size: var(--t-h4); letter-spacing: -0.01em; font-weight: 500; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global(.fq__ic) { flex: none; color: var(--brass-ink); transition: transform var(--d-micro) var(--ease); }
+  details[open] summary :global(.fq__ic) { transform: rotate(180deg); }
+  details p { padding: 0 var(--s-12) var(--s-6) 0; max-width: 44rem; color: var(--ink-2); }
+  @media (min-width: 1024px) {
+    .fq__title { grid-column: 1 / span 4; }
+    .fq__list { grid-column: 6 / -1; }
+  }
+</style>

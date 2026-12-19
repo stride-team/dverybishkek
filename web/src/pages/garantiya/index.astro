@@ -1,0 +1,50 @@
+---
+import Base from '~/layouts/Base.astro';
+import PageHead from '~/components/content/PageHead.astro';
+import CtaBand from '~/components/content/CtaBand.astro';
+import { getSettings } from '~/lib/api';
+import { breadcrumbLd } from '~/lib/seo';
+import { routes } from '~/lib/routes';
+import { telHref } from '~/lib/format';
+
+const settings = await getSettings();
+const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Гарантия', href: routes.warranty }];
+---
+<Base
+  title="Гарантия на двери GAUS — как узнать условия | GAUS"
+  description="Условия гарантии на двери GAUS зависят от модели и комплектации. Менеджер называет их при расчёте. Как обратиться по гарантийному вопросу."
+  jsonLd={[breadcrumbLd(settings, crumbs)]}
+>
+  <PageHead crumbs={crumbs} title="Гарантия" lead="Условия гарантии зависят от модели и комплектации. Менеджер называет их вместе с расчётом, до того как вы примете решение." />
+
+  <div class="container grid-12 gr">
+    <section class="gr__sec">
+      <h2 class="h3">Как узнать условия</h2>
+      <p>Выберите модель в каталоге или расскажите о задаче — менеджер подготовит расчёт и сообщит, какие гарантийные условия действуют для вашей комплектации.</p>
+    </section>
+    <section class="gr__sec">
+      <h2 class="h3">Как обратиться</h2>
+      <p>Позвоните любому менеджеру. Назовите модель, расскажите, что случилось с дверью, и по возможности пришлите фото. Менеджер сообщит, что делать дальше.</p>
+      <ul role="list" class="gr__mgr">
+        {settings.managers.map((m) => (
+          <li><a href={telHref(m.phone)}><span>{m.name}</span><span class="num">{m.display}</span></a></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+  <CtaBand title="Вопросы по комплектации" text="Спросите про гарантию при расчёте — это занимает пару минут." href={routes.calc} />
+  <div class="end"></div>
+</Base>
+<style>
+  .gr { row-gap: var(--s-10); }
+  .gr__sec { grid-column: 1 / -1; display: grid; gap: var(--s-4); align-content: start; padding-top: var(--s-6); border-top: 1px solid var(--line-strong); }
+  .gr__sec p { max-width: var(--measure); color: var(--ink-2); font-size: var(--t-lead); line-height: 1.5; }
+  .gr__mgr { padding: 0; display: grid; max-width: 28rem; margin-top: var(--s-2); }
+  .gr__mgr a { display: flex; justify-content: space-between; gap: var(--s-4); align-items: center; min-height: 56px; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .gr__mgr li:first-child a { border-top: 1px solid var(--line); }
+  .end { height: var(--section-y); }
+  @media (min-width: 1024px) {
+    .gr__sec:nth-child(1) { grid-column: 1 / span 5; }
+    .gr__sec:nth-child(2) { grid-column: 7 / -1; }
+  }
+</style>

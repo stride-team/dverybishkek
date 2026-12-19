@@ -1,0 +1,58 @@
+---
+import Base from '~/layouts/Base.astro';
+import PageHead from '~/components/content/PageHead.astro';
+import CtaBand from '~/components/content/CtaBand.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { getSettings, getServices } from '~/lib/api';
+import { breadcrumbLd } from '~/lib/seo';
+import { routes } from '~/lib/routes';
+
+const [settings, services] = await Promise.all([getSettings(), getServices()]);
+const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Услуги', href: routes.services }];
+const list = [...services].sort((a, b) => a.sortOrder - b.sortOrder);
+---
+<Base
+  title="Услуги GAUS в Бишкеке: изготовление дверей по размерам"
+  description="Услуги GAUS в Бишкеке: изготовление бронированных входных дверей по размерам проёма и сопутствующие работы. Расчёт по размерам или фото."
+  jsonLd={[breadcrumbLd(settings, crumbs)]}
+>
+  <PageHead crumbs={crumbs} title="Услуги" lead="Изготовление дверей по размерам проёма и работы вокруг него. Подробности и условия менеджер называет вместе с расчётом." />
+  <section class="container" aria-label="Список услуг">
+    <ol class="sv" role="list">
+      {list.map((s, i) => (
+        <li class="sv__row grid-12">
+          <span class="sv__n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div class="sv__main">
+            <h2 class="h3"><a href={routes.service(s.slug)}>{s.name}</a> {(!s.confirmed || s.isDemo) && <span class="demo-tag">Демо</span>}</h2>
+            <p>{s.lead}</p>
+          </div>
+          <div class="sv__meta">
+            {s.territory && <p><span>Территория</span>{s.territory}</p>}
+            {s.priceNote && <p><span>Стоимость</span>{s.priceNote}</p>}
+          </div>
+          <a class="sv__go" href={routes.service(s.slug)} aria-label={`Подробнее: ${s.name}`}><Icon name="arrow-up-right" size={28} /></a>
+        </li>
+      ))}
+    </ol>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .sv { padding: 0; border-top: 1px solid var(--graphite); }
+  .sv__row { row-gap: var(--s-4); align-items: start; padding-block: var(--s-8); border-bottom: 1px solid var(--line); position: relative; }
+  .sv__n { grid-column: 1 / -1; color: var(--brass-ink); font-weight: 600; font-size: var(--t-small); }
+  .sv__main { grid-column: 1 / -1; display: grid; gap: var(--s-3); }
+  .sv__main h2 a { text-decoration: none; }
+  .sv__main h2 a::after { content: ''; position: absolute; inset: 0; }
+  .sv__main p { color: var(--ink-2); max-width: 36rem; }
+  .sv__meta { grid-column: 1 / -1; display: grid; gap: var(--s-2); font-size: var(--t-small); }
+  .sv__meta span { display: block; color: var(--ink-3); }
+  .sv__go { display: none; }
+  .sv__row:hover .sv__go { color: var(--brass-ink); }
+  @media (min-width: 1024px) {
+    .sv__n { grid-column: 1 / span 1; }
+    .sv__main { grid-column: 2 / span 6; }
+    .sv__meta { grid-column: 9 / span 3; }
+    .sv__go { display: grid; place-items: center; grid-column: 12; justify-self: end; width: var(--tap); height: var(--tap); }
+  }
+</style>

@@ -1,0 +1,47 @@
+---
+/**
+ * Responsive photo from a contract Media object. Owner: lead.
+ * - AVIF + WebP srcsets from media.variants, <img> fallback = media.src
+ * - width/height always set (no CLS); average colour as placeholder background
+ * - priority: eager + fetchpriority=high for the LCP image only; everything else lazy
+ */
+import type { Media } from '~/lib/types';
+interface Props {
+  media: Media;
+  sizes: string;
+  priority?: boolean;
+  class?: string;
+  imgClass?: string;
+  alt?: string; // override media.alt (e.g. '' for decorative duplicates)
+  fit?: 'cover' | 'contain';
+  position?: string; // object-position
+  transitionName?: string; // view-transition-name for thumbnail → hero morph
+}
+const { media, sizes, priority = false, class: cls, imgClass, alt, fit = 'cover', position, transitionName } = Astro.props;
+const byFormat = (f: 'avif' | 'webp' | 'jpeg') =>
+  media.variants.filter((v) => v.format === f).sort((a, b) => a.width - b.width).map((v) => `${v.url} ${v.width}w`).join(', ');
+const avif = byFormat('avif');
+const webp = byFormat('webp');
+const style = [
+  media.color ? `background-color:${media.color}` : '',
+  `object-fit:${fit}`,
+  position ? `object-position:${position}` : '',
+  transitionName ? `view-transition-name:${transitionName}` : '',
+].filter(Boolean).join(';');
+---
+<picture class={cls}>
+  {avif && <source type="image/avif" srcset={avif} sizes={sizes} />}
+  {webp && <source type="image/webp" srcset={webp} sizes={sizes} />}
+  <img
+    class={imgClass}
+    src={media.src}
+    alt={alt ?? media.alt}
+    width={media.width}
+    height={media.height}
+    sizes={sizes}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding={priority ? 'sync' : 'async'}
+    fetchpriority={priority ? 'high' : 'auto'}
+    style={style}
+  />
+</picture>

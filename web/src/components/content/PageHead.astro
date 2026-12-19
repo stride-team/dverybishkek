@@ -1,0 +1,26 @@
+---
+/** Page opening: breadcrumbs, one H1, optional lead and side slot. */
+import Breadcrumbs from '~/components/layout/Breadcrumbs.astro';
+interface Props { crumbs: { label: string; href: string }[]; title: string; lead?: string | null }
+const { crumbs, title, lead } = Astro.props;
+---
+<header class="ph container">
+  <Breadcrumbs items={crumbs} />
+  <div class="ph__grid grid-12">
+    <h1 class="h1 ph__title">{title}</h1>
+    {lead && <p class="lead ph__lead">{lead}</p>}
+    <div class="ph__aside"><slot /></div>
+  </div>
+</header>
+<style>
+  .ph { padding-top: var(--s-4); padding-bottom: var(--s-12); }
+  .ph__grid { row-gap: var(--s-6); margin-top: var(--s-8); }
+  .ph__title { grid-column: 1 / -1; }
+  .ph__lead { grid-column: 1 / -1; max-width: 40rem; }
+  .ph__aside { grid-column: 1 / -1; }
+  .ph__aside:empty { display: none; }
+  @media (min-width: 1024px) {
+    .ph__title { grid-column: 1 / span 10; }
+    .ph__lead { grid-column: 1 / span 7; }
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+/** «Конструкция» — only in demo: layered section of the door with callouts from the model specs. */
+import type { Spec } from '~/lib/types';
+
+interface Props { specs: Spec[]; name: string }
+const { specs, name } = Astro.props;
+const find = (label: string) => specs.find((s) => s.label === label);
+const marks = [
+  { n: 1, x: 150, y: 70, title: 'Наружный лист', s: find('Наружный лист') },
+  { n: 2, x: 400, y: 70, title: 'Толщина полотна', s: find('Толщина полотна') },
+  { n: 3, x: 640, y: 70, title: 'Коробка', s: find('Профиль коробки') },
+  { n: 4, x: 566, y: 290, title: 'Уплотнение', s: find('Контуры') },
+  { n: 5, x: 470, y: 290, title: 'Замки', s: find('Основной и дополнительный') },
+].filter((m) => m.s);
+const has = (n: number) => marks.some((m) => m.n === n);
+---
+<section class="cn section on-dark" aria-labelledby="cn-h">
+  <div class="container grid-12">
+    <div class="cn__head">
+      <h2 id="cn-h" class="h2">Конструкция</h2>
+      <p class="lead">Послойное устройство полотна и коробки модели «{name}» в разрезе. <span class="demo-tag">Демо: данные условные</span></p>
+    </div>
+
+    <figure class="cn__fig">
+      <svg viewBox="96 56 620 280" role="img" aria-label="Схема двери в разрезе: наружный лист, утеплитель, внутренний лист, коробка, уплотнение и замок" fill="none" stroke="currentColor" stroke-width="1">
+        <!-- leaf: outer sheet, core, inner sheet -->
+        <rect x="120" y="120" width="12" height="150" fill="currentColor" stroke="none" opacity=".92" />
+        <rect x="132" y="120" width="238" height="150" stroke="currentColor" opacity=".5" />
+        <g opacity=".28" stroke-width="1">
+          {Array.from({ length: 16 }).map((_, i) => <path d={`M${132 + i * 16} 270 L${148 + i * 16} 120`} />)}
+        </g>
+        <rect x="370" y="120" width="12" height="150" fill="currentColor" stroke="none" opacity=".92" />
+        <!-- frame: bent profile -->
+        <path d="M430 100 H520 V290 H430 V268 H492 V122 H430 Z" stroke="currentColor" stroke-width="1.5" />
+        <!-- gap between leaf and frame + seal contours -->
+        <path d="M382 140 H430 M382 195 H430 M382 250 H430" stroke="var(--brass)" stroke-width="1.5" />
+        <circle cx="406" cy="140" r="5" stroke="var(--brass)" />
+        <circle cx="406" cy="195" r="5" stroke="var(--brass)" />
+        <circle cx="406" cy="250" r="5" stroke="var(--brass)" />
+        <!-- lock bolt -->
+        <rect x="372" y="206" width="60" height="14" stroke="var(--brass)" stroke-width="1.5" />
+        <!-- floor line -->
+        <path d="M60 290 H700" stroke="currentColor" opacity=".35" />
+        <!-- leader lines -->
+        {has(1) && <path d="M126 120 V92 M126 92 H150" stroke="var(--brass)" />}
+        {has(2) && <path d="M250 120 V92 H400" stroke="var(--brass)" />}
+        {has(3) && <path d="M520 190 H600 V92 H640" stroke="var(--brass)" />}
+        {has(4) && <path d="M411 250 V312 H566" stroke="var(--brass)" />}
+        {has(5) && <path d="M402 220 V312 H470" stroke="var(--brass)" />}
+        {marks.map((m) => (
+          <g>
+            <circle cx={m.x} cy={m.y <= 100 ? 78 : 312} r="11" fill="var(--graphite)" stroke="var(--brass)" />
+            <text x={m.x} y={m.y <= 100 ? 82 : 316} text-anchor="middle" font-size="12" font-family="Inter, sans-serif" fill="currentColor" stroke="none" font-weight="600">{m.n}</text>
+          </g>
+        ))}
+      </svg>
+    </figure>
+
+    <ol class="cn__list" role="list">
+      {marks.map((m) => (
+        <li>
+          <span class="cn__n num">{m.n}</span>
+          <span class="cn__t">{m.title}</span>
+          <span class="cn__v">{m.s!.value}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .cn { background: var(--graphite); color: var(--on-dark); }
+  .cn__head { grid-column: 1 / -1; display: grid; gap: var(--s-4); margin-bottom: var(--s-10); }
+  .cn__head .lead { color: var(--on-dark-2); max-width: 40rem; }
+  .cn .demo-tag { background: transparent; color: var(--on-dark-2); border-color: var(--line-dark); }
+  .cn__fig { grid-column: 1 / -1; margin-bottom: var(--s-10); }
+  .cn__fig svg { width: 100%; height: auto; color: var(--on-dark); }
+  .cn__fig svg :global(*) { vector-effect: non-scaling-stroke; }
+  .cn__list { grid-column: 1 / -1; padding: 0; display: grid; gap: 0 var(--col-gap); }
+  .cn__list li { display: grid; grid-template-columns: 32px 1fr; grid-template-areas: 'n t' '. v'; column-gap: var(--s-3); padding-block: var(--s-4); border-top: 1px solid var(--line-dark); align-content: start; }
+  .cn__n { grid-area: n; color: var(--brass); font-weight: 600; }
+  .cn__t { grid-area: t; color: var(--on-dark-2); font-size: var(--t-small); }
+  .cn__v { grid-area: v; font-family: var(--f-display); font-size: var(--t-h4); font-weight: 500; letter-spacing: -0.01em; }
+  @media (min-width: 640px) { .cn__list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) {
+    .cn__head { grid-column: 1 / span 7; }
+    .cn__list { grid-template-columns: repeat(5, 1fr); }
+    .cn__list li { grid-template-columns: 1fr; grid-template-areas: 'n' 't' 'v'; row-gap: var(--s-1); }
+  }
+</style>

@@ -1,0 +1,134 @@
+---
+/**
+ * All filters as one GET form (works without JS). With JS: counts update instantly, results are swapped in place.
+ * The wrapper is a <dialog>: a bottom sheet on phones, an inline panel above the grid on desktop.
+ */
+import type { CatalogState, FacetCounts, VisibleFacet } from '~/lib/catalog';
+import { plural } from '~/lib/format';
+import Icon from '~/components/ui/Icon.astro';
+interface Props {
+  action: string;
+  facets: VisibleFacet[];
+  state: CatalogState;
+  counts: FacetCounts;
+  total: number;
+}
+const { action, facets, state, counts, total } = Astro.props;
+const isChecked = (key: string, slug: string) =>
+  key === 'price' ? state.price === slug : (state as unknown as Record<string, string[]>)[key]?.includes(slug) ?? false;
+const word = plural(total, ['модель', 'модели', 'моделей']);
+---
+<dialog class="filters" id="filters" data-filters aria-labelledby="filters-title">
+  <form method="get" action={action} id="filter-form" data-filter-form>
+    <div class="filters__head">
+      <h2 class="h4" id="filters-title">Все фильтры</h2>
+      <button type="button" class="filters__close" data-filters-close aria-label="Закрыть фильтры"><Icon name="close" size={22} /></button>
+    </div>
+    <div class="filters__body">
+      {facets.map((f) => (
+        <fieldset class="facet" data-facet={f.key}>
+          <legend class="facet__legend">{f.label}</legend>
+          <ul role="list" class:list={['facet__list', f.key === 'color' && 'facet__list--cols']}>
+            {f.key === 'price' && (
+              <li>
+                <label class="opt"><input type="radio" name="price" value="" checked={!state.price} /><span class="opt__text">Любая</span></label>
+              </li>
+            )}
+            {f.values.map((v) => {
+              const n = counts[f.key][v.slug] ?? 0;
+              const checked = isChecked(f.key, v.slug);
+              return (
+                <li>
+                  <label class:list={['opt', n === 0 && !checked && 'is-empty']}>
+                    <input
+                      type={f.key === 'price' ? 'radio' : 'checkbox'}
+                      name={f.key}
+                      value={v.slug}
+                      checked={checked}
+                      disabled={n === 0 && !checked}
+                      data-count-input
+                    />
+                    {v.swatch && <span class="opt__swatch" style={`background:${v.swatch}`}></span>}
+                    <span class="opt__text">{v.label}</span>
+                    <span class="opt__n num" data-count-for={`${f.key}:${v.slug}`}>{n}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </fieldset>
+      ))}
+    </div>
+    <div class="filters__foot">
+      <button type="submit" class="btn filters__apply" data-apply disabled={total === 0}>
+        <span data-apply-label>{total ? `Показать ${total} ${word}` : 'Нет подходящих моделей'}</span>
+        <Icon name="arrow-right" class="btn__icon" />
+      </button>
+      <a class="filters__reset text-link" href={action} data-reset>Сбросить всё</a>
+    </div>
+  </form>
+</dialog>
+
+<style>
+  /* no JS: the panel is a plain block above the grid */
+  .filters {
+    display: block; position: static; width: auto; max-width: none; height: auto; max-height: none;
+    margin: 0 0 var(--s-8); padding: var(--s-8) 0 var(--s-6);
+    border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+    background: transparent; color: inherit; overflow: visible;
+  }
+  :global(html[data-js]) .filters:not([open]):not([data-open]) { display: none; }
+  .filters__head { display: none; }
+  .filters__body { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-8) var(--col-gap); align-items: start; }
+  .facet { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .facet[data-facet='color'] { grid-column: span 2; }
+  .facet__legend { padding: 0; margin-bottom: var(--s-3); font-size: var(--t-small); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+  .facet__list { display: grid; gap: 0; padding: 0; margin: 0; list-style: none; }
+  .facet__list--cols { grid-template-columns: 1fr 1fr; column-gap: var(--col-gap); }
+  .opt { display: flex; align-items: center; gap: var(--s-3); min-height: var(--tap); cursor: pointer; font-size: var(--t-body); color: var(--ink); }
+  .opt input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--graphite); }
+  .opt input[type='radio'] { accent-color: var(--graphite); }
+  .opt__swatch { flex: none; width: 16px; height: 16px; border-radius: var(--r-1); box-shadow: inset 0 0 0 1px rgb(32 36 34 / 0.18); }
+  .opt__text { min-width: 0; }
+  .opt__n { margin-left: auto; padding-left: var(--s-2); font-size: var(--t-small); color: var(--ink-3); }
+  .opt.is-empty { color: var(--ink-3); cursor: default; }
+  .filters__foot { display: flex; align-items: center; gap: var(--s-6); margin-top: var(--s-8); }
+  .filters__apply { min-width: 280px; }
+  :global(html[data-js]) .filters__apply { display: none; }
+  .filters__close { display: none; }
+
+  @media (max-width: 1100px) {
+    .filters__body { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .facet[data-facet='color'] { grid-column: span 3; }
+    .facet__list--cols { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  /* phones: bottom sheet */
+  @media (max-width: 759px) {
+    .filters { padding: 0; margin-bottom: var(--s-6); border-top: 1px solid var(--line); }
+    :global(html[data-js]) .filters[open] {
+      position: fixed; inset: auto 0 0 0; z-index: var(--z-sheet);
+      width: 100%; max-width: none; margin: 0; padding: 0;
+      max-height: min(88dvh, 100dvh - 24px);
+      background: var(--milk); border: 0; border-radius: var(--r-3) var(--r-3) 0 0;
+      display: flex; flex-direction: column;
+      animation: sheet-in var(--d-reveal) var(--ease);
+    }
+    :global(html[data-js]) .filters[open] form { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+    :global(html[data-js]) .filters[open] .filters__head { display: flex; }
+    :global(html[data-js]) .filters__close { display: grid; }
+    .filters__head { align-items: center; justify-content: space-between; padding: var(--s-5) var(--s-5) var(--s-3); }
+    .filters__close { place-items: center; width: var(--tap); height: var(--tap); border: 0; background: none; margin-right: calc(var(--s-2) * -1); }
+    .filters__body { grid-template-columns: 1fr; gap: var(--s-6); padding: var(--s-2) var(--s-5) var(--s-6); overflow-y: auto; overscroll-behavior: contain; flex: 1; }
+    .facet[data-facet='color'] { grid-column: auto; }
+    .facet__list--cols { grid-template-columns: 1fr 1fr; }
+    .filters__foot {
+      position: sticky; bottom: 0; margin: 0; padding: var(--s-4) var(--s-5) calc(var(--s-4) + env(safe-area-inset-bottom));
+      background: var(--milk); border-top: 1px solid var(--line); flex-direction: column; align-items: stretch; gap: var(--s-2);
+    }
+    :global(html[data-js]) .filters[open] .filters__apply { display: inline-flex; min-width: 0; }
+    .filters__reset { align-self: center; display: inline-flex; align-items: center; min-height: var(--tap); }
+  }
+  .filters::backdrop { background: rgb(32 36 34 / 0.42); }
+  @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } }
+</style>

@@ -1,0 +1,8 @@
+---
+import Base from '~/layouts/Base.astro';
+import NotFound from '~/components/layout/NotFound.astro';
+Astro.response.status = 404;
+---
+<Base title="Страница не найдена | GAUS" description="Такой страницы нет на сайте GAUS." noindex canonical={null}>
+  <NotFound />
+</Base>

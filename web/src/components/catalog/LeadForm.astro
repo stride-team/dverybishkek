@@ -1,0 +1,160 @@
+---
+/**
+ * Compact callback / "help me choose" / "similar to project" form. Posts via scripts/lead.ts.
+ * Props are the agreed stub contract; optional extras only.
+ */
+import { getSettings } from '~/lib/api';
+import { telHref } from '~/lib/format';
+import { routes } from '~/lib/routes';
+import Icon from '~/components/ui/Icon.astro';
+export interface Props {
+  kind?: 'callback' | 'help' | 'similar';
+  compact?: boolean;
+  title?: string;
+  productSlug?: string | null;
+  projectSlug?: string | null;
+  /** Optional lead-in text under the title. */
+  hint?: string | null;
+  /** Unique within the page when several forms are rendered. */
+  id?: string;
+}
+const { kind = 'callback', compact = false, title = 'Перезвоним и рассчитаем', productSlug = null, projectSlug = null, hint = null, id = `lead-${kind}` } = Astro.props;
+const settings = await getSettings();
+const commentLabel = kind === 'help' ? 'Опишите задачу' : 'Комментарий';
+---
+<form class="lead" method="post" action="/api/v1/leads" data-lead-form data-kind={kind} data-product={productSlug ?? ''} data-project={projectSlug ?? ''} data-scope={id} novalidate>
+  <h3 class="lead__title h4">{title}</h3>
+  {hint && <p class="lead__hint">{hint}</p>}
+  <div class="lead__grid" data-compact={compact ? '' : undefined}>
+    <div class="field">
+      <label class="field__label" for={`${id}-phone`}>Телефон</label>
+      <input class="input" id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+996" required aria-describedby={`${id}-phone-err`} />
+      <p class="field__error" id={`${id}-phone-err`} data-error-for="phone" hidden></p>
+    </div>
+    <div class="field">
+      <label class="field__label" for={`${id}-name`}>Имя <span class="muted">— необязательно</span></label>
+      <input class="input" id={`${id}-name`} name="name" type="text" autocomplete="given-name" maxlength="80" />
+    </div>
+    {!compact && (
+      <div class="field lead__wide">
+        <label class="field__label" for={`${id}-comment`}>{commentLabel} <span class="muted">— необязательно</span></label>
+        <textarea class="input" id={`${id}-comment`} name="comment" rows="3" maxlength="1000"></textarea>
+      </div>
+    )}
+  </div>
+  <div class="lead__hp" aria-hidden="true">
+    <label>Сайт<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <div class="field lead__consent">
+    <label class="check">
+      <input type="checkbox" name="consent" required aria-describedby={`${id}-consent-err`} />
+      <span>Согласен на обработку данных по <a class="text-link" href={routes.privacy}>политике конфиденциальности</a></span>
+    </label>
+    <p class="field__error" id={`${id}-consent-err`} data-error-for="consent" hidden></p>
+  </div>
+  <button type="submit" class="btn lead__submit">
+    <span data-label>Отправить</span>
+    <Icon name="arrow-right" class="btn__icon" />
+  </button>
+  <p class="lead__status" role="status" data-lead-status></p>
+  <div class="lead__fail" data-lead-fail hidden>
+    <p>Не удалось отправить. Введённые данные сохранены в форме — повторите попытку или позвоните:</p>
+    <ul role="list">{settings.managers.map((m) => <li><a class="text-link num" href={telHref(m.phone)}>{m.name} {m.display}</a></li>)}</ul>
+  </div>
+  <p class="lead__done" data-lead-done role="status" tabindex="-1" hidden></p>
+</form>
+
+<style>
+  .lead { display: grid; gap: var(--s-5); max-width: 640px; }
+  .lead__title { margin: 0; }
+  .lead__hint { color: var(--ink-2); margin-top: calc(var(--s-3) * -1); }
+  .lead__grid { display: grid; gap: var(--s-4); grid-template-columns: 1fr 1fr; }
+  .lead__wide { grid-column: 1 / -1; }
+  @media (max-width: 560px) { .lead__grid { grid-template-columns: 1fr; } }
+  .lead__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .check { display: flex; gap: var(--s-3); align-items: flex-start; font-size: var(--t-small); color: var(--ink-2); line-height: 1.45; }
+  .check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--graphite); }
+  .lead__submit { justify-self: start; min-width: 240px; }
+  .lead__submit[disabled] { opacity: 0.6; }
+  .lead__status { min-height: 1.4em; font-size: var(--t-small); color: var(--ink-2); }
+  .lead__fail { font-size: var(--t-small); color: var(--ink); padding-left: var(--s-4); border-left: 2px solid var(--danger); display: grid; gap: var(--s-2); }
+  .lead__fail ul { padding: 0; margin: 0; display: grid; gap: var(--s-1); }
+  .lead [hidden] { display: none !important; }
+  .lead__done { font-family: var(--f-display); font-size: var(--t-h4); font-weight: 500; letter-spacing: -0.02em; line-height: 1.35; padding-left: var(--s-4); border-left: 2px solid var(--brass); }
+  /* dark sections (home «Узнать стоимость», .on-dark) */
+  :global(.on-dark) .lead__title, :global(.on-dark) .lead__done { color: var(--on-dark); }
+  :global(.on-dark) .lead__hint, :global(.on-dark) .lead .field__label, :global(.on-dark) .check, :global(.on-dark) .lead__status { color: var(--on-dark-2); }
+  :global(.on-dark) .lead .muted { color: var(--on-dark-2); }
+  :global(.on-dark) .lead .input { background: transparent; color: var(--on-dark); border-color: rgb(248 247 242 / 0.5); }
+  :global(.on-dark) .lead .input:hover { border-color: var(--on-dark); }
+  :global(.on-dark) .lead .input:focus-visible { border-color: var(--brass); box-shadow: 0 0 0 3px rgb(196 154 76 / 0.45); }
+  :global(.on-dark) .lead .field__error { color: #f0a090; }
+  :global(.on-dark) .lead .text-link { color: var(--on-dark); text-decoration-color: rgb(248 247 242 / 0.5); }
+  :global(.on-dark) .lead__fail { color: var(--on-dark); border-left-color: #f0a090; }
+  :global(.on-dark) .check input { accent-color: var(--brass); }
+  :global(.on-dark) .lead__done { border-left-color: var(--brass); }
+</style>
+<script>
+  import { resetDraftKey, sendLead, showFieldErrors } from '~/scripts/lead';
+  import { phoneLooksValid } from '~/lib/calc';
+
+  document.querySelectorAll<HTMLFormElement>('[data-lead-form]').forEach((form) => {
+    const scope = form.dataset.scope || 'lead';
+    const kind = (form.dataset.kind as 'callback' | 'help' | 'similar') || 'callback';
+    const status = form.querySelector<HTMLElement>('[data-lead-status]')!;
+    const fail = form.querySelector<HTMLElement>('[data-lead-fail]')!;
+    const done = form.querySelector<HTMLElement>('[data-lead-done]')!;
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const val = (n: string) => (form.elements.namedItem(n) as HTMLInputElement | null)?.value.trim() ?? '';
+    let busy = false;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (busy) return;
+      fail.hidden = true;
+      const errors: Record<string, string> = {};
+      if (!phoneLooksValid(val('phone'))) errors.phone = 'Укажите телефон, например +996 700 123 456';
+      if (!(form.elements.namedItem('consent') as HTMLInputElement).checked) errors.consent = 'Нужно согласие на обработку данных';
+      if (Object.keys(errors).length) {
+        showFieldErrors(form, errors)?.focus();
+        status.textContent = '';
+        return;
+      }
+      showFieldErrors(form, {});
+      busy = true;
+      btn.disabled = true;
+      status.textContent = 'Отправляем…';
+      const r = await sendLead(scope, {
+        kind,
+        objectType: null, widthMm: null, heightMm: null, sizeUnknown: false,
+        productSlug: form.dataset.product || null,
+        projectSlug: form.dataset.project || null,
+        exteriorFinishId: null, interiorFinishId: null,
+        name: val('name') || null,
+        phone: val('phone'),
+        comment: val('comment') || null,
+        consent: true,
+        website: val('website'),
+      });
+      busy = false;
+      btn.disabled = false;
+      if (r.ok) {
+        resetDraftKey(scope);
+        status.textContent = '';
+        done.textContent = `Заявка принята. Менеджер свяжется с вами по номеру ${val('phone')}.`;
+        done.hidden = false;
+        [...form.children].forEach((c) => { if (c !== done) (c as HTMLElement).hidden = true; });
+        done.focus();
+        return;
+      }
+      status.textContent = '';
+      if (r.kind === 'validation') {
+        showFieldErrors(form, r.fields)?.focus();
+        status.textContent = r.message;
+      } else {
+        status.textContent = r.message;
+        fail.hidden = false;
+      }
+    });
+  });
+</script>

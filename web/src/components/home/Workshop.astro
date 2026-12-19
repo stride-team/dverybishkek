@@ -1,0 +1,35 @@
+---
+/** «Производство»: workshop photo + short honest text. */
+import type { Media } from '~/lib/types';
+import Picture from '~/components/ui/Picture.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { routes } from '~/lib/routes';
+
+interface Props { media: Media }
+const { media } = Astro.props;
+---
+<section class="ws section container grid-12" aria-labelledby="ws-h">
+  <figure class="ws__ph">
+    <Picture media={media} sizes="(min-width: 1024px) 40vw, 100vw" />
+    {media.isDemo && <figcaption class="ws__cap">Фото мастерской условное</figcaption>}
+  </figure>
+  <div class="ws__text">
+    <h2 id="ws-h" class="h2">Производство</h2>
+    <p class="lead">Двери изготавливают по размерам проёма. Сначала вы присылаете размеры или фото, потом мы согласуем модель и отделку и только после этого запускаем дверь в работу.</p>
+    <p>Размеры можно указать примерные — точные проверяют перед изготовлением. Условия, сроки и стоимость менеджер называет вместе с расчётом.</p>
+    <a class="link-arrow" href={routes.custom}>Как мы работаем по размерам <Icon name="arrow-up-right" size={20} /></a>
+  </div>
+</section>
+<style>
+  .ws { align-items: center; row-gap: var(--s-8); }
+  .ws__ph { grid-column: 1 / -1; position: relative; display: grid; gap: var(--s-2); }
+  .ws__ph :global(picture) { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--milk-2); }
+  .ws__ph :global(img) { width: 100%; height: 100%; }
+  .ws__cap { font-size: var(--t-small); color: var(--ink-3); }
+  .ws__text { grid-column: 1 / -1; display: grid; gap: var(--s-5); justify-items: start; }
+  .ws__text p:not(.lead) { color: var(--ink-2); max-width: 36rem; }
+  @media (min-width: 1024px) {
+    .ws__ph { grid-column: 1 / span 5; }
+    .ws__text { grid-column: 7 / span 5; }
+  }
+</style>

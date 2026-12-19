@@ -1,0 +1,119 @@
+---
+import Base from '~/layouts/Base.astro';
+import PageHead from '~/components/content/PageHead.astro';
+import CtaBand from '~/components/content/CtaBand.astro';
+import NotFound from '~/components/layout/NotFound.astro';
+import Picture from '~/components/ui/Picture.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { getSettings, getService, getServices } from '~/lib/api';
+import { breadcrumbLd } from '~/lib/seo';
+import { routes, calcHref } from '~/lib/routes';
+
+const { slug } = Astro.params;
+const [settings, service, all] = await Promise.all([getSettings(), getService(slug ?? ''), getServices()]);
+if (!service) Astro.response.status = 404;
+const crumbs = service ? [
+  { label: 'Главная', href: routes.home },
+  { label: 'Услуги', href: routes.services },
+  { label: service.name, href: routes.service(service.slug) },
+] : [];
+const others = all.filter((s) => s.slug !== slug).sort((a, b) => a.sortOrder - b.sortOrder);
+const demo = !!service && (!service.confirmed || service.isDemo);
+---
+{!service ? (
+  <Base title="Услуга не найдена | GAUS" description="Такой услуги нет на сайте GAUS." noindex canonical={null}>
+    <NotFound title="Такой услуги нет" />
+  </Base>
+) : (
+  <Base
+    title={service.seo.title ?? `${service.name} в Бишкеке | GAUS`}
+    description={service.seo.description ?? service.lead}
+    ogImage={service.cover}
+    jsonLd={[breadcrumbLd(settings, crumbs)]}
+  >
+    <PageHead crumbs={crumbs} title={service.h1} lead={service.lead}>
+      {demo && <p class="demo-tag">Демо: услуга не подтверждена</p>}
+    </PageHead>
+
+    <div class="container grid-12 sv">
+      {service.cover && (
+        <figure class="sv__ph">
+          <Picture media={service.cover} sizes="(min-width: 1024px) 34vw, 100vw" priority />
+          {service.cover.isDemo && <figcaption>Фото условное</figcaption>}
+        </figure>
+      )}
+      <div class="sv__body">
+        {service.sections.map((s) => (
+          <section class="sv__sec">
+            <h2 class="h3">{s.title}</h2>
+            <div>
+              {s.body.map((p) => <p>{p}</p>)}
+              {s.list && s.list.length > 0 && <ul>{s.list.map((l) => <li>{l}</li>)}</ul>}
+            </div>
+          </section>
+        ))}
+
+        {service.includes.length > 0 && (
+          <section class="sv__sec">
+            <h2 class="h3">Что входит</h2>
+            <ul>{service.includes.map((l) => <li>{l}</li>)}</ul>
+          </section>
+        )}
+        {service.prepare.length > 0 && (
+          <section class="sv__sec">
+            <h2 class="h3">Что подготовить</h2>
+            <ul>{service.prepare.map((l) => <li>{l}</li>)}</ul>
+          </section>
+        )}
+        {(service.territory || service.priceNote) && (
+          <section class="sv__sec">
+            <h2 class="h3">Условия</h2>
+            <dl>
+              {service.territory && <div><dt>Территория</dt><dd>{service.territory}</dd></div>}
+              {service.priceNote && <div><dt>Стоимость</dt><dd>{service.priceNote}</dd></div>}
+            </dl>
+          </section>
+        )}
+      </div>
+    </div>
+
+    <CtaBand title="Узнать стоимость" text="Расскажите о задаче или пришлите размеры — менеджер рассчитает и согласует детали." href={calcHref({ help: true })} />
+
+    {others.length > 0 && (
+      <section class="container oth" aria-labelledby="oth-h">
+        <h2 id="oth-h" class="h4">Другие услуги</h2>
+        <ul role="list">
+          {others.map((o) => <li><a href={routes.service(o.slug)}>{o.name} <Icon name="arrow-up-right" size={20} /></a></li>)}
+        </ul>
+      </section>
+    )}
+    <div class="end"></div>
+  </Base>
+)}
+<style>
+  .sv { row-gap: var(--s-10); align-items: start; }
+  .sv__ph { grid-column: 1 / -1; display: grid; gap: var(--s-2); }
+  .sv__ph :global(picture) { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--milk-2); }
+  .sv__ph :global(img) { width: 100%; height: 100%; }
+  .sv__ph figcaption { font-size: var(--t-small); color: var(--ink-3); }
+  .sv__body { grid-column: 1 / -1; display: grid; }
+  .sv__sec { display: grid; gap: var(--s-4); padding-block: var(--s-8); border-top: 1px solid var(--line-strong); }
+  .sv__sec p { max-width: var(--measure); color: var(--ink-2); }
+  .sv__sec p + p, .sv__sec p + ul { margin-top: var(--s-4); }
+  .sv__sec ul { margin: 0; padding: 0; list-style: none; }
+  .sv__sec li { padding-block: var(--s-3); border-bottom: 1px solid var(--line); max-width: var(--measure); }
+  .sv__sec dl { margin: 0; display: grid; }
+  .sv__sec dl > div { display: grid; grid-template-columns: 8rem 1fr; gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--line); }
+  .sv__sec dt { color: var(--ink-3); }
+  .sv__sec dd { margin: 0; }
+  .oth { padding-top: var(--s-16); display: grid; gap: var(--s-4); }
+  .oth ul { padding: 0; display: grid; border-top: 1px solid var(--line); }
+  .oth a { display: flex; align-items: center; justify-content: space-between; min-height: 64px; border-bottom: 1px solid var(--line); text-decoration: none; font-size: var(--t-lead); }
+  .oth a:hover { color: var(--brass-ink); }
+  .end { height: var(--section-y); }
+  @media (min-width: 1024px) {
+    .sv__ph { grid-column: 8 / -1; grid-row: 1; position: sticky; top: var(--s-8); }
+    .sv__body { grid-column: 1 / span 6; grid-row: 1; }
+    .sv__sec { grid-template-columns: 1fr; }
+  }
+</style>

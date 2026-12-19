@@ -1,0 +1,60 @@
+---
+/** «Установленные двери»: editorial rows, photo + task + finish + model link + «Хочу похожую». */
+import type { Project } from '~/lib/types';
+import Picture from '~/components/ui/Picture.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { framePos, objectTypeLabel } from '~/components/content/util';
+import { routes, calcHref } from '~/lib/routes';
+
+interface Props { projects: Project[] }
+const { projects } = Astro.props;
+---
+<section class="in section container" aria-labelledby="in-h">
+  <div class="in__head">
+    <h2 id="in-h" class="h2">Установленные двери</h2>
+    <a class="link-arrow" href={routes.projects}>Все работы <Icon name="arrow-up-right" size={20} /></a>
+  </div>
+  <ol class="in__list" role="list">
+    {projects.map((p, i) => (
+      <li class:list={['in__row grid-12', { 'in__row--flip': i % 2 === 1 }]}>
+        <a class="in__ph" href={routes.project(p.slug)} aria-label={p.title} tabindex="-1">
+          {p.cover && <Picture media={p.cover} sizes="(min-width: 1024px) 38vw, 100vw" position={framePos(p.cover)} />}
+        </a>
+        <div class="in__text">
+          <p class="in__meta">{objectTypeLabel[p.objectType]}{p.area ? ` · ${p.area}` : ''}{p.year ? ` · ${p.year}` : ''} {p.isDemo && <span class="demo-tag">Демо</span>}</p>
+          <h3 class="h3"><a href={routes.project(p.slug)}>{p.title}</a></h3>
+          <dl class="in__dl">
+            <div><dt>Задача</dt><dd>{p.task}</dd></div>
+            {p.finishes && <div><dt>Отделка</dt><dd>{p.finishes}</dd></div>}
+            {p.productSlug && p.productName && <div><dt>Модель</dt><dd><a class="text-link" href={routes.catalogItem(p.productSlug)}>{p.productName}</a></dd></div>}
+          </dl>
+          <a class="btn btn--ghost" href={calcHref({ project: p.slug })}>Хочу похожую <Icon name="arrow-right" class="btn__icon" size={24} /></a>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .in__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-4) var(--s-8); margin-bottom: var(--s-12); }
+  .in__list { padding: 0; display: grid; gap: var(--s-16); }
+  .in__row { row-gap: var(--s-6); align-items: center; }
+  .in__ph { grid-column: 1 / -1; display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--milk-2); }
+  .in__ph :global(img) { width: 100%; height: 100%; }
+  .in__text { grid-column: 1 / -1; display: grid; gap: var(--s-5); justify-items: start; }
+  .in__text h3 a { text-decoration: none; }
+  .in__text h3 a:hover { text-decoration: underline; text-decoration-color: var(--brass); }
+  .in__meta { font-size: var(--t-small); color: var(--ink-2); }
+  .in__dl { display: grid; gap: 0; width: 100%; margin: 0; border-top: 1px solid var(--line); }
+  .in__dl > div { display: grid; grid-template-columns: 7rem 1fr; gap: var(--s-4); padding-block: var(--s-3); border-bottom: 1px solid var(--line); font-size: var(--t-small); }
+  .in__dl dt { color: var(--ink-3); }
+  .in__dl dd { margin: 0; color: var(--ink); }
+  .in__dl dd a { position: relative; }
+  .in__dl dd a::after { content: ''; position: absolute; inset: -0.75rem -0.5rem; }
+  @media (min-width: 1024px) {
+    .in__row:not(.in__row--flip) .in__ph { grid-column: 1 / span 5; }
+    .in__row:not(.in__row--flip) .in__text { grid-column: 7 / span 6; }
+    .in__row--flip .in__ph { grid-column: 8 / span 5; grid-row: 1; }
+    .in__row--flip .in__text { grid-column: 1 / span 6; grid-row: 1; }
+  }
+</style>

@@ -1,0 +1,66 @@
+---
+import Base from '~/layouts/Base.astro';
+import PageHead from '~/components/content/PageHead.astro';
+import LeadForm from '~/components/catalog/LeadForm.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { getSettings } from '~/lib/api';
+import { breadcrumbLd, localBusinessLd } from '~/lib/seo';
+import { routes } from '~/lib/routes';
+import { telHref } from '~/lib/format';
+
+const settings = await getSettings();
+const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Контакты', href: routes.contacts }];
+---
+<Base
+  title="Контакты GAUS в Бишкеке — телефоны, адрес, Instagram"
+  description="Телефоны менеджеров GAUS, адрес в Бишкеке, Instagram и 2ГИС. Позвоните или оставьте заявку — перезвоним и рассчитаем."
+  jsonLd={[breadcrumbLd(settings, crumbs), localBusinessLd(settings)]}
+>
+  <PageHead crumbs={crumbs} title="Контакты" />
+
+  <div class="container grid-12 ct">
+    <div class="ct__info">
+      <h2 class="ct__h">Менеджеры</h2>
+      <ul class="ct__mgr" role="list">
+        {settings.managers.map((m) => (
+          <li><a href={telHref(m.phone)}><span class="ct__name">{m.name}</span><span class="num ct__tel">{m.display}</span></a></li>
+        ))}
+      </ul>
+
+      <h2 class="ct__addr h3">{settings.address.text}</h2>
+      {!settings.address.confirmed && settings.address.note && <p class="ct__note">{settings.address.note}</p>}
+      {settings.hours && <p class="ct__note">Часы работы: {settings.hours}</p>}
+
+      <ul class="ct__ext" role="list">
+        {settings.twoGis && <li><a href={settings.twoGis} rel="noopener" target="_blank">Открыть в 2ГИС <Icon name="arrow-up-right" size={20} /></a></li>}
+        {settings.instagram && <li><a href={settings.instagram} rel="noopener" target="_blank">Instagram <Icon name="arrow-up-right" size={20} /></a></li>}
+      </ul>
+    </div>
+
+    <div class="ct__form">
+      <h2 class="h3">Оставить заявку</h2>
+      <LeadForm kind="callback" title="Перезвоним и рассчитаем" />
+    </div>
+  </div>
+  <div class="end"></div>
+</Base>
+<style>
+  .ct { row-gap: var(--s-16); align-items: start; }
+  .ct__info { grid-column: 1 / -1; display: grid; gap: var(--s-6); }
+  .ct__h { font-family: var(--f-ui); font-size: var(--t-small); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+  .ct__mgr { padding: 0; border-top: 1px solid var(--line-strong); }
+  .ct__mgr a { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s-1) var(--s-6); min-height: 72px; padding-block: var(--s-4); border-bottom: 1px solid var(--line); text-decoration: none; }
+  .ct__name { font-size: var(--t-lead); }
+  .ct__tel { font-family: var(--f-display); font-size: var(--t-h3); letter-spacing: var(--track-head); }
+  .ct__mgr a:hover .ct__tel { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 0.2em; }
+  .ct__addr { margin-top: var(--s-6); }
+  .ct__note { color: var(--ink-2); max-width: 34rem; }
+  .ct__ext { padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-8); }
+  .ct__ext a { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); color: var(--brass-ink); }
+  .ct__form { grid-column: 1 / -1; display: grid; gap: var(--s-6); align-content: start; padding-top: var(--s-6); border-top: 1px solid var(--line-strong); }
+  .end { height: var(--section-y); }
+  @media (min-width: 1024px) {
+    .ct__info { grid-column: 1 / span 6; }
+    .ct__form { grid-column: 8 / -1; }
+  }
+</style>

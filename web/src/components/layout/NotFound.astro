@@ -1,0 +1,40 @@
+---
+import Icon from '~/components/ui/Icon.astro';
+import { getSettings } from '~/lib/api';
+import { routes, calcHref } from '~/lib/routes';
+import { telHref } from '~/lib/format';
+
+interface Props { title?: string; text?: string; code?: '404' | '500' }
+const {
+  title = 'Такой страницы нет',
+  text = 'Возможно, ссылка устарела или модель снята с публикации. Откройте каталог или позвоните менеджеру — подскажем.',
+  code = '404',
+} = Astro.props;
+const settings = await getSettings();
+---
+<section class="nf container">
+  <p class="nf__code num" aria-hidden="true">{code}</p>
+  <div class="nf__body">
+    <h1 class="h1">{title}</h1>
+    <p class="lead">{text}</p>
+    <div class="nf__actions">
+      <a class="btn" href={routes.catalog}>Открыть каталог <Icon name="arrow-right" class="btn__icon" size={24} /></a>
+      <a class="link-arrow" href={calcHref()}>Узнать стоимость <Icon name="arrow-up-right" size={20} /></a>
+    </div>
+    <ul class="nf__phones" role="list">
+      {settings.managers.map((m) => (
+        <li><a href={telHref(m.phone)}><span>{m.name}</span> <span class="num">{m.display}</span></a></li>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .nf { display: grid; gap: var(--s-8); padding-block: var(--s-16) var(--section-y); min-height: 60svh; align-content: center; }
+  .nf__code { font-family: var(--f-display); font-size: var(--t-display); line-height: 1; letter-spacing: var(--track-display); color: var(--ink); border-top: 1px solid var(--brass); padding-top: var(--s-4); width: fit-content; }
+  .nf__body { display: grid; gap: var(--s-6); max-width: 44rem; }
+  .nf__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-6); }
+  .nf__phones { padding: 0; display: grid; max-width: 26rem; border-top: 1px solid var(--line); }
+  .nf__phones a { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); min-height: var(--tap); border-bottom: 1px solid var(--line); text-decoration: none; }
+  .nf__phones a span:first-child { color: var(--ink-2); }
+  @media (min-width: 1024px) { .nf { grid-template-columns: 4fr 8fr; align-items: end; } }
+</style>

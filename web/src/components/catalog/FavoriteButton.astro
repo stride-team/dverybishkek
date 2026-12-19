@@ -1,0 +1,62 @@
+---
+/** Bookmark toggle backed by store.ts (localStorage gaus:favorites). tile = white square on photos. */
+import Icon from '~/components/ui/Icon.astro';
+interface Props { slug: string; name?: string; variant?: 'tile' | 'plain'; class?: string }
+const { slug, name, variant = 'tile', class: cls } = Astro.props;
+---
+<button
+  type="button"
+  class:list={['fav', `fav--${variant}`, cls]}
+  data-fav={slug}
+  data-fav-name={name}
+  aria-pressed="false"
+  aria-label="Добавить в избранное"
+  title="Добавить в избранное"
+>
+  <Icon name="bookmark" size={22} class="fav__off" />
+  <Icon name="bookmark-filled" size={22} class="fav__on" />
+</button>
+<style>
+  .fav {
+    display: grid; place-items: center; flex: none;
+    width: 40px; height: 40px; padding: 0; border: 0;
+    border-radius: var(--r-1); background: transparent; color: var(--graphite);
+    transition: background-color var(--d-micro) var(--ease), color var(--d-micro) var(--ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fav--tile { background: #fff; }
+  .fav--tile:hover { background: var(--paper); }
+  .fav--plain { width: var(--tap); height: var(--tap); }
+  .fav--plain:hover { color: var(--brass-ink); }
+  .fav :global(.fav__on) { display: none; color: var(--brass-ink); }
+  .fav[aria-pressed='true'] :global(.fav__on) { display: block; }
+  .fav[aria-pressed='true'] :global(.fav__off) { display: none; }
+  /* 44 px touch target without growing the 40 px tile */
+  .fav--tile::after { content: ''; position: absolute; inset: -2px; }
+  .fav { position: relative; }
+</style>
+<script>
+  import { has, toggle } from '~/scripts/store';
+  import { toast } from '~/scripts/catalog';
+  const label = (on: boolean) => (on ? 'Убрать из избранного' : 'Добавить в избранное');
+  function sync(): void {
+    document.querySelectorAll<HTMLButtonElement>('[data-fav]').forEach((b) => {
+      const on = has('favorites', b.dataset.fav!);
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', label(on));
+      b.title = label(on);
+    });
+  }
+  if (!(window as unknown as { __gausFav?: boolean }).__gausFav) {
+    (window as unknown as { __gausFav?: boolean }).__gausFav = true;
+    document.addEventListener('click', (e) => {
+      const b = (e.target as Element).closest<HTMLButtonElement>('[data-fav]');
+      if (!b) return;
+      e.preventDefault();
+      const r = toggle('favorites', b.dataset.fav!);
+      if (r.full) toast('В избранном может быть не больше 24 моделей');
+    });
+    ['gaus:favorites-change', 'storage', 'pageshow'].forEach((ev) => window.addEventListener(ev, sync));
+  }
+  sync();
+</script>

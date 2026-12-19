@@ -1,0 +1,22 @@
+---
+// Visible marker of the local demo. Owner: gaus-design may restyle, must keep the text meaning.
+---
+<p class="demo-banner" role="note">
+  <span class="demo-banner__long">Демонстрационная версия. Модели, цены, характеристики, работы и отзывы — условные примеры, сайт закрыт от индексации.</span>
+  <span class="demo-banner__short" hidden>Демоверсия: модели, цены и работы условные. Сайт закрыт от индексации.</span>
+</p>
+<style>
+  .demo-banner {
+    margin: 0;
+    padding: 6px var(--gutter);
+    background: var(--graphite);
+    color: var(--on-dark-2);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    text-align: center;
+  }
+  @media (max-width: 639px) {
+    .demo-banner__long { display: none; }
+    .demo-banner__short { display: inline; }
+  }
+</style>

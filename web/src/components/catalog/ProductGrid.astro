@@ -1,0 +1,37 @@
+---
+/** Grid of ProductCards: 3 columns ≥1024, 2 from 360, 1 below. Price sorts put «по запросу» into its own titled group. */
+import type { ProductCard as Card } from '~/lib/types';
+import { priceGroups, type SortKey } from '~/lib/catalog';
+import ProductCard from './ProductCard.astro';
+interface Props { products: Card[]; sort?: SortKey; showCompare?: boolean; priorityCount?: number; sizes?: string }
+const { products, sort = 'popular', showCompare = true, priorityCount = 3, sizes } = Astro.props;
+const groups = priceGroups(products, sort);
+const grouped = groups.some((g) => g.title) && (sort === 'price-asc' || sort === 'price-desc');
+let index = 0;
+---
+{groups.map((g, gi) => (
+  <section class="pgroup" aria-labelledby={grouped ? `pg-${gi}` : undefined}>
+    {grouped && (
+      g.title
+        ? <h2 class="pgroup__title" id={`pg-${gi}`}>{g.title}<span class="pgroup__hint"> — стоимость называем после расчёта</span></h2>
+        : <h2 class="visually-hidden" id={`pg-${gi}`}>Модели с указанной ценой</h2>
+    )}
+    <ul class="pgrid" role="list">
+      {g.items.map((p) => (
+        <li>
+          <ProductCard product={p} headingLevel={grouped ? 'h3' : 'h2'} showCompare={showCompare} priority={index++ < priorityCount} sizes={sizes} />
+        </li>
+      ))}
+    </ul>
+  </section>
+))}
+<style>
+  .pgroup + .pgroup { margin-top: var(--s-16); }
+  .pgroup__title { font-size: var(--t-h4); font-weight: 500; letter-spacing: -0.02em; padding-bottom: var(--s-4); margin-bottom: var(--s-8); border-bottom: 1px solid var(--line); }
+  .pgroup__hint { color: var(--ink-3); font-weight: 400; font-size: var(--t-body); letter-spacing: 0; }
+  .pgrid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--s-12) var(--col-gap); }
+  @media (min-width: 360px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-10) var(--s-4); } }
+  @media (min-width: 640px) { .pgrid { gap: var(--s-12) var(--col-gap); } }
+  @media (min-width: 1024px) { .pgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-14) clamp(32px, 4.3vw, 64px); } }
+  .pgrid > li { min-width: 0; }
+</style>

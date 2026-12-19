@@ -1,0 +1,25 @@
+---
+interface Props { items: { label: string; href: string }[] }
+const { items } = Astro.props;
+---
+<nav class="bc" aria-label="Хлебные крошки">
+  <ol role="list">
+    {items.map((it, i) => (
+      <li>
+        {i === items.length - 1
+          ? <span aria-current="page">{it.label}</span>
+          : <a href={it.href}>{it.label}</a>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<style>
+  .bc ol { display: flex; flex-wrap: nowrap; align-items: center; padding: 0; margin: 0; font-size: var(--t-small); color: var(--ink-2); }
+  .bc li { display: inline-flex; align-items: center; flex: none; white-space: nowrap; }
+  .bc li:last-child { flex: 0 1 auto; min-width: 0; }
+  .bc li:last-child span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .bc li + li::before { content: '/'; margin-inline: var(--s-3); color: var(--ink-3); }
+  .bc a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink-2); text-decoration: none; }
+  .bc a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--brass); }
+  .bc [aria-current] { color: var(--ink); }
+</style>

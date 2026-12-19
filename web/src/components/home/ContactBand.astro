@@ -1,0 +1,68 @@
+---
+/** Dark closing band: «Узнать стоимость» (two paths + short callback form) and contacts. */
+import type { SiteSettings } from '~/lib/types';
+import LeadForm from '~/components/catalog/LeadForm.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { routes, calcHref } from '~/lib/routes';
+import { telHref } from '~/lib/format';
+
+interface Props { settings: SiteSettings }
+const { settings } = Astro.props;
+---
+<section class="cb on-dark" aria-labelledby="cb-h">
+  <div class="container grid-12">
+    <div class="cb__calc">
+      <h2 id="cb-h" class="h2">Узнать стоимость</h2>
+      <p class="lead">Размеры можно указать позже. Менеджер перезвонит и поможет с выбором.</p>
+      <ul class="cb__paths" role="list">
+        <li><a href={routes.catalog}><span>Выбрать модель</span><Icon name="arrow-right" size={24} /></a></li>
+        <li><a href={calcHref({ help: true })}><span>Помогите подобрать</span><Icon name="arrow-right" size={24} /></a></li>
+      </ul>
+      <LeadForm compact kind="callback" title="Перезвоним и рассчитаем" />
+    </div>
+
+    <div class="cb__contacts">
+      <h2 class="cb__h">Контакты</h2>
+      <ul class="cb__mgr" role="list">
+        {settings.managers.map((m) => (
+          <li><a href={telHref(m.phone)}><span class="cb__name">{m.name}</span><span class="num cb__tel">{m.display}</span></a></li>
+        ))}
+      </ul>
+      <div class="cb__addr">
+        <p class="cb__a">{settings.address.text}</p>
+        {!settings.address.confirmed && settings.address.note && <p class="cb__note">{settings.address.note}</p>}
+        {settings.hours && <p class="cb__note">Часы работы: {settings.hours}</p>}
+      </div>
+      <ul class="cb__ext" role="list">
+        {settings.instagram && <li><a href={settings.instagram} rel="noopener" target="_blank">Instagram <Icon name="arrow-up-right" size={20} /></a></li>}
+        {settings.twoGis && <li><a href={settings.twoGis} rel="noopener" target="_blank">Открыть в 2ГИС <Icon name="arrow-up-right" size={20} /></a></li>}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cb { background: var(--graphite); color: var(--on-dark); padding-block: var(--section-y); }
+  .cb .grid-12 { row-gap: var(--s-16); }
+  .cb__calc { grid-column: 1 / -1; display: grid; gap: var(--s-6); align-content: start; }
+  .cb__calc .lead { color: var(--on-dark-2); max-width: 30rem; }
+  .cb__paths { padding: 0; border-top: 1px solid var(--line-dark); }
+  .cb__paths a { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); min-height: 72px; border-bottom: 1px solid var(--line-dark); color: var(--on-dark); text-decoration: none; font-family: var(--f-display); font-size: var(--t-h3); letter-spacing: var(--track-head); }
+  .cb__paths a :global(svg) { color: var(--brass); transition: transform var(--d-micro) var(--ease); }
+  .cb__paths a:hover :global(svg) { transform: translateX(4px); }
+  .cb__contacts { grid-column: 1 / -1; display: grid; gap: var(--s-8); align-content: start; }
+  .cb__h { font-family: var(--f-ui); font-size: var(--t-small); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--on-dark-2); }
+  .cb__mgr { padding: 0; border-top: 1px solid var(--line-dark); }
+  .cb__mgr a { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2) var(--s-6); min-height: 72px; padding-block: var(--s-4); border-bottom: 1px solid var(--line-dark); color: var(--on-dark); text-decoration: none; }
+  .cb__name { color: var(--on-dark-2); }
+  .cb__tel { font-family: var(--f-display); font-size: var(--t-h3); letter-spacing: var(--track-head); }
+  .cb__mgr a:hover .cb__tel { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 0.2em; }
+  .cb__a { font-family: var(--f-display); font-size: var(--t-h4); font-weight: 500; }
+  .cb__note { margin-top: var(--s-2); max-width: 36rem; color: var(--on-dark-2); font-size: var(--t-small); }
+  .cb__ext { padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-8); }
+  .cb__ext a { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); color: var(--brass); }
+  @media (min-width: 1024px) {
+    .cb__calc { grid-column: 1 / span 5; }
+    .cb__contacts { grid-column: 7 / -1; }
+  }
+</style>

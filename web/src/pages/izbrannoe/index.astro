@@ -1,0 +1,55 @@
+---
+import Base from '~/layouts/Base.astro';
+import { getProductsBySlugs } from '~/lib/api';
+import { routes } from '~/lib/routes';
+import Breadcrumbs from '~/components/layout/Breadcrumbs.astro';
+import Icon from '~/components/ui/Icon.astro';
+import ProductCard from '~/components/catalog/ProductCard.astro';
+import JsFlag from '~/components/catalog/JsFlag.astro';
+
+const ids = [...new Set((Astro.url.searchParams.get('ids') ?? '').split(',').map((s) => s.trim()).filter((s) => /^[a-z0-9-]{1,80}$/.test(s)))].slice(0, 24);
+const got = await getProductsBySlugs(ids);
+const items = ids.map((s) => got.find((p) => p.slug === s)).filter((p): p is NonNullable<typeof p> => !!p);
+const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Избранное', href: routes.favorites }];
+---
+<Base title="Избранное — GAUS" description="Сохранённые модели входных дверей GAUS." noindex canonical={null}>
+  <JsFlag />
+  <div class="container fav-page" data-fav-page data-ids={items.map((p) => p.slug).join(',')}>
+    <Breadcrumbs items={crumbs} />
+    <div class="fp__head">
+      <h1 class="h1">Избранное</h1>
+      <div class="fp__tools" data-tools hidden={items.length === 0}>
+        <a class="btn" data-compare-go href={routes.compare}><span data-compare-label>Сравнить выбранные</span><Icon name="arrow-right" class="btn__icon" /></a>
+        <button type="button" class="copy" data-share-favs><Icon name="copy" size={18} /><span>Поделиться подборкой</span></button>
+      </div>
+    </div>
+    <p class="muted fp__hint" data-hint hidden={items.length === 0}>Отметьте в карточках «Сравнить» до трёх моделей — кнопка выше откроет сравнение.</p>
+    <ul class="fp__grid" role="list" data-grid hidden={items.length === 0}>
+      {items.map((p) => <li data-slug={p.slug}><ProductCard product={p} headingLevel="h2" showCompare /></li>)}
+    </ul>
+    <div class="fp__empty" data-empty hidden={items.length > 0}>
+      <p class="lead">Здесь появятся модели, которые вы отметите закладкой. Список хранится только в этом браузере.</p>
+      <a class="btn" href={routes.catalog}><span>Открыть каталог</span><Icon name="arrow-right" class="btn__icon" /></a>
+    </div>
+  </div>
+</Base>
+<style>
+  .fav-page { padding-top: var(--s-2); padding-bottom: var(--section-y); }
+  .fp__head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s-6); margin-block: var(--s-6) var(--s-4); }
+  .fp__tools { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-6); }
+  .fp__tools[hidden], [data-grid][hidden], [data-empty][hidden], [data-hint][hidden] { display: none; }
+  .fp__tools .btn { min-height: var(--h-control); }
+  .fp__tools .btn[aria-disabled='true'] { opacity: 0.45; }
+  .fp__hint { margin-bottom: var(--s-10); }
+  .copy { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink-2); font-size: var(--t-small); }
+  .copy:hover { color: var(--graphite); }
+  html:not([data-js]) .copy { display: none; }
+  .fp__grid { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-12) var(--col-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (min-width: 1024px) { .fp__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 359px) { .fp__grid { grid-template-columns: 1fr; } }
+  .fp__empty { display: grid; gap: var(--s-6); justify-items: start; max-width: 56ch; padding-block: var(--s-10); }
+</style>
+<script>
+  import { initFavoritesPage } from '~/scripts/favorites-page';
+  initFavoritesPage();
+</script>

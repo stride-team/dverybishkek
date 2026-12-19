@@ -1,0 +1,27 @@
+---
+/** «Модели крупным планом»: three models in one scale through ProductCard. */
+import type { ProductCard as Card } from '~/lib/types';
+import ProductCard from '~/components/catalog/ProductCard.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { routes } from '~/lib/routes';
+
+interface Props { models: Card[] }
+const { models } = Astro.props;
+---
+<section class="mod section container" aria-labelledby="mod-h">
+  <div class="mod__head">
+    <h2 id="mod-h" class="h2">Модели крупным планом</h2>
+    <a class="link-arrow" href={routes.catalog}>Весь каталог <Icon name="arrow-up-right" size={20} /></a>
+  </div>
+  <ul class="mod__list" role="list">
+    {models.map((m) => (
+      <li><ProductCard product={m} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw" headingLevel="h3" /></li>
+    ))}
+  </ul>
+</section>
+<style>
+  .mod__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s-4) var(--s-8); margin-bottom: var(--s-12); }
+  .mod__list { display: grid; gap: var(--s-12) var(--col-gap); padding: 0; grid-template-columns: 1fr; }
+  @media (min-width: 640px) { .mod__list { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .mod__list { grid-template-columns: repeat(3, 1fr); } }
+</style>

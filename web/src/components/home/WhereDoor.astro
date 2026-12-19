@@ -1,0 +1,61 @@
+---
+/** «Куда нужна дверь»: two large photo links of different height + a quiet text link for non-standard openings. */
+import type { Media } from '~/lib/types';
+import Picture from '~/components/ui/Picture.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { framePos } from '~/components/content/util';
+import { routes } from '~/lib/routes';
+
+interface Item { href: string; title: string; note: string; media: Media }
+interface Props { apartment: Item | null; house: Item | null; showCustom: boolean }
+const { apartment, house, showCustom } = Astro.props;
+---
+<section class="wd section container" aria-labelledby="wd-h">
+  <h2 id="wd-h" class="h2 wd__title">Куда нужна дверь</h2>
+  <div class="wd__grid grid-12">
+    {apartment && (
+      <a class="wd__tile wd__tile--a" href={apartment.href}>
+        <span class="wd__ph"><Picture media={apartment.media} sizes="(min-width: 1024px) 46vw, 100vw" position={framePos(apartment.media)} /></span>
+        <span class="wd__cap"><span class="wd__t h3">{apartment.title}</span><span class="wd__n">{apartment.note}</span><Icon name="arrow-up-right" size={24} /></span>
+      </a>
+    )}
+    {house && (
+      <a class="wd__tile wd__tile--b" href={house.href}>
+        <span class="wd__ph"><Picture media={house.media} sizes="(min-width: 1024px) 34vw, 100vw" position={framePos(house.media)} /></span>
+        <span class="wd__cap"><span class="wd__t h3">{house.title}</span><span class="wd__n">{house.note}</span><Icon name="arrow-up-right" size={24} /></span>
+      </a>
+    )}
+    {showCustom && (
+      <a class="wd__custom" href={routes.custom}>
+        <span class="wd__ct h4">Нестандартный проём</span>
+        <span class="wd__cn">Другая ширина, высота или старая коробка — дверь изготовим по вашим размерам.</span>
+        <span class="wd__go">Подробнее <Icon name="arrow-right" size={20} /></span>
+      </a>
+    )}
+  </div>
+</section>
+
+<style>
+  .wd__title { margin-bottom: var(--s-12); }
+  .wd__grid { row-gap: var(--s-12); align-items: start; }
+  .wd__tile { display: grid; gap: var(--s-4); color: var(--ink); text-decoration: none; grid-column: 1 / -1; }
+  .wd__ph { position: relative; display: block; overflow: hidden; background: var(--milk-2); }
+  .wd__ph :global(img) { width: 100%; height: 100%; transition: transform 900ms var(--ease); }
+  .wd__tile--a .wd__ph { aspect-ratio: 4 / 5; }
+  .wd__tile--b .wd__ph { aspect-ratio: 3 / 4; }
+  .wd__ph::before { content: ''; position: absolute; z-index: 1; left: 0; top: 0; bottom: 0; width: 1px; background: var(--brass); transform: scaleY(0); transform-origin: top; transition: transform var(--d-reveal) var(--ease); }
+  .wd__tile:hover .wd__ph::before, .wd__tile:focus-visible .wd__ph::before { transform: scaleY(1); }
+  .wd__cap { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: var(--s-4); row-gap: var(--s-1); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line); }
+  .wd__n { grid-column: 1; color: var(--ink-2); font-size: var(--t-small); }
+  .wd__cap :global(svg) { grid-column: 2; grid-row: 1 / span 2; color: var(--brass-ink); transition: transform var(--d-micro) var(--ease); }
+  .wd__tile:hover .wd__cap :global(svg) { transform: translate(3px, -3px); }
+  .wd__custom { grid-column: 1 / -1; display: grid; gap: var(--s-3); color: var(--ink); text-decoration: none; max-width: 34rem; }
+  .wd__cn { color: var(--ink-2); }
+  .wd__go { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); font-weight: 500; }
+  .wd__custom:hover .wd__go { color: var(--brass-ink); }
+  @media (min-width: 1024px) {
+    .wd__tile--a { grid-column: 1 / span 6; }
+    .wd__tile--b { grid-column: 8 / span 5; margin-top: var(--s-32); }
+    .wd__custom { grid-column: 8 / span 4; grid-row: 2; margin-top: calc(var(--s-4) * -1); align-self: start; }
+  }
+</style>

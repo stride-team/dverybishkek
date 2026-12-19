@@ -1,0 +1,25 @@
+# deps / builds
+node_modules/
+web/dist/
+web/.astro/
+api/bin/
+*.log
+# env & secrets
+.env
+.env.*
+!.env.example
+# runtime data
+data/
+.data/
+# sibling client project cloned for skill search, not part of GAUS
+teslador/
+# local reports
+reports/tmp/
+.DS_Store
+# large reference binaries stay local (derived demo assets are in demo/media)
+GAUS_refs/GAUS_Motion.mp4
+GAUS_refs/GAUS_Concept.pdf
+# screenshots for review, not part of the site
+preview/
+# client reference materials stay local, not in the public repository
+GAUS_refs/

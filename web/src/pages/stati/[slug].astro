@@ -1,0 +1,67 @@
+---
+import Base from '~/layouts/Base.astro';
+import PageHead from '~/components/content/PageHead.astro';
+import ArticleBody from '~/components/content/ArticleBody.astro';
+import CtaBand from '~/components/content/CtaBand.astro';
+import NotFound from '~/components/layout/NotFound.astro';
+import ProductCard from '~/components/catalog/ProductCard.astro';
+import { getSettings, getArticle } from '~/lib/api';
+import { breadcrumbLd, articleLd } from '~/lib/seo';
+import { routes } from '~/lib/routes';
+import { dateRu } from '~/lib/format';
+
+const { slug } = Astro.params;
+const [settings, article] = await Promise.all([getSettings(), getArticle(slug ?? '')]);
+if (!article) Astro.response.status = 404;
+const crumbs = article ? [
+  { label: 'Главная', href: routes.home },
+  { label: 'Статьи', href: routes.articles },
+  { label: article.title, href: routes.article(article.slug) },
+] : [];
+---
+{!article ? (
+  <Base title="Статья не найдена | GAUS" description="Такой статьи нет на сайте GAUS." noindex canonical={null}>
+    <NotFound title="Такой статьи нет" />
+  </Base>
+) : (
+  <Base
+    title={article.seo.title ?? `${article.title} | GAUS`}
+    description={article.seo.description ?? article.lead}
+    ogImage={article.cover}
+    ogType="article"
+    jsonLd={[breadcrumbLd(settings, crumbs), articleLd(settings, article)]}
+  >
+    <PageHead crumbs={crumbs} title={article.title} lead={article.lead}>
+      <p class="ar__meta">
+        <time datetime={article.publishedAt}>{dateRu(article.publishedAt)}</time> · {article.readingMinutes} мин чтения
+        {article.isDemo && <> <span class="demo-tag">Демо: статья-пример</span></>}
+      </p>
+    </PageHead>
+    <div class="container grid-12 ar">
+      <div class="ar__body"><ArticleBody blocks={article.body} /></div>
+    </div>
+
+    {article.relatedProducts.length > 0 && (
+      <section class="container ar__rel" aria-labelledby="rel-h">
+        <h2 id="rel-h" class="h2">Модели по теме</h2>
+        <ul role="list">
+          {article.relatedProducts.slice(0, 3).map((p) => <li><ProductCard product={p} sizes="(min-width: 1024px) 30vw, 100vw" headingLevel="h3" /></li>)}
+        </ul>
+      </section>
+    )}
+    <CtaBand />
+    <div class="end"></div>
+  </Base>
+)}
+<style>
+  .ar__meta { color: var(--ink-2); font-size: var(--t-small); }
+  .ar { padding-top: var(--s-4); }
+  .ar__body { grid-column: 1 / -1; }
+  .ar__rel { padding-top: var(--section-y); display: grid; gap: var(--s-10); }
+  .ar__rel ul { padding: 0; display: grid; gap: var(--s-10) var(--col-gap); }
+  .end { height: var(--section-y); }
+  @media (min-width: 1024px) {
+    .ar__body { grid-column: 1 / span 8; }
+    .ar__rel ul { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>

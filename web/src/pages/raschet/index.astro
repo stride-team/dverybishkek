@@ -1,0 +1,202 @@
+---
+import Base from '~/layouts/Base.astro';
+import { getProduct, getProject, getSettings } from '~/lib/api';
+import { skuDisplay, telHref } from '~/lib/format';
+import { routes } from '~/lib/routes';
+import { modelUrl, whatsappLink, buildMessage, type CalcDraft } from '~/lib/calc';
+import Icon from '~/components/ui/Icon.astro';
+import Picture from '~/components/ui/Picture.astro';
+import DoorElevation from '~/components/catalog/DoorElevation.astro';
+import JsFlag from '~/components/catalog/JsFlag.astro';
+
+const q = Astro.url.searchParams;
+const slugRe = /^[a-z0-9-]{1,80}$/;
+const modelSlug = q.get('model') && slugRe.test(q.get('model')!) ? q.get('model')! : null;
+const projectSlug = q.get('project') && slugRe.test(q.get('project')!) ? q.get('project')! : null;
+const settings = await getSettings();
+const product = modelSlug ? await getProduct(modelSlug) : null;
+const project = projectSlug ? await getProject(projectSlug) : null;
+const help = q.get('help') === '1' && !product;
+const finish = (id: string | null) => product?.finishes.find((f) => f.id === id) ?? null;
+let ext = product ? finish(q.get('ext')) : null;
+let int = product ? finish(q.get('int')) : null;
+if (product) {
+  const def = product.variants.find((v) => v.isDefault) ?? product.variants[0];
+  const ok = product.variants.some((v) => v.exteriorFinishId === ext?.id && v.interiorFinishId === int?.id);
+  if (!ok) { ext = finish(def?.exteriorFinishId ?? null); int = finish(def?.interiorFinishId ?? null); }
+}
+const ctx = {
+  siteUrl: settings.siteUrl,
+  whatsapp: settings.whatsapp,
+  model: product ? { slug: product.slug, name: product.name, sku: product.sku, ext: ext?.id ?? null, int: int?.id ?? null, extName: ext?.name ?? null, intName: int?.name ?? null, url: modelUrl(settings.siteUrl, product.slug, ext?.id, int?.id) } : null,
+  project: project ? { slug: project.slug, title: project.title } : null,
+  help,
+  phones: settings.managers.map((m) => ({ name: m.name, phone: m.phone, display: m.display })),
+};
+const seed: CalcDraft = { objectType: null, widthMm: null, heightMm: null, sizeUnknown: false, model: ctx.model && { name: ctx.model.name, sku: ctx.model.sku }, exterior: ext?.name ?? null, interior: int?.name ?? null, modelUrl: ctx.model?.url ?? null, projectTitle: project?.title ?? null, help, task: null };
+const waHref = whatsappLink(settings.whatsapp, buildMessage(seed));
+const clientData = JSON.stringify(ctx).replace(/</g, '\\u003c');
+const objects = [{ v: 'apartment', t: 'В квартире' }, { v: 'house', t: 'В частном доме' }, { v: 'other', t: 'В другом помещении' }];
+---
+<Base title="Расчёт стоимости двери — GAUS" description="Запрос стоимости входной двери GAUS: три шага, размеры можно указать позже." noindex canonical={null}>
+  <JsFlag />
+  <div class="container calc" data-calc>
+    <h1 class="visually-hidden">Расчёт стоимости двери</h1>
+    <div class="calc__top">
+      <p class="calc__n num" aria-live="polite"><span data-step-n>01</span> / 03</p>
+      <div class="calc__bar" aria-hidden="true"><i data-bar></i></div>
+    </div>
+
+    <form class="calc__form" data-calc-form novalidate>
+      <section class="step" data-step="1" aria-labelledby="s1">
+        <h2 class="step__title" id="s1" tabindex="-1">{help ? 'Помогите подобрать' : 'Где будет дверь?'}</h2>
+        {product && (
+          <div class="msum">
+            <div class="msum__ph">{product.cover ? <Picture media={product.cover} sizes="96px" alt="" position="50% 50%" /> : product.elevation ? <DoorElevation elevation={product.elevation} label="" /> : null}</div>
+            <div class="msum__t">
+              <p class="msum__name">{product.name}</p>
+              <p class="msum__meta num">{skuDisplay(product.sku)}{ext ? ` / ${ext.name}` : ''}</p>
+              {int && <p class="msum__meta">Изнутри: {int.name}</p>}
+              <a class="text-link msum__chg" href={routes.catalogItem(product.slug) + (ext && int ? `?ext=${ext.id}&int=${int.id}` : '')}>Изменить модель</a>
+            </div>
+          </div>
+        )}
+        {project && <p class="calc__lead">Хочу похожую, как в проекте «{project.title}»</p>}
+        <fieldset class="radios" aria-describedby="obj-err">
+          <legend class="visually-hidden">Тип объекта</legend>
+          {objects.map((o) => <label class="radio"><input type="radio" name="objectType" value={o.v} /><span>{o.t}</span></label>)}
+        </fieldset>
+        <p class="field__error" id="obj-err" data-error-for="objectType" hidden></p>
+        {help && (
+          <div class="field">
+            <label class="field__label" for="task">Опишите задачу</label>
+            <textarea class="input" id="task" name="task" rows="4" maxlength="800" placeholder="Например: узкий проём в старом доме, нужна дверь с отделкой под цвет фасада"></textarea>
+          </div>
+        )}
+        <div class="nav"><button type="button" class="btn" data-next><span>Далее</span><Icon name="arrow-right" class="btn__icon" /></button></div>
+      </section>
+
+      <section class="step" data-step="2" aria-labelledby="s2">
+        <h2 class="step__title" id="s2" tabindex="-1">Размеры проёма</h2>
+        <p class="calc__lead">Укажите примерные размеры или пропустите этот шаг.</p>
+        <svg class="scheme" viewBox="0 0 200 230" role="img" aria-label="Схема проёма: ширина и высота" focusable="false">
+          <g fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="62" y="12" width="96" height="156" stroke="var(--graphite)" stroke-width="2.5" />
+            <rect x="69" y="19" width="82" height="149" stroke="var(--graphite)" stroke-width="1" />
+            <path d="M138 96h8" stroke="var(--graphite)" stroke-width="2.5" />
+            <path d="M40 12v156M34 12h12M34 168h12" stroke="var(--brass-ink)" />
+            <path d="M62 190h96M62 184v12M158 184v12" stroke="var(--brass-ink)" />
+          </g>
+          <g fill="var(--brass-ink)" font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" text-anchor="middle">
+            <text x="22" y="94">В</text><text x="110" y="214">Ш</text>
+          </g>
+        </svg>
+        <div class="sizes">
+          <div class="field"><label class="field__label" for="w">Ширина, мм</label><input class="input" id="w" name="width" type="text" inputmode="numeric" autocomplete="off" placeholder="980" maxlength="5" /></div>
+          <div class="field"><label class="field__label" for="h">Высота, мм</label><input class="input" id="h" name="height" type="text" inputmode="numeric" autocomplete="off" placeholder="2100" maxlength="5" /></div>
+        </div>
+        <p class="calc__warn" role="status" data-size-warn hidden></p>
+        <p class="field__error" data-error-for="width" hidden></p>
+        <div class="skip"><button type="button" class="text-btn" data-unknown>Пока не знаю размеры</button></div>
+        <div class="nav nav--2"><button type="button" class="btn btn--ghost" data-back><Icon name="arrow-left" class="btn__icon" /><span>Назад</span></button><button type="button" class="btn" data-next><span>Далее</span><Icon name="arrow-right" class="btn__icon" /></button></div>
+      </section>
+
+      <section class="step" data-step="3" aria-labelledby="s3">
+        <h2 class="step__title" id="s3" tabindex="-1">Проверьте запрос</h2>
+        <dl class="review" data-review></dl>
+        <p><button type="button" class="text-btn" data-edit>Изменить параметры</button></p>
+        <div class="contact">
+          <div class="field"><label class="field__label" for="phone">Телефон</label>
+            <input class="input" id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+996" required aria-describedby="phone-err" />
+            <p class="field__error" id="phone-err" data-error-for="phone" hidden></p></div>
+          <div class="field"><label class="field__label" for="name">Имя <span class="muted">— необязательно</span></label>
+            <input class="input" id="name" name="name" type="text" autocomplete="given-name" maxlength="80" /></div>
+          <div class="field">
+            <label class="check"><input type="checkbox" name="consent" aria-describedby="consent-err" /><span>Согласен на обработку данных по <a class="text-link" href={routes.privacy}>политике конфиденциальности</a></span></label>
+            <p class="field__error" id="consent-err" data-error-for="consent" hidden></p>
+          </div>
+          <div class="hp" aria-hidden="true"><label>Сайт<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+        </div>
+        {settings.whatsapp && <p class="calc__lead calc__wa-note" data-wa-note>Откроется чат с готовым текстом. Вы сможете добавить фото и отправить сообщение сами.</p>}
+        <div class="actions">
+          {settings.whatsapp ? (
+            <>
+              <a class="btn" data-wa href={waHref ?? '#'} target="_blank" rel="noopener noreferrer"><span>Открыть WhatsApp</span><Icon name="arrow-right" class="btn__icon" /></a>
+              <button type="submit" class="btn btn--ghost" data-submit><span>Отправить заявку</span></button>
+            </>
+          ) : (
+            <>
+              <button type="submit" class="btn" data-submit><span>Отправить заявку</span><Icon name="arrow-right" class="btn__icon" /></button>
+              <button type="button" class="btn btn--ghost" data-copy><Icon name="copy" size={20} /><span>Скопировать текст</span></button>
+            </>
+          )}
+        </div>
+        <p class="calc__status" role="status" aria-live="polite" data-status></p>
+        <div class="calls" data-calls>
+          <p data-calls-title class="calls__t">Можно позвонить:</p>
+          <ul role="list">{settings.managers.map((m) => <li><a class="text-link num" href={telHref(m.phone)} data-phone-link>{m.name} {m.display}</a></li>)}</ul>
+        </div>
+        <p class="calc__fail" data-fail hidden>Не удалось отправить. Введённые данные сохранены — повторите попытку или позвоните менеджеру.</p>
+        <div class="done" data-done tabindex="-1" hidden></div>
+        <div class="nav nav--2"><button type="button" class="btn btn--ghost" data-back><Icon name="arrow-left" class="btn__icon" /><span>Назад</span></button></div>
+      </section>
+    </form>
+  </div>
+  <script type="application/json" id="calc-data" set:html={clientData}></script>
+</Base>
+
+<style>
+  .calc { padding-block: var(--s-6) var(--section-y); max-width: 720px; }
+  .calc__top { display: grid; gap: var(--s-3); margin-bottom: var(--s-8); }
+  .calc__n { justify-self: end; color: var(--ink-2); font-size: var(--t-small); letter-spacing: 0.04em; }
+  .calc__bar { height: 3px; background: var(--line); }
+  .calc__bar i { display: block; height: 100%; width: 33.34%; background: var(--brass); transition: width var(--d-reveal) var(--ease); }
+  .step { display: grid; gap: var(--s-6); }
+  :global(html[data-js]) .step[hidden] { display: none; }
+  .step__title { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.5rem); line-height: 1.08; letter-spacing: -0.04em; outline: none; }
+  .calc__lead { color: var(--ink-2); font-size: var(--t-lead); line-height: 1.45; }
+  .msum { display: flex; gap: var(--s-5); align-items: center; }
+  .msum__ph { flex: none; width: 96px; aspect-ratio: 491 / 575; background: var(--milk-2); overflow: hidden; border-radius: var(--r-1); }
+  .msum__ph :global(picture), .msum__ph :global(img), .msum__ph :global(svg) { width: 100%; height: 100%; object-fit: cover; }
+  .msum__name { font-family: var(--f-display); font-weight: 500; font-size: var(--t-h3); letter-spacing: -0.03em; line-height: 1.1; }
+  .msum__meta { color: var(--ink-2); }
+  .msum__chg { font-size: var(--t-small); }
+  .radios { display: grid; gap: var(--s-3); border: 0; padding: 0; margin: 0; }
+  .radio { display: flex; align-items: center; gap: var(--s-4); min-height: 64px; padding: 0 var(--s-5); border: 1px solid var(--line-strong); border-radius: var(--r-1); cursor: pointer; font-size: 1.125rem; transition: border-color var(--d-micro) var(--ease); }
+  .radio:hover { border-color: var(--ink-3); }
+  .radio input { width: 20px; height: 20px; margin: 0; accent-color: var(--brass-ink); }
+  .radio:has(input:checked) { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
+  .radio:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .nav { display: grid; margin-top: var(--s-4); }
+  .nav--2 { grid-template-columns: auto 1fr; gap: var(--s-3); }
+  .nav--2 .btn:last-child { grid-column: 2; }
+  .nav .btn { min-height: var(--h-control-lg); }
+  .scheme { width: min(100%, 220px); height: auto; color: var(--graphite); justify-self: center; }
+  .sizes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+  .calc__warn { padding-left: var(--s-4); border-left: 2px solid var(--brass); color: var(--ink); font-size: var(--t-small); }
+  .skip { text-align: center; }
+  .text-btn { min-height: var(--tap); padding: 0 var(--s-2); border: 0; background: none; color: var(--brass-ink); font-size: 1.0625rem; font-weight: 500; text-decoration: underline; text-decoration-color: var(--brass-soft); text-underline-offset: 0.25em; }
+  .text-btn:hover { text-decoration-color: var(--brass); }
+  .review { margin: 0; display: grid; grid-template-columns: auto 1fr; }
+  .review :global(dt), .review :global(dd) { margin: 0; padding-block: var(--s-4); border-bottom: 1px solid var(--line); }
+  .review :global(dt) { color: var(--ink-2); padding-right: var(--s-6); }
+  .review :global(dd) { text-align: right; font-weight: 500; overflow-wrap: anywhere; }
+  .contact { display: grid; gap: var(--s-4); margin-top: var(--s-2); }
+  .check { display: flex; gap: var(--s-3); align-items: flex-start; font-size: var(--t-small); color: var(--ink-2); line-height: 1.45; }
+  .check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--graphite); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .actions { display: grid; gap: var(--s-3); }
+  .actions .btn { min-height: var(--h-control-lg); width: 100%; justify-content: space-between; }
+  .actions .btn--ghost { justify-content: center; gap: var(--s-3); }
+  .calc__status { min-height: 1.4em; color: var(--ink-2); font-size: var(--t-small); }
+  .calls { font-size: var(--t-small); display: grid; gap: var(--s-2); }
+  .calls ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); }
+  .calls a { display: inline-flex; align-items: center; min-height: var(--tap); }
+  .calc__fail { padding-left: var(--s-4); border-left: 2px solid var(--danger); font-size: var(--t-small); }
+  .done { font-family: var(--f-display); font-size: var(--t-h3); font-weight: 500; letter-spacing: -0.03em; line-height: 1.25; padding-left: var(--s-5); border-left: 2px solid var(--brass); outline: none; }
+  @media (max-width: 400px) { .sizes { gap: var(--s-3); } .msum__ph { width: 80px; } }
+</style>
+<script>
+  import { initCalc } from '~/scripts/calc';
+  initCalc();
+</script>
