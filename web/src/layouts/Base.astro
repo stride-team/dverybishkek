@@ -11,6 +11,7 @@ import type { Media } from '~/lib/types';
 import LogoSymbol from '~/components/brand/LogoSymbol.astro';
 import Header from '~/components/layout/Header.astro';
 import Footer from '~/components/layout/Footer.astro';
+import QuickActions from '~/components/layout/QuickActions.astro';
 
 export interface Props {
   title: string;
@@ -99,6 +100,7 @@ const speculation = {
       <slot />
     </main>
     <Footer settings={settings} />
+    <QuickActions settings={settings} />
     <slot name="after" />
   </body>
 </html>
