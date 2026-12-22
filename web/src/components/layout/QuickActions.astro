@@ -29,7 +29,8 @@ if (settings.twoGis) actions.push({ label: 'Открыть в 2ГИС', href: se
       {actions.map((action) => (
         <li>
           <a
-            class:list={['quick__shortcut', { 'quick__shortcut--primary': action.icon === 'calculator' }]}
+            class="quick__shortcut"
+            data-action={action.icon}
             href={action.href}
             target={action.external ? '_blank' : undefined}
             rel={action.external ? 'noopener' : undefined}
@@ -64,7 +65,7 @@ if (settings.twoGis) actions.push({ label: 'Открыть в 2ГИС', href: se
         {actions.map((action) => (
           <li>
             <a class="quick__row" href={action.href} target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener' : undefined}>
-              <span class:list={['quick__row-icon', { 'quick__row-icon--primary': action.icon === 'calculator' }]}><Icon name={action.icon} size={19} /></span>
+              <span class="quick__row-icon" data-action={action.icon}><Icon name={action.icon} size={19} /></span>
               <span>{action.label}</span>
               <Icon name={action.external ? 'arrow-up-right' : 'arrow-right'} size={17} class="quick__arrow" />
             </a>
@@ -85,7 +86,12 @@ if (settings.twoGis) actions.push({ label: 'Открыть в 2ГИС', href: se
     inset: auto var(--edge) var(--bottom) auto;
   }
   :global(body:has([data-sticky].is-on)) .quick { --bottom: calc(96px + env(safe-area-inset-bottom)); }
-  .quick__rail, .quick__fallback { display: none; }
+  .quick__rail { display: none; }
+  [data-action="calculator"] { --action-fill: var(--brass); --action-ink: var(--graphite); }
+  [data-action="phone"] { --action-fill: #1b64d0; }
+  [data-action="instagram"] { --action-fill: linear-gradient(145deg, #8727ac, #c21d60 58%, #b7481b); }
+  [data-action="map-pin"] { --action-fill: #75c947; --action-ink: #172415; }
+  [data-action="whatsapp"] { --action-fill: #07844d; }
   .quick__trigger, .quick__fallback, .quick__shortcut {
     width: var(--size);
     min-height: var(--size);
@@ -115,12 +121,12 @@ if (settings.twoGis) actions.push({ label: 'Открыть в 2ГИС', href: se
   .quick__rail ul { display: grid; gap: 8px; }
   .quick__shortcut {
     position: relative;
-    transition: color var(--d-micro) var(--ease), background-color var(--d-micro) var(--ease);
+    transition: box-shadow var(--d-micro) var(--ease);
   }
-  .quick__shortcut--primary, .quick__shortcut:hover, .quick__shortcut:focus-visible {
-    border-color: var(--line-strong);
-    background: var(--brass);
-    color: var(--graphite);
+  .quick__shortcut:is(:hover, :focus-visible) { box-shadow: 0 6px 18px rgb(0 0 0 / .36); }
+  .quick__shortcut, .quick__row-icon {
+    background: var(--action-fill, var(--graphite));
+    color: var(--action-ink, var(--on-dark));
   }
   .quick__label {
     position: absolute;
@@ -193,10 +199,7 @@ if (settings.twoGis) actions.push({ label: 'Открыть в 2ГИС', href: se
     height: 35px;
     place-items: center;
     border-radius: 50%;
-    background: var(--milk-2);
-    color: var(--graphite);
   }
-  .quick__row-icon--primary { background: var(--brass-soft); }
   .quick__row :global(.quick__arrow) { color: var(--brass-ink); }
 
   @supports not selector(:popover-open) {
