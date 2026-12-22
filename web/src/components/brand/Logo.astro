@@ -1,14 +1,10 @@
 ---
-/**
- * GAUS logo, v2 wordmark (G and S capitals, A and U small caps). Proportions 4.193 : 1. Colour of the wordmark follows `color`
- * (graphite on milk, milk on graphite); the door stays brass.
- * Props: width in px (height follows), label for the accessible name.
- */
+import { LOGO_HEIGHT, LOGO_WIDTH } from './logo-paths';
 interface Props { width?: number; class?: string; label?: string }
 const { width = 160, class: cls, label = 'GAUS' } = Astro.props;
-const height = Math.round((width / 4.1927) * 100) / 100;
+const height = Math.round((width * LOGO_HEIGHT / LOGO_WIDTH) * 100) / 100;
 ---
-<svg class:list={['gaus-logo', cls]} width={width} height={height} viewBox="0 0 4830 1152" role="img" aria-label={label}>
+<svg class:list={['gaus-logo', cls]} width={width} height={height} viewBox={`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`} role="img" aria-label={label}>
   <use href="#gaus-logo"></use>
 </svg>
 <style>

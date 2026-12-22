@@ -1,12 +1,15 @@
 ---
 // Defines the GAUS logo once per page as an SVG <symbol>. Rendered by Base.astro.
-import { LOGO_VIEWBOX, LOGO_TRANSFORM, LOGO_DARK, LOGO_GOLD } from './logo-paths';
+import { LOGO_VIEWBOX, LOGO_TRANSFORM, LOGO_MARK_TRANSFORM, LOGO_MARK_DARK, LOGO_MARK_GOLD, LOGO_LETTERS } from './logo-paths';
 ---
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="gaus-logo" viewBox={LOGO_VIEWBOX}>
-    <g transform={LOGO_TRANSFORM}>
-      <path fill="currentColor" d={LOGO_DARK}></path>
-      <path fill="var(--logo-gold, #c49a4c)" d={LOGO_GOLD}></path>
+    <g transform={LOGO_TRANSFORM} fill="currentColor">
+      <g transform={LOGO_MARK_TRANSFORM}>
+        <path d={LOGO_MARK_DARK}></path>
+        <path fill="var(--logo-gold, #c4994a)" d={LOGO_MARK_GOLD}></path>
+      </g>
+      <path d={LOGO_LETTERS}></path>
     </g>
   </symbol>
 </svg>
