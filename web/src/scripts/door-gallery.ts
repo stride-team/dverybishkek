@@ -47,6 +47,7 @@ function setup(root: HTMLElement): void {
   }
   let token = 0;
   let want = '';
+  let hoverReturn = '';
   let run: { anims: Animation[]; from: HTMLElement; to: HTMLElement } | null = null;
 
   const vtName = (k: string) => `door-${k.split(':')[0]}`;
@@ -69,7 +70,9 @@ function setup(root: HTMLElement): void {
   /* ---------- state sync ---------- */
   function syncControls(key: string, focusTab = false): void {
     root.querySelectorAll<HTMLElement>('[data-dg-target]').forEach((c) => {
-      const on = c.dataset.dgTarget === key;
+      const on = c.dataset.dgModelControl
+        ? c.dataset.dgModelControl === key.split(':')[0]
+        : c.dataset.dgTarget === key;
       if (c.getAttribute('role') === 'tab') {
         c.setAttribute('aria-selected', String(on));
         c.tabIndex = on ? 0 : -1;
@@ -81,6 +84,8 @@ function setup(root: HTMLElement): void {
   function syncText(key: string): void {
     root.querySelectorAll<HTMLElement>('[data-dg-caption]').forEach((c) => { c.hidden = c.dataset.dgCaption !== key; });
     root.querySelectorAll<HTMLElement>('[data-dg-label-for]').forEach((c) => { c.hidden = c.dataset.dgLabelFor !== key; });
+    const model = key.split(':')[0];
+    root.querySelectorAll<HTMLElement>('[data-dg-model]').forEach((c) => { c.hidden = c.dataset.dgModel !== model; });
   }
   function busy(key: string | null): void {
     if (key) stage!.setAttribute('aria-busy', 'true'); else stage!.removeAttribute('aria-busy');
@@ -205,6 +210,7 @@ function setup(root: HTMLElement): void {
     const t = ctl(e);
     if (!t || !root.contains(t)) return;
     e.preventDefault();
+    hoverReturn = '';
     request(t.dataset.dgTarget!);
   });
   const intent = (e: Event) => warm(ctl(e)?.dataset.dgTarget);
@@ -227,6 +233,22 @@ function setup(root: HTMLElement): void {
     e.preventDefault();
     request(tabs[next]!.dataset.dgTarget!, true);
   });
+
+  if (stage.hasAttribute('data-dg-preview')) {
+    stage.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse' || event.buttons) return;
+      const from = current();
+      const other = from.replace(/(^|:)exterior$/, '$1interior');
+      if (other === from || !frameOf(other)) return;
+      hoverReturn = from;
+      request(other);
+    });
+    stage.addEventListener('pointerleave', () => {
+      const restore = hoverReturn;
+      hoverReturn = '';
+      if (restore) request(restore);
+    });
+  }
 
   // horizontal swipe by finger/pen on the stage; vertical pan and link taps stay native (touch-action: pan-y)
   let sx = 0, sy = 0, st = 0, id = -1;

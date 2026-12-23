@@ -197,7 +197,7 @@ const productDesc = product ? (product.seo.description ?? product.lead) : '';
         <div class="pp__info">
           <p class="eyebrow">GAUS / {skuDisplay(product.sku)} • {product.kind}</p>
           <div class="pp__title">
-            <h1 class="pp__h1">{product.name}</h1>
+            <h1 class="pp__h1" data-quick-model={product.name}>{product.name}</h1>
             <FavoriteButton slug={product.slug} name={product.name} variant="plain" />
           </div>
           <p class="pp__price"><PriceTag price={shownPrice} variant="full" live /></p>

@@ -7,7 +7,9 @@ const { crumbs, title, lead } = Astro.props;
 <header class="ph container">
   <Breadcrumbs items={crumbs} />
   <div class="ph__grid grid-12">
-    <h1 class="h1 ph__title">{title}</h1>
+    <h1 class="h1 ph__title" aria-label={Astro.slots.has('heading') ? title : undefined}>
+      <slot name="heading">{title}</slot>
+    </h1>
     {lead && <p class="lead ph__lead">{lead}</p>}
     <div class="ph__aside"><slot /></div>
   </div>

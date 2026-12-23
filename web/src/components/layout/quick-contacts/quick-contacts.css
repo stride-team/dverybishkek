@@ -1,0 +1,411 @@
+/* Set --sq-accent, --sq-layer, --sq-bottom and --sq-header on a parent or :root. */
+[data-quick-contacts] {
+  --sq-size: 46px;
+  --sq-offset: max(10px, env(safe-area-inset-right));
+  position: fixed;
+  inset: 50% var(--sq-offset) auto auto;
+  transform: translateY(calc(-50% - var(--sq-lift, 0px)));
+  display: block;
+  width: var(--sq-size);
+  padding: 0;
+  margin: 0;
+  background: none;
+  z-index: var(--sq-layer, 30);
+  font: inherit;
+  pointer-events: none;
+}
+body:has(dialog[open], [aria-modal="true"]:not([hidden], [aria-hidden="true"]))
+  [data-quick-contacts] {
+  display: none;
+}
+[data-quick-contacts] > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+}
+[data-quick-contacts] :is(a, button) {
+  box-sizing: border-box;
+  pointer-events: auto;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  width: max-content;
+  max-width: calc(100vw - var(--sq-offset) - 12px);
+  min-width: var(--sq-size);
+  height: var(--sq-size);
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 99px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  background: var(--sq-accent, #93201e);
+  color: white;
+  text-decoration: none;
+  box-shadow:
+    0 3px 13px #27100530,
+    inset 0 0 0 1px #ffffff40;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+[data-quick-contacts] :is(a, button):focus-visible {
+  outline: 3px solid #202020;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 4px white;
+}
+[data-quick-contacts] svg {
+  box-sizing: border-box;
+  width: var(--sq-size);
+  height: var(--sq-size);
+  padding: calc((var(--sq-size) - 23px) / 2);
+  flex: none;
+}
+[data-quick-contacts] [data-quick="whatsapp"] {
+  background: #0bae59;
+}
+[data-quick-contacts] [data-quick="whatsapp"] span {
+  color: #081c12;
+}
+[data-quick-contacts] [data-quick="phone"] {
+  background: linear-gradient(135deg, #1868da, #0643ad);
+}
+[data-quick-contacts] [data-quick="instagram"] {
+  background: radial-gradient(
+    ellipse at 92% 115%,
+    #ffcc43,
+    #f32750 26%,
+    #9a2581 55%,
+    #5136ac
+  );
+}
+[data-quick-contacts] [data-quick="map"] {
+  color: #142d22;
+  background: #b0ed52;
+}
+[data-quick-contacts=""] [data-quick="map"] svg {
+  border-radius: 50%;
+  background: linear-gradient(
+    160deg,
+    transparent 47%,
+    white 48% 53%,
+    #24bc78 54%
+  );
+}
+[data-quick-contacts=""] [data-quick="map"] path {
+  fill: #25344a;
+  stroke: #fff;
+  fill-rule: evenodd;
+}
+[data-quick-contacts] [hidden],
+[data-quick-contacts] > button {
+  display: none;
+}
+[data-quick-contacts] span {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 0;
+  opacity: 0;
+  transition:
+    max-width 0.2s,
+    padding 0.2s,
+    opacity 0.15s;
+}
+[data-quick-contacts] :is(:focus-visible, :hover) > span {
+  max-width: 240px;
+  padding-left: 16px;
+  opacity: 1;
+}
+/* One matchMedia query in the module controls both layout and behavior. */
+[data-quick-contacts]:where([data-sq-compact]) {
+  --sq-size: 48px;
+  --sq-gap: calc(var(--sq-bottom, 16px) + env(safe-area-inset-bottom));
+  top: auto;
+  bottom: var(--sq-gap);
+  transform: translateY(calc(0px - var(--sq-lift, 0px)));
+}
+[data-quick-contacts]:where([data-sq-compact])[data-open] {
+  transform: translateY(calc(0px - var(--sq-open-lift, 0px)));
+}
+[data-quick-contacts]:where([data-sq-compact]) > button {
+  display: flex;
+}
+[data-quick-contacts]:where([data-sq-compact]):not([data-open]) > div,
+body:has(
+    input:focus:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="button"],
+        [type="submit"],
+        [type="range"]
+      ),
+    textarea:focus,
+    select:focus,
+    [contenteditable="true"]:focus
+  )
+  [data-quick-contacts]:where([data-sq-compact]) {
+  display: none;
+}
+[data-quick-contacts]:where([data-sq-compact]) > div {
+  position: absolute;
+  bottom: 100%;
+  right: -8px;
+  max-height: calc(
+    100dvh - var(--sq-gap) - var(--sq-header, 64px) - var(--sq-size)
+  );
+  padding: 9px 8px;
+  gap: 8px;
+  overflow: auto;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+[data-quick-contacts]:where([data-sq-compact]) span {
+  max-width: 240px;
+  padding-left: 16px;
+  opacity: 1;
+}
+@media (max-height: 540px) {
+  [data-quick-contacts] {
+    --sq-size: 44px;
+    --sq-gap: calc(var(--sq-bottom, 10px) + env(safe-area-inset-bottom));
+  }
+  [data-quick-contacts] > div {
+    gap: 5px;
+  }
+}
+@media (max-height: 390px) and (min-width: 540px) {
+  [data-quick-contacts][data-open] > div {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    justify-items: end;
+  }
+  [data-quick-contacts] :is(a, button) {
+    max-width: calc(50vw - 24px);
+  }
+}
+/* Gorenje. All colors, icons and movements are local to this instance. */
+[data-quick-contacts="gorenje"] {
+  --sq-size: clamp(44px, 3.15vw, 54px);
+  --sq-offset: max(
+    8px,
+    env(safe-area-inset-right),
+    calc((var(--sq-gutter, clamp(20px, 4.7vw, 112px)) - var(--sq-size)) / 2)
+  );
+  --sq-ease: cubic-bezier(0.22, 0.72, 0.15, 1);
+}
+[data-quick-contacts="gorenje"] :is(a, button) {
+  font-weight: 520;
+  letter-spacing: -0.02em;
+  background: linear-gradient(150deg, #009f96, #00675f);
+  box-shadow:
+    0 4px 12px #12202624,
+    0 1px 3px #14232a14,
+    inset 0 0 0 1px #ffffff25;
+  transition:
+    box-shadow 0.35s,
+    transform 0.45s var(--sq-ease),
+    opacity 0.3s;
+}
+[data-quick-contacts="gorenje"] svg {
+  padding: calc(var(--sq-size) * 0.245);
+  transition:
+    transform 0.4s var(--sq-ease),
+    opacity 0.2s;
+}
+[data-quick-contacts="gorenje"] [data-quick="whatsapp"] {
+  background: linear-gradient(155deg, #25d366 8%, #09ae53 98%);
+}
+[data-quick-contacts="gorenje"] [data-quick="whatsapp"] span {
+  color: #042e19;
+}
+[data-quick-contacts="gorenje"] [data-quick="whatsapp"] svg {
+  padding: calc(var(--sq-size) * 0.22);
+}
+[data-quick-contacts="gorenje"] [data-quick="phone"] {
+  background: linear-gradient(150deg, #288bff, #0954da 92%);
+}
+[data-quick-contacts="gorenje"] [data-quick="phone"] svg {
+  padding: calc(var(--sq-size) * 0.275);
+}
+[data-quick-contacts="gorenje"] [data-quick="instagram"] {
+  background: radial-gradient(
+    circle calc(var(--sq-size) * 1.22) at calc(100% - var(--sq-size) * 0.85)
+      108%,
+    #ffdd55 5%,
+    #ff8529 26%,
+    #f42c55 49%,
+    #d51788 68%,
+    #8c32c8 87%,
+    #5d42cc 100%
+  );
+}
+[data-quick-contacts="gorenje"] [data-quick="instagram"] svg {
+  padding: calc(var(--sq-size) * 0.23);
+}
+[data-quick-contacts="gorenje"] [data-quick="map"] {
+  background: #a4e635;
+  color: #102d26;
+}
+[data-quick-contacts="gorenje"] [data-quick="map"] svg {
+  border-radius: 50%;
+  padding: 0;
+}
+[data-quick-contacts="gorenje"] span {
+  text-overflow: ellipsis;
+  transition:
+    max-width 0.45s var(--sq-ease),
+    padding 0.4s var(--sq-ease),
+    opacity 0.2s;
+}
+[data-quick-contacts="gorenje"] :is(:hover, :focus-visible) > span,
+[data-quick-contacts="gorenje"][data-open] span {
+  max-width: 220px;
+  padding-left: 18px;
+  opacity: 1;
+}
+[data-quick-contacts="gorenje"][data-open] [data-quick] {
+  box-shadow:
+    0 5px 22px #16262930,
+    inset 0 0 0 1px #ffffff25;
+}
+[data-quick-contacts="gorenje"] [data-quick]:hover {
+  box-shadow:
+    0 7px 22px #15283135,
+    inset 0 0 0 1px #ffffff2b;
+}
+[data-quick-contacts="gorenje"] :is(a, button):focus-visible {
+  box-shadow: 0 0 0 4px white;
+}
+[data-quick-contacts="gorenje"]:not([data-sq-compact]) [data-quick="top"] {
+  position: absolute;
+  top: calc(100% + 20px);
+  right: 0;
+}
+[data-quick-contacts="gorenje"][data-sq-compact] {
+  --sq-size: 48px;
+  --sq-gap: calc(var(--sq-bottom, 18px) + env(safe-area-inset-bottom));
+  --sq-offset: max(14px, env(safe-area-inset-right));
+  transition: bottom 0.4s var(--sq-ease);
+}
+[data-quick-contacts="gorenje"][data-sq-compact] > div {
+  width: max-content;
+  padding-block: 10px;
+  box-sizing: border-box;
+}
+[data-quick-contacts="gorenje"][data-sq-compact] > div:not([data-sq-scroll]) {
+  overflow: visible;
+  pointer-events: none;
+}
+[data-quick-contacts="gorenje"][data-sq-compact] > button {
+  display: grid;
+  position: relative;
+  place-items: center;
+}
+[data-quick-contacts="gorenje"] > button svg {
+  grid-area: 1 / 1;
+  padding: calc((var(--sq-size) - 24px) / 2);
+}
+[data-quick-contacts="gorenje"] > button[aria-expanded="false"] svg:last-child,
+[data-quick-contacts="gorenje"] > button[aria-expanded="true"] svg:first-child {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.55);
+}
+[data-quick-contacts="gorenje"] > button[aria-expanded="true"] {
+  background: #075751;
+}
+@media (max-height: 540px) {
+  [data-quick-contacts="gorenje"][data-sq-compact] {
+    --sq-size: 44px;
+    --sq-gap: calc(var(--sq-bottom, 10px) + env(safe-area-inset-bottom));
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-quick-contacts="gorenje"] [data-quick="phone"]:hover svg {
+    transform: rotate(-12deg);
+  }
+  [data-quick-contacts="gorenje"]
+    :is([data-quick="whatsapp"], [data-quick="instagram"]):hover
+    svg {
+    transform: scale(1.09);
+  }
+  [data-quick-contacts="gorenje"] [data-quick="top"]:hover svg {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-quick-contacts="gorenje"] :is(a, button):active {
+    transform: scale(0.94);
+  }
+  [data-quick-contacts="gorenje"]:not([data-sq-compact]) a {
+    animation: sq-arrive 0.62s var(--sq-ease) backwards;
+  }
+  [data-quick-contacts="gorenje"]:not([data-sq-compact]) a:nth-child(2) {
+    animation-delay: 0.06s;
+  }
+  [data-quick-contacts="gorenje"]:not([data-sq-compact]) a:nth-child(3) {
+    animation-delay: 0.12s;
+  }
+  [data-quick-contacts="gorenje"]:not([data-sq-compact]) a:nth-child(4) {
+    animation-delay: 0.18s;
+  }
+  [data-quick-contacts="gorenje"]:not([data-sq-compact]) [data-quick="top"] {
+    animation: sq-appear 0.36s var(--sq-ease) backwards;
+  }
+  [data-quick-contacts="gorenje"]:not([data-open]) > button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1px solid #00766e;
+    animation: sq-pulse 2.6s ease-out 2 forwards;
+    pointer-events: none;
+  }
+  [data-quick-contacts="gorenje"][data-open] [data-quick] {
+    transform-origin: right bottom;
+    animation: sq-appear 0.36s var(--sq-ease) backwards;
+  }
+  [data-quick-contacts="gorenje"][data-open] a:first-child {
+    animation-delay: 0.12s;
+  }
+  [data-quick-contacts="gorenje"][data-open] a:nth-child(2) {
+    animation-delay: 0.09s;
+  }
+  [data-quick-contacts="gorenje"][data-open] a:nth-child(3) {
+    animation-delay: 0.06s;
+  }
+  [data-quick-contacts="gorenje"][data-open] a:nth-child(4) {
+    animation-delay: 0.03s;
+  }
+}
+@keyframes sq-arrive {
+  from {
+    opacity: 0;
+    translate: 22px 0;
+  }
+}
+@keyframes sq-appear {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+@keyframes sq-pulse {
+  0% {
+    opacity: 0.7;
+  }
+  65%,
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-quick-contacts],
+  [data-quick-contacts] * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

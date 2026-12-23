@@ -148,6 +148,8 @@
   --d-page: 360ms;    /* view transitions */
 
   /* ---------- layers ---------- */
+  --quick-action-edge: max(12px, env(safe-area-inset-right));
+  --quick-action-trigger: 54px;
   --z-header: 50;
   --z-sheet: 80;
   --z-dialog: 90;

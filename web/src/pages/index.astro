@@ -6,7 +6,7 @@ import {
 import { localBusinessLd, websiteLd } from '~/lib/seo';
 import { som, plural } from '~/lib/format';
 import { routes } from '~/lib/routes';
-import { showroomDoors } from '~/lib/studio-doors';
+import { studioDoors } from '~/lib/studio-doors';
 import type { ProductCard, Project } from '~/lib/types';
 import Hero from '~/components/home/Hero.astro';
 import WhereDoor from '~/components/home/WhereDoor.astro';
@@ -24,7 +24,9 @@ const [settings, catalog, services, articles, projectCards, reviews] = await Pro
   getSettings(), getCatalog(), getServices(), getArticles(), getProjects(), getReviews(),
 ]);
 
-const heroModels = showroomDoors.slice(0, 3);
+const heroSlugs = ['vertical-glass', 'graphite-keypad', 'grey-sidelight'];
+const heroModels = heroSlugs.flatMap((slug) => studioDoors.filter((door) => door.slug === slug));
+const heroSizes = '(min-width: 820px) 49vw, 92vw';
 const priceFrom = catalog.linePriceFromSom ?? settings.linePriceFromSom;
 
 // «Куда нужна дверь»
@@ -63,7 +65,7 @@ const workshop = (services.find((s) => s.slug === 'zamer')?.cover ?? services.fi
 
 const first = heroModels[0]?.cover ?? null;
 const webp = first?.variants.map(({ url, width }) => `${url} ${width}w`).join(', ');
-const preloadImage = webp ? { srcset: webp, sizes: '(min-width: 1024px) 40vw, 100vw', type: 'image/webp' } : null;
+const preloadImage = webp ? { srcset: webp, sizes: heroSizes, type: 'image/webp' } : null;
 
 const priceTxt = priceFrom ? ` — от ${som(priceFrom).replace(/\u202f/g, ' ')} сом` : '';
 const title = `Входные двери в Бишкеке на заказ${priceTxt} | GAUS`;
@@ -72,13 +74,13 @@ const description = `Бронированные входные двери GAUS �
 <Base
   title={title}
   description={description}
-  headerVariant="home"
+  bodyClass="gaus-home"
   preloadAccent
   preloadImage={preloadImage}
   ogImage={first}
   jsonLd={[localBusinessLd(settings), websiteLd(settings)]}
 >
-  <Hero settings={settings} models={heroModels} priceFrom={priceFrom} />
+  <Hero settings={settings} models={heroModels} priceFrom={priceFrom} sizes={heroSizes} />
   <StudioGallery preview />
   {(apartment || house) && <WhereDoor apartment={apartment} house={house} showCustom={showCustom} />}
   {hasPrice && priceProduct && <PriceBreakdown product={priceProduct} priceFrom={priceFrom} demo={priceProduct.isDemo} />}

@@ -8,7 +8,7 @@ import {
 import type { FacetKey } from '~/lib/types';
 import { plural, priceLabel } from '~/lib/format';
 import { routes } from '~/lib/routes';
-import { catalogCover } from '~/lib/studio-doors';
+import { studioDoors } from '~/lib/studio-doors';
 import { breadcrumbLd } from '~/lib/seo';
 import Icon from '~/components/ui/Icon.astro';
 import CatalogFilters from '~/components/catalog/CatalogFilters.astro';
@@ -16,7 +16,6 @@ import ProductGrid from '~/components/catalog/ProductGrid.astro';
 import Pagination from '~/components/catalog/Pagination.astro';
 import JsFlag from '~/components/catalog/JsFlag.astro';
 import StudioGallery from '~/components/catalog/StudioGallery.astro';
-import Picture from '~/components/ui/Picture.astro';
 
 const [catalog, settings] = await Promise.all([getCatalog(), getSettings()]);
 const state = parseQuery(Astro.url.searchParams, catalog.facets);
@@ -74,26 +73,21 @@ const first = paged.items[0]?.cover;
   description={description}
   canonical={canonical}
   noindex={refined}
-  ogImage={catalogCover}
+  ogImage={first ?? studioDoors[0]?.cover}
+  bodyClass="gaus-catalog"
   jsonLd={[breadcrumbLd(settings, [{ label: 'Главная', href: '/' }, { label: 'Каталог', href: routes.catalog }])]}
-  preloadAccent
 >
   <JsFlag />
   <div class="container cat">
     <div class="cat__head">
       <div class="cat__heading">
         <h1 class="h1 cat__h1">Каталог дверей</h1>
-        <p class="accent cat__accent">По вашим размерам</p>
-        {isEmpty && <a class="btn cat__quote" href={routes.calc}>Рассчитать стоимость <Icon name="arrow-right" class="btn__icon" size={22} /></a>}
+        <p class="cat__intro">Бронированные входные двери по размерам вашего проёма.</p>
       </div>
-      {showStudio && (
-        <figure class="cat__cover">
-          <Picture media={catalogCover} sizes="(min-width: 640px) 300px, 85vw" priority />
-        </figure>
-      )}
+      {isEmpty && <a class="btn cat__quote" href={routes.calc}>Рассчитать стоимость <Icon name="arrow-right" class="btn__icon" size={22} /></a>}
     </div>
 
-    {showStudio && <div class="cat__studio"><StudioGallery /></div>}
+    {showStudio && <div class="cat__studio"><StudioGallery compact={isEmpty} /></div>}
     {!isEmpty && <>
     <div class="cat__bar">
       <nav class="tabs" aria-label="Разделы каталога">
@@ -154,9 +148,9 @@ const first = paged.items[0]?.cover;
     </>}
 
     <section class="seo" aria-labelledby="seo-title">
-      <h2 class="h3" id="seo-title">Входные двери на заказ в Бишкеке</h2>
+      <h2 class="h3" id="seo-title">От чего зависит стоимость двери</h2>
       <div class="seo__cols">
-        <p>Все двери GAUS бронированные, поэтому отдельного раздела «Бронированные» нет. Каждую модель делаем под размеры проёма. В каталоге GAUS — бронированные входные двери для квартиры и частного дома. Модель не меняется при выборе отделки: снаружи и изнутри можно сочетать только те варианты, которые мы делаем вместе. Цена зависит от размеров проёма и комплектации{lineFrom ? `, линейка — ${lineFrom}` : ''}; если цена модели не указана, мы называем её после расчёта.</p>
+        <p>Делаем входные двери для квартир и частных домов в Бишкеке. Стоимость зависит от размеров проёма, отделки и фурнитуры{lineFrom ? `, стартовая цена линейки — ${lineFrom}` : ''}. Оставьте заявку, чтобы уточнить цену вашей двери.</p>
         <ul class="seo__links" role="list">
           {tabs.map((c) => <li><a class="link-arrow" href={routes.catalogItem(c.slug)}>{c.name}<Icon name="arrow-up-right" size={18} /></a></li>)}
           <li><a class="link-arrow" href={routes.custom}>Изготовление по размерам<Icon name="arrow-up-right" size={18} /></a></li>
@@ -169,17 +163,13 @@ const first = paged.items[0]?.cover;
 </Base>
 
 <style>
-  .cat { padding-top: var(--s-4); padding-bottom: var(--section-y); }
-  .cat__head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-8); flex-wrap: wrap; }
-  .cat__heading { display: grid; align-content: center; gap: var(--s-3); }
-  .cat__h1 { margin: 0; }
-  .cat__accent { margin: 0; font-size: clamp(1.375rem, 1rem + 1.5vw, 2.25rem); color: var(--ink-2); }
-  .cat__quote { width: fit-content; max-width: 100%; margin-top: var(--s-4); }
-  .cat__cover { width: min(100%, 300px); aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r-1); }
-  .cat__cover :global(picture), .cat__cover :global(img) { display: block; width: 100%; height: 100%; }
-  @media (max-width: 639px) { .cat__cover { width: 100%; } }
-  .cat__studio { margin-block: var(--s-8) var(--s-16); }
-  .cat__intro { margin-top: var(--s-3); max-width: 92ch; color: var(--ink-2); font-size: var(--t-body); }
+  .cat { padding-top: clamp(var(--s-6), 3.1vw, var(--s-12)); padding-bottom: var(--section-y); }
+  .cat__head { display: flex; align-items: end; justify-content: space-between; gap: var(--s-4) var(--s-8); flex-wrap: wrap; }
+  .cat__heading { display: grid; gap: var(--s-3); }
+  .cat__h1 { margin: 0; font-weight: 500; }
+  .cat__intro { max-width: 45ch; color: var(--ink-2); font-size: var(--t-lead); line-height: 1.45; }
+  .cat__quote { width: fit-content; max-width: 100%; }
+  .cat__studio { margin-block: clamp(var(--s-5), 2.5vw, var(--s-10)) var(--s-16); }
 
   .cat__bar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-6); margin-top: var(--s-3); border-bottom: 1px solid var(--line); }
   .cat__bar-right { display: flex; align-items: center; gap: var(--s-8); }
@@ -219,9 +209,7 @@ const first = paged.items[0]?.cover;
   .seo__links { display: grid; gap: var(--s-1); padding: 0; margin: 0; list-style: none; align-content: start; }
   @media (max-width: 860px) { .seo__cols { grid-template-columns: 1fr; } }
   @media (max-width: 640px) {
-    .cat { padding-top: var(--s-2); }
-    .cat__head { display: block; }
-    .cat__accent { font-size: 1.125rem; margin-top: var(--s-1); }
+    .cat__quote { min-height: 48px; font-size: var(--t-small); }
     .cat__bar { margin-top: var(--s-3); flex-wrap: wrap; border-bottom: 0; gap: 0; }
     .tabs { width: 100%; border-bottom: 1px solid var(--line); gap: var(--s-6); }
     .tab { min-height: 48px; }

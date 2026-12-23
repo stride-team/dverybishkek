@@ -1,217 +1,101 @@
 ---
+import './quick-contacts/quick-contacts.css';
 import type { SiteSettings } from '~/lib/types';
-import { whatsappLink } from '~/lib/calc';
 import { telHref } from '~/lib/format';
-import { calcHref, routes } from '~/lib/routes';
+import { routes } from '~/lib/routes';
 import Icon from '~/components/ui/Icon.astro';
 
 interface Props { settings: SiteSettings }
-interface Action {
-  label: string;
-  href: string;
-  icon: 'calculator' | 'whatsapp' | 'phone' | 'instagram' | 'map-pin';
-  external?: boolean;
+const { settings } = Astro.props;
+
+function contactNumber(value: string | null | undefined): string | undefined {
+  const number = value?.trim();
+  if (!number || !/^\+?[\d ()-]+$/.test(number)) return undefined;
+  return /^[1-9]\d{6,14}$/.test(number.replace(/\D/g, '')) ? number : undefined;
 }
 
-const { settings } = Astro.props;
-const whatsapp = whatsappLink(settings.whatsapp, 'Здравствуйте! Хочу узнать стоимость входной двери GAUS.');
-const manager = settings.managers.find(({ phone }) => /\d/.test(phone));
-const actions: Action[] = [{ label: 'Рассчитать стоимость', href: calcHref(), icon: 'calculator' }];
-if (whatsapp) actions.push({ label: 'Написать в WhatsApp', href: whatsapp, icon: 'whatsapp', external: true });
-if (manager) actions.push({ label: 'Позвонить', href: telHref(manager.phone), icon: 'phone' });
-if (settings.instagram) actions.push({ label: 'Instagram', href: settings.instagram, icon: 'instagram', external: true });
-if (settings.twoGis) actions.push({ label: 'Открыть в 2ГИС', href: settings.twoGis, icon: 'map-pin', external: true });
+function contactUrl(value: string | null): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const manager = settings.managers.find(({ phone }) => contactNumber(phone));
+const displayNumber = contactNumber(manager?.display);
+const phone = manager && displayNumber && telHref(displayNumber) === telHref(manager.phone)
+  ? displayNumber : contactNumber(manager?.phone);
+
+// Existing settings may omit WhatsApp. Offer the published number while it is still listed by GAUS.
+const publishedContact = settings.managers.find(({ phone }) => telHref(phone) === 'tel:+996705754543');
+const whatsapp = contactNumber(settings.whatsapp) ?? contactNumber(publishedContact?.phone);
+const instagram = contactUrl(settings.instagram);
+const map = contactUrl(settings.twoGis);
 ---
-
-<div class="quick">
-  <nav class="quick__rail" aria-label="Быстрые действия">
-    <ul role="list">
-      {actions.map((action) => (
-        <li>
-          <a
-            class="quick__shortcut"
-            data-action={action.icon}
-            href={action.href}
-            target={action.external ? '_blank' : undefined}
-            rel={action.external ? 'noopener' : undefined}
-          >
-            <Icon name={action.icon} size={21} />
-            <span class="quick__label">{action.label}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-
-  <button class="quick__trigger" type="button" popovertarget="gaus-quick-menu">
-    <Icon name="message" size={23} />
-    <span class="visually-hidden">Быстрые действия</span>
-  </button>
-  <a class="quick__fallback" href={routes.contacts}>
-    <Icon name="message" size={23} />
-    <span class="visually-hidden">Контакты</span>
-  </a>
-
-  <div class="quick__panel" id="gaus-quick-menu" popover="auto">
-    <div class="quick__panel-head">
-      <p>Быстрые действия</p>
-      <button class="quick__close" type="button" popovertarget="gaus-quick-menu" popovertargetaction="hide">
-        <Icon name="close" size={20} />
-        <span class="visually-hidden">Закрыть быстрые действия</span>
-      </button>
-    </div>
-    <nav aria-label="Быстрые действия">
-      <ul role="list">
-        {actions.map((action) => (
-          <li>
-            <a class="quick__row" href={action.href} target={action.external ? '_blank' : undefined} rel={action.external ? 'noopener' : undefined}>
-              <span class="quick__row-icon" data-action={action.icon}><Icon name={action.icon} size={19} /></span>
-              <span>{action.label}</span>
-              <Icon name={action.external ? 'arrow-up-right' : 'arrow-right'} size={17} class="quick__arrow" />
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  </div>
-</div>
+{(phone || whatsapp || instagram || map) && (
+  <>
+    <template data-gaus-quick-contacts data-phone={phone} data-whatsapp={whatsapp} data-instagram={instagram} data-map={map}></template>
+    <noscript>
+      <a class="contact-fallback" href={routes.contacts} aria-label="Контакты GAUS">
+        <Icon name="message" size={24} />
+      </a>
+    </noscript>
+  </>
+)}
 
 <style>
-  .quick {
-    --size: 46px;
-    --edge: max(12px, env(safe-area-inset-right));
-    --bottom: calc(16px + env(safe-area-inset-bottom));
+  :global(:root) {
+    --sq-gutter: var(--gutter);
+    --sq-layer: var(--z-header);
+  }
+
+  :global(body:has([data-sticky].is-on)) { --sq-bottom: 96px; }
+
+  .contact-fallback {
     position: fixed;
     z-index: var(--z-header);
-    inset: auto var(--edge) var(--bottom) auto;
-  }
-  :global(body:has([data-sticky].is-on)) .quick { --bottom: calc(96px + env(safe-area-inset-bottom)); }
-  .quick__rail { display: none; }
-  [data-action="calculator"] { --action-fill: var(--brass); --action-ink: var(--graphite); }
-  [data-action="phone"] { --action-fill: #1b64d0; }
-  [data-action="instagram"] { --action-fill: linear-gradient(145deg, #8727ac, #c21d60 58%, #b7481b); }
-  [data-action="map-pin"] { --action-fill: #75c947; --action-ink: #172415; }
-  [data-action="whatsapp"] { --action-fill: #07844d; }
-  .quick__trigger, .quick__fallback, .quick__shortcut {
-    width: var(--size);
-    min-height: var(--size);
+    inset: auto var(--quick-action-edge) calc(18px + env(safe-area-inset-bottom)) auto;
     display: grid;
     place-items: center;
-    padding: 0;
-    text-decoration: none;
-    border: 1px solid var(--line-dark);
+    width: var(--quick-action-trigger);
+    height: var(--quick-action-trigger);
     border-radius: 50%;
     background: var(--graphite);
     color: var(--on-dark);
-    box-shadow: 0 4px 14px rgb(0 0 0 / .24);
-  }
-  .quick__trigger, .quick__fallback {
-    --size: 54px;
-    background: var(--brass);
-    color: var(--graphite);
-    border-color: var(--line-strong);
-  }
-  .quick__fallback { display: none; }
-  .quick__trigger:hover, .quick__fallback:hover { background: var(--brass-soft); }
-  .quick__shortcut:focus-visible, .quick__trigger:focus-visible, .quick__fallback:focus-visible {
-    outline-color: var(--brass);
-    outline-offset: 3px;
-    border-radius: 50%;
-  }
-  .quick__rail ul { display: grid; gap: 8px; }
-  .quick__shortcut {
-    position: relative;
-    transition: box-shadow var(--d-micro) var(--ease);
-  }
-  .quick__shortcut:is(:hover, :focus-visible) { box-shadow: 0 6px 18px rgb(0 0 0 / .36); }
-  .quick__shortcut, .quick__row-icon {
-    background: var(--action-fill, var(--graphite));
-    color: var(--action-ink, var(--on-dark));
-  }
-  .quick__label {
-    position: absolute;
-    inset: 50% calc(100% + 9px) auto auto;
-    transform: translate(4px, -50%);
-    opacity: 0;
-    pointer-events: none;
-    width: max-content;
-    max-width: min(16rem, 60vw);
-    padding: 6px 11px;
-    border: 1px solid var(--line-dark);
-    border-radius: var(--r-1);
-    background: var(--graphite);
-    color: var(--on-dark);
-    font-size: var(--t-micro);
-    font-weight: 500;
-    line-height: 1.35;
-    transition: opacity var(--d-micro) var(--ease), transform var(--d-micro) var(--ease);
-  }
-  .quick__shortcut:is(:hover, :focus-visible) .quick__label { opacity: 1; transform: translate(0, -50%); }
-  .quick__panel {
-    position: fixed;
-    inset: auto var(--edge) calc(var(--bottom) + 64px) auto;
-    width: min(300px, calc(100vw - var(--edge) - 12px));
-    max-height: max(96px, calc(100dvh - var(--bottom) - 78px));
-    margin: 0;
-    padding: 8px;
-    overflow: auto;
-    border: 1px solid var(--line);
-    border-radius: var(--r-2);
-    background: var(--paper);
-    color: var(--ink);
-    box-shadow: 0 8px 32px rgb(0 0 0 / .22);
-  }
-  .quick__panel-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 0 2px 4px 12px;
-    border-bottom: 1px solid var(--line);
-    font-family: var(--f-display);
-    font-weight: 700;
-  }
-  .quick__close {
-    display: grid;
-    place-items: center;
-    width: var(--tap);
-    height: var(--tap);
-    border: 0;
-    border-radius: var(--r-1);
-    background: transparent;
-  }
-  .quick__row {
-    display: grid;
-    grid-template-columns: 35px minmax(0, 1fr) 17px;
-    gap: 10px;
-    align-items: center;
-    min-height: 50px;
-    padding: 6px 8px;
-    border-radius: var(--r-1);
-    font-size: var(--t-small);
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .quick__row:hover, .quick__close:hover { background: var(--milk-2); }
-  .quick__row-icon {
-    display: grid;
-    width: 35px;
-    height: 35px;
-    place-items: center;
-    border-radius: 50%;
-  }
-  .quick__row :global(.quick__arrow) { color: var(--brass-ink); }
-
-  @supports not selector(:popover-open) {
-    .quick__trigger, .quick__panel { display: none; }
-    .quick__fallback { display: grid; }
-  }
-  @media (min-width: 1180px) {
-    .quick { inset: 50% var(--edge) auto auto; transform: translateY(-50%); }
-    .quick__rail { display: block; }
-    .quick__trigger, .quick__panel, .quick__fallback { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .quick__shortcut, .quick__label { transition: none; }
   }
 </style>
+
+<script>
+  import { mountQuickContacts } from './quick-contacts/quick-contacts.mjs';
+
+  const config = document.querySelector<HTMLTemplateElement>('[data-gaus-quick-contacts]');
+  if (config) {
+    const { whatsapp, phone, instagram, map } = config.dataset;
+    mountQuickContacts({
+      preset: 'gorenje',
+      whatsapp,
+      phone,
+      instagram,
+      map,
+      avoid: 'main :is(a, button, input, select, textarea, summary), [data-quick-avoid]',
+      message: () => {
+        const greeting = 'Здравствуйте! Хочу узнать стоимость входной двери GAUS.';
+        const selected = document.querySelector('[data-dg-model-control][aria-current="true"]');
+        const model = selected?.getAttribute('aria-label')
+          || document.querySelector<HTMLElement>('[data-quick-model]:not([hidden])')?.dataset.quickModel;
+        if (!model) return greeting;
+
+        const lines = [greeting, `Модель «${model}».`];
+        for (const [side, label] of [['ext', 'снаружи'], ['int', 'изнутри']]) {
+          const input = document.querySelector(`[data-configurator] input[name="${side}"]:checked:not(:disabled)`);
+          const finish = input?.closest('label')?.querySelector('.fin__name')?.textContent?.trim();
+          if (finish) lines.push(`Отделка ${label} «${finish}».`);
+        }
+        return lines.join('\n');
+      },
+    });
+  }
+</script>

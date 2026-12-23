@@ -2,6 +2,7 @@
 import Base from '~/layouts/Base.astro';
 import PageHead from '~/components/content/PageHead.astro';
 import CtaBand from '~/components/content/CtaBand.astro';
+import Logo from '~/components/brand/Logo.astro';
 import Picture from '~/components/ui/Picture.astro';
 import { getSettings, getServices, getArticles } from '~/lib/api';
 import { breadcrumbLd, localBusinessLd } from '~/lib/seo';
@@ -17,7 +18,11 @@ const photo = services.find((s) => s.slug === 'zamer')?.cover ?? services.find((
   description="GAUS изготавливает бронированные входные двери по размерам клиента в Бишкеке. Три менеджера на связи, расчёт по размерам или фото."
   jsonLd={[breadcrumbLd(settings, crumbs), localBusinessLd(settings)]}
 >
-  <PageHead crumbs={crumbs} title="О GAUS" lead="GAUS — бронированные входные двери на заказ в Бишкеке. Двери изготавливают по размерам клиента." />
+  <PageHead crumbs={crumbs} title="О GAUS" lead="GAUS — бронированные входные двери на заказ в Бишкеке. Двери изготавливают по размерам клиента.">
+    <span slot="heading" class="about-logo" aria-hidden="true">
+      <Logo width={340} />
+    </span>
+  </PageHead>
 
   <div class="container grid-12 ab">
     {photo && (
@@ -50,6 +55,13 @@ const photo = services.find((s) => s.slug === 'zamer')?.cover ?? services.find((
   <div class="end"></div>
 </Base>
 <style>
+  .about-logo {
+    display: block;
+    width: clamp(12.5rem, 24vw, 21.25rem);
+    max-width: 100%;
+  }
+  .about-logo :global(svg) { width: 100%; height: auto; }
+
   .ab { row-gap: var(--s-10); align-items: start; }
   .ab__ph { grid-column: 1 / -1; display: grid; gap: var(--s-2); }
   .ab__ph :global(picture) { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--milk-2); }

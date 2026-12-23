@@ -27,14 +27,15 @@ interface Props {
   class?: string;
   transitionName?: string; // view-transition-name on the initial frame (catalog → product morph)
   fit?: 'cover' | 'contain';
+  previewOnHover?: boolean; // switches temporarily to the other side for a mouse pointer
   morph?: boolean; // keep view-transition-name `door-<slug>` on the visible frame (slug = key before ':')
 }
-const { id, frames, initial, sizes, priority = false, ratio, class: cls, transitionName, fit = 'cover', morph = false } = Astro.props;
+const { id, frames, initial, sizes, priority = false, ratio, class: cls, transitionName, fit = 'cover', previewOnHover = false, morph = false } = Astro.props;
 const active = initial ?? frames[0]?.key;
 const first = frames[0]?.media;
 const aspect = ratio ?? (first ? `${first.width} / ${first.height}` : '2 / 3');
 ---
-<div id={id} class:list={['door-stage', cls]} data-dg-stage data-fit={fit} data-dg-morph={morph ? '' : undefined} style={`aspect-ratio:${aspect}`} aria-live="polite">
+<div id={id} class:list={['door-stage', cls]} data-dg-stage data-dg-preview={previewOnHover ? '' : undefined} data-fit={fit} data-dg-morph={morph ? '' : undefined} style={`aspect-ratio:${aspect}`} aria-live="polite">
   {frames.map((f) => (
     <div class="door-stage__frame" data-dg-frame={f.key} data-dg-box={f.media.frame ? `${f.media.frame.x},${f.media.frame.y},${f.media.frame.w},${f.media.frame.h}` : undefined} data-active={f.key === active ? '' : undefined} hidden={f.key !== active}>
       <Picture

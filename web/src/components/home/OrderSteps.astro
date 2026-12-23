@@ -1,34 +1,84 @@
 ---
-/** «Как проходит заказ»: five steps, large numbers. Horizontal on desktop, vertical on phone. */
+import Icon from '~/components/ui/Icon.astro';
+import Picture from '~/components/ui/Picture.astro';
+import type { Media } from '~/lib/types';
+import { calcHref } from '~/lib/routes';
+
+const measurement: Media = {
+  id: 'doorway-measurement',
+  alt: 'Иллюстрация замера ширины дверного проёма рулеткой',
+  src: '/brand/doorway-measurement.jpg',
+  width: 1200, height: 800,
+  color: '#e8e2d6',
+  variants: [480, 768, 1200].map((width) => ({
+    format: 'webp', width, height: Math.round(width * 2 / 3),
+    url: '/brand/doorway-measurement-' + width + '.webp',
+  })),
+  frame: null,
+  isDemo: false,
+};
 const steps = [
-  { t: 'Выбор', d: 'Выберите модель в каталоге или расскажите о задаче — подскажем.' },
-  { t: 'Размеры', d: 'Пришлите размеры проёма. Можно примерные — точные проверим перед изготовлением.' },
-  { t: 'Расчёт', d: 'Менеджер считает стоимость и согласует с вами модель и отделку.' },
-  { t: 'Изготовление', d: 'Дверь изготавливают по согласованным размерам.' },
-  { t: 'Доставка и установка', d: 'Доставка и установка — по согласованию с менеджером.' },
+  { title: 'Выбор двери', text: 'Выберите модель в каталоге. Если нужен совет, поможем подобрать вариант.' },
+  { title: 'Размеры проёма', text: 'Примерные размеры подойдут для расчёта. Точные проверим перед изготовлением.' },
+  { title: 'Расчёт стоимости', text: 'Согласуем цену, отделку и комплектацию двери.' },
+  { title: 'Изготовление', text: 'Изготовим дверь по согласованным размерам.' },
+  { title: 'Доставка и установка', text: 'Согласуем доставку и монтаж с менеджером.' },
 ];
 ---
-<section class="os section container" aria-labelledby="os-h">
-  <h2 id="os-h" class="h2">Как проходит заказ</h2>
+
+<section class="os section container grid-12" aria-labelledby="os-h">
+  <div class="os__head">
+    <h2 id="os-h" class="h2">Как проходит заказ</h2>
+    <a class="link-arrow" href={calcHref({ help: true })}>Получить консультацию <Icon name="arrow-up-right" size={19} /></a>
+    <figure class="os__detail">
+      <Picture media={measurement} sizes="(min-width: 820px) 33vw, 91vw" />
+    </figure>
+  </div>
   <ol class="os__list" role="list">
-    {steps.map((s, i) => (
+    {steps.map((step, index) => (
       <li>
-        <span class="os__n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-        <h3 class="h4">{s.t}</h3>
-        <p>{s.d}</p>
+        <span class="os__n num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+        <div class="os__step">
+          <h3 class="h4">{step.title}</h3>
+          <p>{step.text}</p>
+        </div>
       </li>
     ))}
   </ol>
 </section>
+
 <style>
-  .os__list { padding: 0; margin-top: var(--s-12); display: grid; gap: 0; counter-reset: s; }
-  .os__list li { display: grid; grid-template-columns: 4.5rem 1fr; column-gap: var(--s-4); row-gap: var(--s-2); padding-block: var(--s-6); border-top: 1px solid var(--line); position: relative; }
-  .os__list li::before { content: ''; position: absolute; top: -1px; left: 0; width: 32px; height: 1px; background: var(--brass); }
-  .os__n { grid-row: 1 / span 2; font-family: var(--f-display); font-size: var(--t-h2); line-height: 1; letter-spacing: var(--track-display); color: var(--ink); }
-  .os__list p { color: var(--ink-2); font-size: var(--t-small); }
-  @media (min-width: 1024px) {
-    .os__list { grid-template-columns: repeat(5, 1fr); column-gap: var(--col-gap); }
-    .os__list li { grid-template-columns: 1fr; padding-top: var(--s-6); align-content: start; row-gap: var(--s-3); padding-right: var(--s-4); }
-    .os__n { grid-row: auto; margin-bottom: var(--s-6); font-size: var(--t-h1); }
+  .os { row-gap: var(--s-6); }
+  .os__head { grid-column: 1 / -1; }
+  .os__head .h2 {
+    max-width: 11ch;
+    font-size: clamp(2.15rem, 4.6vw, 4.65rem);
+    letter-spacing: var(--track-display);
+    text-wrap: initial;
+  }
+  .os__head .link-arrow { margin-top: var(--s-3); }
+  .os__detail {
+    max-width: 28rem; aspect-ratio: 3 / 2;
+    margin-top: clamp(var(--s-4), 3.2vw, var(--s-10));
+    border: 1px solid var(--line); overflow: hidden;
+    background: #fefefe;
+  }
+  .os__detail :global(picture), .os__detail :global(img) { width: 100%; height: 100%; }
+  .os__list { grid-column: 1 / -1; border-top: 1px solid var(--line-strong); }
+  .os__list li {
+    display: grid;
+    grid-template-columns: 2.8rem minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: baseline;
+    padding-block: clamp(var(--s-3), 1.5vw, var(--s-5));
+    border-bottom: 1px solid var(--line);
+  }
+  .os__n { color: var(--brass-ink); font-size: var(--t-small); font-weight: 600; }
+  .os__step { display: grid; gap: var(--s-1); }
+  .os__step h3 { font-weight: 650; text-wrap: initial; }
+  .os__step p { color: var(--ink-2); font-size: var(--t-small); line-height: 1.5; }
+  @media (min-width: 820px) {
+    .os__head { grid-column: 1 / span 5; }
+    .os__list { grid-column: 7 / -1; }
   }
 </style>

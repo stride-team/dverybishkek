@@ -1,51 +1,176 @@
 ---
-import { showroomDoors } from '~/lib/studio-doors';
+import { studioDoors } from '~/lib/studio-doors';
+import { plural } from '~/lib/format';
 import { routes } from '~/lib/routes';
 import Icon from '~/components/ui/Icon.astro';
-import Picture from '~/components/ui/Picture.astro';
+import DoorStage from '~/components/motion/DoorStage.astro';
 
-interface Props { preview?: boolean }
-const { preview = false } = Astro.props;
-const doors = preview ? showroomDoors.slice(0, 3) : showroomDoors;
+interface Props { preview?: boolean; compact?: boolean }
+const { preview = false, compact = false } = Astro.props;
+const selection = new Set(['grey-sidelight', 'transom', 'black-double']);
+const doors = preview ? studioDoors.filter((door) => selection.has(door.slug)) : studioDoors;
+const anyReverse = doors.some((door) => door.coverInterior);
+const sizes = '(min-width: 1024px) 31vw, (min-width: 560px) 46vw, 92vw';
 ---
 
-<section class:list={['studio', { 'container section': preview }]} id="door-photos" aria-labelledby="studio-title">
-  <div class="studio__head">
-    <h2 id="studio-title" class="h2">Фотографии дверей</h2>
-    {preview && <a class="link-arrow" href={`${routes.catalog}#door-photos`}>Все фотографии <Icon name="arrow-up-right" size={20} /></a>}
+<section class:list={['studio', { 'studio--preview': preview }]} id="door-photos" aria-labelledby="studio-title">
+  <div class:list={['studio__body', { container: preview }]}>
+    <div class:list={['studio__head', { 'studio__head--compact': compact }]}>
+      <div>
+        <h2 id="studio-title" class:list={['h2', { 'visually-hidden': compact }]}>{preview ? 'Двери GAUS' : 'Фотографии дверей'}</h2>
+        {compact && <p class="studio__count">{doors.length} {plural(doors.length, ['дверь', 'двери', 'дверей'])}</p>}
+      </div>
+      {preview && <a class="link-arrow" href={routes.catalog}>Смотреть весь каталог <Icon name="arrow-up-right" size={19} /></a>}
+      {compact && anyReverse && (
+        <p class="studio__hint"><Icon name="swap" size={18} /> <span class="studio__mouse-hint">Наведите на дверь, чтобы сменить ракурс</span><span class="studio__touch-hint">Выберите сторону под фото</span></p>
+      )}
+    </div>
+
+    <ul class="studio__grid" role="list">
+      {doors.map((door) => {
+        const other = door.coverInterior;
+        const id = `studio-${door.slug}`;
+        const frames = [{ key: 'exterior', media: door.cover }, ...(other ? [{ key: 'interior', media: other }] : [])];
+        return (
+          <li class="studio__card" data-studio-door={door.slug} data-door-gallery>
+            <div class="studio__image">
+              <DoorStage {id} {frames} {sizes} fit="contain" previewOnHover={!!other} />
+              {door.illustratedInterior && <span class="studio__illustration" data-dg-label-for="interior" hidden>Визуализация</span>}
+            </div>
+            <div class="studio__caption">
+              <h3 class="studio__name">{door.name}</h3>
+              <p class="studio__text">{door.tagline}</p>
+            </div>
+            <div class="studio__tools">
+              {other ? (
+                <div class="studio__sides" role="group" aria-label="Сторона двери">
+                  <a href={door.cover.src} data-no-prerender data-dg-target="exterior" aria-current="true">Лицевая</a>
+                  <a href={other.src} data-no-prerender data-dg-target="interior" aria-current="false" aria-label={door.illustratedInterior ? 'Обратная сторона, визуализация' : undefined}>Обратная</a>
+                </div>
+              ) : <span class="studio__single">Лицевая сторона</span>}
+              {frames.map((frame) => (
+                <a class="studio__zoom" data-quick-avoid href={frame.media.src} data-no-prerender data-dg-label-for={frame.key}
+                   hidden={frame.key !== 'exterior'} aria-label={`Увеличить фото. ${door.name}${frame.key === 'interior' ? ', обратная сторона' : ''}`}>
+                  <Icon name="zoom" size={20} />
+                </a>
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   </div>
-  <ul class="studio__grid" role="list">
-    {doors.map((door) => (
-      <li class="studio__card" data-studio-door={door.slug}>
-        <a class="studio__image" href={door.cover.src} aria-label={`Увеличить фото: ${door.name}`}>
-          <Picture media={door.cover} sizes="(min-width: 1024px) 30vw, (min-width: 540px) 45vw, 100vw" />
-        </a>
-        <h3 class="studio__name">{door.name}</h3>
-        <p class="studio__text">{door.tagline}</p>
-        {door.coverInterior && (
-          <a class="link-arrow studio__other" href={door.coverInterior.src}>
-            Вид с другой стороны <Icon name="arrow-up-right" size={16} />
-          </a>
-        )}
-      </li>
-    ))}
-  </ul>
 </section>
 
 <style>
-  .studio { scroll-margin-top: var(--s-8); }
-  .studio__head { display: flex; flex-wrap: wrap; gap: var(--s-4); justify-content: space-between; align-items: end; margin-bottom: var(--s-8); }
-  .studio__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-10) var(--col-gap); padding: 0; }
-  .studio__image { display: block; aspect-ratio: 4 / 5; background: #3b3631; border: 1px solid var(--line); border-radius: var(--r-1); overflow: hidden; }
-  .studio__image :global(picture), .studio__image :global(img) { display: block; width: 100%; height: 100%; }
-  .studio__image:hover { border-color: var(--brass); }
-  .studio__name { margin-top: var(--s-4); font-family: var(--f-display); font-size: var(--t-h4); font-weight: 500; line-height: 1.2; }
-  .studio__text { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--t-small); }
-  .studio__other { margin-top: var(--s-2); font-size: var(--t-small); }
-  @media (min-width: 540px) {
+  .studio { scroll-margin-top: var(--s-6); }
+  .studio--preview {
+    padding-block: clamp(var(--s-12), 7.4vw, var(--s-32));
+    border-block: 1px solid var(--line);
+    background: var(--milk-2);
+  }
+  .studio [hidden] { display: none !important; }
+  .studio__head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    align-items: end;
+    justify-content: space-between;
+    margin-bottom: var(--s-5);
+  }
+  .studio--preview .studio__head { margin-bottom: clamp(var(--s-6), 2.5vw, var(--s-10)); }
+  .studio--preview h2 { font-size: clamp(2.15rem, 4.6vw, 4.65rem); letter-spacing: var(--track-display); }
+  .studio__head--compact {
+    align-items: center;
+    min-height: 44px;
+    padding-bottom: var(--s-2);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-small);
+  }
+  .studio__count { font-weight: 650; }
+  .studio__hint { color: var(--ink-2); display: inline-flex; align-items: center; gap: var(--s-2); }
+  .studio__mouse-hint { display: none; }
+  .studio__hint :global(svg) { color: var(--brass-ink); flex: none; }
+  .studio__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-6) var(--col-gap); }
+  .studio__card {
+    display: flex; flex-direction: column; min-width: 0;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--r-1);
+    transition: border-color var(--d-micro) var(--ease), transform var(--d-micro) var(--ease);
+  }
+  .studio__image { position: relative; overflow: hidden; background: #fefefe; border-top-left-radius: inherit; border-top-right-radius: inherit; }
+  .studio__image :global(.door-stage) { width: 100%; background: #fefefe; }
+  .studio__illustration {
+    position: absolute; z-index: 2; inset: auto auto var(--s-2) var(--s-2);
+    padding: var(--s-1) var(--s-2); border: 1px solid var(--line-strong);
+    border-radius: var(--r-1); background: var(--paper);
+    color: var(--ink); font-size: var(--t-micro); pointer-events: none;
+  }
+  .studio__caption {
+    display: grid; gap: var(--s-1); flex: 1;
+    padding: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .studio__name { font-family: var(--f-display); font-size: var(--t-h4); font-weight: 650; line-height: 1.2; text-wrap: initial; }
+  .studio__text { color: var(--ink-2); font-size: var(--t-small); line-height: 1.45; }
+  .studio__tools {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s-2);
+    margin-inline: var(--s-4); padding-block: var(--s-2);
+    border-top: 1px solid var(--line);
+  }
+  .studio__sides { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1); }
+  .studio__sides a, .studio__single {
+    min-height: var(--tap); display: inline-flex; align-items: center;
+    font-size: var(--t-micro); line-height: 1.2; color: var(--ink-2);
+  }
+  .studio__sides a {
+    border: 1px solid transparent;
+    padding-inline: var(--s-2); text-decoration: none;
+    border-radius: var(--r-1);
+    transition: color var(--d-micro) var(--ease), background-color var(--d-micro) var(--ease);
+  }
+  .studio__sides a[aria-current='true'] { border-color: var(--line); color: var(--ink); background: var(--milk-2); }
+  .studio__sides a:hover { color: var(--ink); background: var(--milk-2); }
+  .studio__zoom {
+    display: inline-grid; place-items: center; width: var(--tap); height: var(--tap); flex: none;
+    margin-inline-start: auto; border-radius: 50%; border: 1px solid var(--line);
+    text-decoration: none; color: var(--ink);
+    transition: background-color var(--d-micro) var(--ease), border-color var(--d-micro) var(--ease);
+  }
+  .studio__zoom:hover { background: var(--milk-2); border-color: var(--brass); }
+  .studio__image :global(.door-stage__frame img) { transition: transform .44s var(--ease); }
+  @media (hover: hover) and (pointer: fine) {
+    .studio__mouse-hint { display: inline; }
+    .studio__touch-hint { display: none; }
+    .studio__card:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+    .studio__image:hover :global(.door-stage__frame img) { transform: scale(1.022); }
+  }
+  .studio__card:focus-within { border-color: var(--brass); }
+  @media (min-width: 560px) {
     .studio__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (min-width: 1024px) {
-    .studio__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .studio__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-8) var(--col-gap); }
+  }
+  @media (width < 1180px) {
+    .studio__card {
+      --clear-controls: max(var(--s-4), calc(var(--quick-action-edge) + var(--quick-action-trigger) + var(--s-2) - var(--gutter)));
+    }
+  }
+  @media (width < 560px) {
+    .studio__caption { padding-inline-end: var(--clear-controls); }
+    .studio__tools { margin-inline-end: var(--clear-controls); }
+  }
+  @media (560px <= width < 1024px) {
+    .studio__card:nth-child(2n) .studio__caption { padding-inline-end: var(--clear-controls); }
+    .studio__card:nth-child(2n) .studio__tools { margin-inline-end: var(--clear-controls); }
+  }
+  @media (1024px <= width < 1180px) {
+    .studio__card:nth-child(3n) .studio__caption { padding-inline-end: var(--clear-controls); }
+    .studio__card:nth-child(3n) .studio__tools { margin-inline-end: var(--clear-controls); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .studio__card:hover, .studio__image:hover :global(.door-stage__frame img) { transform: none; }
   }
 </style>

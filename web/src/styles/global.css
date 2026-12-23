@@ -256,6 +256,9 @@ textarea.input { min-height: 120px; padding-block: var(--s-3); resize: vertical;
 }
 
 /* motion: micro-interactions (gaus-motion) */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :is(.gaus-home, .gaus-catalog) .btn:hover:not(:active):not(:disabled) { transform: translateY(-1px); }
+}
 .btn:hover .btn__icon, .btn:focus-visible .btn__icon { transform: translateX(4px); }
 .link-arrow:focus-visible { background-size: calc(100% - 22px) 1px; }
 .link-arrow:hover svg, .link-arrow:focus-visible svg { transform: translate(3px, -3px); }
