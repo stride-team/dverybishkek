@@ -12,7 +12,7 @@ import JsFlag from '~/components/catalog/JsFlag.astro';
 
 const ids = [...new Set((Astro.url.searchParams.get('ids') ?? '').split(',').map((s) => s.trim()).filter((s) => /^[a-z0-9-]{1,80}$/.test(s)))].slice(0, 3);
 const found = (await Promise.all(ids.map((s) => getProduct(s)))).filter((p): p is Product => !!p);
-const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Каталог', href: routes.catalog }, { label: 'Сравнение', href: routes.compare }];
+const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Наши работы', href: routes.projects }, { label: 'Сравнение', href: routes.compare }];
 const hrefWithout = (slug: string) => {
   const rest = found.map((p) => p.slug).filter((s) => s !== slug);
   return rest.length ? `${routes.compare}?ids=${rest.join(',')}` : routes.compare;
@@ -57,12 +57,12 @@ const same = (r: Row) => r.values.every((v) => v === r.values[0]);
     </div>
     {found.length === 0 ? (
       <div class="cmp__empty" data-empty>
-        <p class="lead">Добавьте до трёх моделей кнопкой «Сравнить» в каталоге — здесь появятся цена, отделка и характеристики рядом.</p>
-        <a class="btn" href={routes.catalog}><span>Открыть каталог</span><Icon name="arrow-right" class="btn__icon" /></a>
+        <p class="lead">Добавьте до трёх вариантов кнопкой «Сравнить» на странице двери. Здесь появятся отделка, характеристики и данные о стоимости.</p>
+        <a class="btn" href={routes.projects}><span>Посмотреть работы</span><Icon name="arrow-right" class="btn__icon" /></a>
       </div>
     ) : (
       <>
-        {found.length === 1 && <p class="lead cmp__one">Добавьте ещё одну модель, чтобы увидеть отличия. <a class="text-link" href={routes.catalog}>В каталог</a></p>}
+        {found.length === 1 && <p class="lead cmp__one">Добавьте ещё одну модель, чтобы увидеть отличия. <a class="text-link" href={routes.projects}>Наши работы</a></p>}
         <div class="cmp__scroll" tabindex="0" role="region" aria-label="Таблица сравнения">
           <table class="ct" data-table style={`--n:${found.length}`}>
             <thead>
@@ -73,7 +73,7 @@ const same = (r: Row) => r.values.every((v) => v === r.values[0]);
                     <div class="ct__ph">
                       {p.cover ? <Picture media={p.cover} sizes="200px" alt="" position="50% 50%" /> : p.elevation ? <DoorElevation elevation={p.elevation} label="" /> : null}
                     </div>
-                    <a class="ct__name" href={routes.catalogItem(p.slug)}>{p.name}</a>
+                    <a class="ct__name" href={routes.doorExample(p.slug)}>{p.name}</a>
                     <span class="ct__sku num">{skuDisplay(p.sku)}</span>
                     {p.status === 'archived' && <span class="ct__flag">Снята с публикации</span>}
                     <a class="ct__rm" href={hrefWithout(p.slug)} data-remove={p.slug}>Убрать</a>
@@ -94,7 +94,7 @@ const same = (r: Row) => r.values.every((v) => v === r.values[0]);
             ))}
           </table>
         </div>
-        <p class="cmp__foot"><a class="link-arrow" href={routes.catalog}>Добавить модель<Icon name="arrow-right" size={18} /></a></p>
+        <p class="cmp__foot"><a class="link-arrow" href={routes.projects}>Добавить модель<Icon name="arrow-right" size={18} /></a></p>
       </>
     )}
   </div>

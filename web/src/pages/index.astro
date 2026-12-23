@@ -43,7 +43,7 @@ function whereItem(purpose: 'apartment' | 'house', title: string) {
   if (!pick) return null;
   usedCover.add(pick.id);
   const n = models.length;
-  return { href: routes.catalogItem(cat.slug), title, note: `${n} ${plural(n, ['модель', 'модели', 'моделей'])}`, media: pick };
+  return { href: routes.doorExample(cat.slug), title, note: `${n} ${plural(n, ['модель', 'модели', 'моделей'])}`, media: pick };
 }
 const apartment = whereItem('apartment', 'Для квартиры');
 const house = whereItem('house', 'Для дома');
@@ -69,7 +69,7 @@ const preloadImage = webp ? { srcset: webp, sizes: heroSizes, type: 'image/webp'
 
 const priceTxt = priceFrom ? ` — от ${som(priceFrom).replace(/\u202f/g, ' ')} сом` : '';
 const title = `Входные двери в Бишкеке на заказ${priceTxt} | GAUS`;
-const description = `Бронированные входные двери GAUS по вашим размерам в Бишкеке. Каталог моделей, расчёт стоимости${priceFrom ? ` — от ${som(priceFrom).replace(/\u202f/g, ' ')} сом` : ''}, изготовление под нестандартный проём.`;
+const description = `Бронированные входные двери GAUS по вашим размерам в Бишкеке. Примеры работ, расчёт стоимости${priceFrom ? ` — от ${som(priceFrom).replace(/\u202f/g, ' ')} сом` : ''}, изготовление под нестандартный проём.`;
 ---
 <Base
   title={title}

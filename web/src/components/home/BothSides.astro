@@ -13,7 +13,7 @@ import { routes } from '~/lib/routes';
 interface Props { product: ProductCard }
 const { product: p } = Astro.props;
 const ext = p.cover!, int = p.coverInterior!;
-const href = (v: 'exterior' | 'interior') => `${routes.catalogItem(p.slug)}?view=${v}`;
+const href = (v: 'exterior' | 'interior') => `${routes.doorExample(p.slug)}?view=${v}`;
 const sides = [
   { key: 'exterior', word: 'Снаружи', finish: p.defaultExterior, media: ext },
   { key: 'interior', word: 'Изнутри', finish: p.defaultInterior, media: int },

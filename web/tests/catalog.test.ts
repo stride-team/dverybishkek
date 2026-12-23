@@ -141,8 +141,8 @@ test('buildQuery: стабильный порядок, значения чере
   s.price = 'ot-35000';
   assert.equal(buildQuery(s), 'color=grafit,orekh&opening=vnutr&price=ot-35000&sort=price-desc&page=2');
   assert.equal(buildQuery(emptyState()), '');
-  assert.equal(catalogHref(emptyState()), '/catalog/');
-  assert.equal(catalogHref({ ...emptyState(), page: 2 }), '/catalog/?page=2');
+  assert.equal(catalogHref(emptyState()), '/raboty/');
+  assert.equal(catalogHref({ ...emptyState(), page: 2 }), '/raboty/?page=2');
 });
 
 test('parseQuery ∘ buildQuery: туда и обратно без потерь', () => {

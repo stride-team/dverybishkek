@@ -4,6 +4,7 @@
  * Owner: gaus-catalog.
  */
 import type { FacetDefinition, FacetKey, ProductCard } from './types';
+import { routes } from './routes.ts';
 
 export const PAGE_SIZE = 9;
 export const FACET_KEYS: FacetKey[] = ['purpose', 'color', 'material', 'construction', 'opening'];
@@ -210,12 +211,12 @@ export function buildQuery(s: CatalogState): string {
   return parts.join('&');
 }
 
-export function catalogHref(s: CatalogState, base = '/catalog/'): string {
+export function catalogHref(s: CatalogState, base: string = routes.projects): string {
   const q = buildQuery(s);
   return q ? `${base}?${q}` : base;
 }
 
-/** True when any filter or non-default sort is set: such URLs are noindex with canonical /catalog/. */
+/** True when any filter or non-default sort is set. */
 export function hasRefinement(s: CatalogState): boolean {
   return FACET_KEYS.some((k) => s[k].length > 0) || s.price !== null || s.sort !== 'popular';
 }

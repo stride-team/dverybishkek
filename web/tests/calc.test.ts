@@ -5,7 +5,7 @@ import { buildMessage, modelUrl, parseMm, phoneLooksValid, sizeWarning, whatsapp
 const base: CalcDraft = {
   objectType: 'house', widthMm: 980, heightMm: 2100, sizeUnknown: false,
   model: { name: 'Грань', sku: 'G-01' }, exterior: 'Графит', interior: 'Светлый дуб',
-  modelUrl: 'https://gaus.example/catalog/gran-g01/?ext=grafit-relef&int=dub-svetlyj',
+  modelUrl: 'https://gaus.example/raboty/dveri/gran-g01/?ext=grafit-relef&int=dub-svetlyj',
   projectTitle: null, help: false, task: null,
 };
 
@@ -15,7 +15,7 @@ test('сообщение повторяет пример макета (PDF, ст
     m,
     'Здравствуйте! Хочу узнать стоимость двери «Грань» G–01 для частного дома. Проём примерно 980 × 2100 мм. Снаружи графит, внутри светлый дуб.\n\n' +
       'Подскажите, что входит в цену и сколько времени займёт изготовление?\n\n' +
-      'Ссылка на модель: https://gaus.example/catalog/gran-g01/?ext=grafit-relef&int=dub-svetlyj',
+      'Ссылка на модель: https://gaus.example/raboty/dveri/gran-g01/?ext=grafit-relef&int=dub-svetlyj',
   );
 });
 
@@ -58,8 +58,8 @@ test('whatsappLink: нет номера — нет ссылки', () => {
 });
 
 test('ссылка на модель абсолютная, с ext и int, без лишнего', () => {
-  assert.equal(modelUrl('https://gaus.kg/', 'gran-g01', 'a', 'b'), 'https://gaus.kg/catalog/gran-g01/?ext=a&int=b');
-  assert.equal(modelUrl('https://gaus.kg', 'gran-g01'), 'https://gaus.kg/catalog/gran-g01/');
+  assert.equal(modelUrl('https://gaus.kg/', 'gran-g01', 'a', 'b'), 'https://gaus.kg/raboty/dveri/gran-g01/?ext=a&int=b');
+  assert.equal(modelUrl('https://gaus.kg', 'gran-g01'), 'https://gaus.kg/raboty/dveri/gran-g01/');
 });
 
 test('размеры: разбор и мягкая проверка', () => {

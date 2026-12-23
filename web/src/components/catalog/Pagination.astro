@@ -4,7 +4,7 @@ const { page, pages, hrefFor } = Astro.props;
 const nums = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 1);
 ---
 {pages > 1 && (
-  <nav class="pager" aria-label="Страницы каталога">
+  <nav class="pager" aria-label="Страницы вариантов исполнения">
     {page > 1 ? <a class="pager__step" href={hrefFor(page - 1)} rel="prev">Назад</a> : <span class="pager__step is-off" aria-hidden="true">Назад</span>}
     <ol role="list" class="pager__list">
       {nums.map((n, i) => (

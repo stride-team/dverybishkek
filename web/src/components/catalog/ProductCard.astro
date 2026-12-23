@@ -29,7 +29,7 @@ const {
   showCompare = false, note = null, morph = true,
 } = Astro.props;
 const H = headingLevel;
-const href = routes.catalogItem(product.slug);
+const href = routes.doorExample(product.slug);
 const vt = morph ? `view-transition-name:door-${product.slug}` : undefined;
 const archived = product.status === 'archived';
 ---

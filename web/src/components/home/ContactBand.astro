@@ -15,7 +15,7 @@ const { settings } = Astro.props;
       <h2 id="cb-h" class="h2">Узнать стоимость</h2>
       <p class="lead">Размеры можно указать позже. Менеджер перезвонит и поможет с выбором.</p>
       <ul class="cb__paths" role="list">
-        <li><a href={routes.catalog}><span>Выбрать модель</span><Icon name="arrow-right" size={24} /></a></li>
+        <li><a href={routes.projects}><span>Посмотреть работы</span><Icon name="arrow-right" size={24} /></a></li>
         <li><a href={calcHref({ help: true })}><span>Помогите подобрать</span><Icon name="arrow-right" size={24} /></a></li>
       </ul>
       <LeadForm compact kind="callback" title="Перезвоним и рассчитаем" />

@@ -1,0 +1,529 @@
+---
+import Base from '~/layouts/Base.astro';
+import { getCatalog, getProduct, getProjects, getSettings } from '~/lib/api';
+import { SORTS, sortProducts, parseQuery } from '~/lib/catalog';
+import { skuDisplay } from '~/lib/format';
+import { calcHref, routes } from '~/lib/routes';
+import { breadcrumbLd, faqLd, productLd } from '~/lib/seo';
+import type { Finish, Product, ProductCard as Card, Variant } from '~/lib/types';
+import Breadcrumbs from '~/components/layout/Breadcrumbs.astro';
+import NotFound from '~/components/layout/NotFound.astro';
+import Icon from '~/components/ui/Icon.astro';
+import Picture from '~/components/ui/Picture.astro';
+import DoorStage from '~/components/motion/DoorStage.astro';
+import DoorElevation from '~/components/catalog/DoorElevation.astro';
+import FavoriteButton from '~/components/catalog/FavoriteButton.astro';
+import CompareToggle from '~/components/catalog/CompareToggle.astro';
+import PriceTag from '~/components/catalog/PriceTag.astro';
+import ProductCard from '~/components/catalog/ProductCard.astro';
+import ProductGrid from '~/components/catalog/ProductGrid.astro';
+import JsFlag from '~/components/catalog/JsFlag.astro';
+import EmptyCatalog from '~/components/catalog/EmptyCatalog.astro';
+
+const slug = Astro.params.slug ?? '';
+const q = Astro.url.searchParams;
+const [settings, catalog] = await Promise.all([getSettings(), getCatalog()]);
+const category = catalog.categories.find((c) => c.slug === slug) ?? null;
+const catProducts = category ? catalog.products.filter((p) => p.categorySlugs.includes(category.slug)) : [];
+const product: Product | null = category ? null : await getProduct(slug, q.get('preview'));
+const kind: 'category' | 'product' | 'archived' | 'missing' =
+  category ? 'category' : !product ? 'missing' : product.status === 'archived' ? 'archived' : 'product';
+if (kind === 'missing') Astro.response.status = 404;
+if (kind === 'archived') Astro.response.status = 410;
+
+// ---------------------------------------------------------------- category
+const sortKey = parseQuery(q, catalog.facets).sort;
+const catSorted = sortProducts(catProducts, sortKey);
+let catProject = null as Awaited<ReturnType<typeof getProjects>>[number] | null;
+if (category) {
+  const projects = await getProjects();
+  catProject = projects.find((p) => p.productSlug && catProducts.some((c) => c.slug === p.productSlug)) ?? projects.find((p) => p.objectType === category.purpose) ?? null;
+}
+
+// ---------------------------------------------------------------- product
+function resolve(p: Product): { variant: Variant | null; ext: Finish | null; int: Finish | null } {
+  const ex = q.get('ext'), inn = q.get('int');
+  const v = p.variants.find((x) => x.exteriorFinishId === ex && x.interiorFinishId === inn)
+    ?? p.variants.find((x) => x.exteriorFinishId === ex && x.isDefault)
+    ?? p.variants.find((x) => x.exteriorFinishId === ex)
+    ?? p.variants.find((x) => x.isDefault) ?? p.variants[0] ?? null;
+  const f = (id: string | undefined) => p.finishes.find((x) => x.id === id) ?? null;
+  return { variant: v, ext: f(v?.exteriorFinishId) ?? p.finishes.find((x) => x.side === 'exterior') ?? null, int: f(v?.interiorFinishId) ?? p.finishes.find((x) => x.side === 'interior') ?? null };
+}
+
+const sel = product ? resolve(product) : { variant: null, ext: null, int: null };
+const shownPrice = product ? (sel.variant?.price ?? (sel.variant?.isDefault || !product.variants.length ? product.price : null)) : null;
+
+const frames: { key: string; label: string; media: NonNullable<Card['cover']> }[] = [];
+if (product) {
+  const ex = sel.ext?.media ?? product.gallery.exterior[0] ?? product.cover;
+  const inn = sel.int?.media ?? product.gallery.interior[0] ?? product.coverInterior;
+  const det = product.gallery.detail[0] ?? product.hardware.find((h) => h.media)?.media ?? null;
+  if (ex) frames.push({ key: 'exterior', label: 'Снаружи', media: ex });
+  if (inn) frames.push({ key: 'interior', label: 'Изнутри', media: inn });
+  if (det) frames.push({ key: 'detail', label: 'Детали', media: det });
+}
+const viewParam = q.get('view');
+const initialKey = frames.find((f) => f.key === viewParam)?.key ?? frames[0]?.key;
+const hw0 = product?.hardware[0] ?? null;
+const extFinishes = product?.finishes.filter((f) => f.side === 'exterior') ?? [];
+const intFinishes = product?.finishes.filter((f) => f.side === 'interior') ?? [];
+const compatInt = new Set(product?.variants.filter((v) => v.exteriorFinishId === sel.ext?.id).map((v) => v.interiorFinishId));
+const hasConfigurator = extFinishes.length + intFinishes.length > 0 && (extFinishes.length > 1 || intFinishes.length > 1);
+const noPhoto = (sel.ext && !sel.ext.media) || (sel.int && !sel.int.media);
+const hasPrice = !!product && (product.priceIncludes.length + product.priceExtras.length + product.priceFactors.length) > 0;
+const specGroups = product ? [...new Set(product.specs.map((s) => s.group))].map((g) => ({ group: g, rows: product.specs.filter((s) => s.group === g) })) : [];
+const hasScheme = !!product && (!!product.elevation);
+const hasTerms = !!product && (product.orderTerms.length > 0 || !!product.warranty);
+const calc = product ? calcHref({ model: product.slug, ext: sel.ext?.id, int: sel.int?.id }) : routes.calc;
+
+const clientData = product ? JSON.stringify({
+  slug: product.slug,
+  price: product.price,
+  finishes: product.finishes.map((f) => ({ id: f.id, side: f.side, name: f.name, swatch: f.swatch, description: f.description, media: f.media && { src: f.media.src, alt: f.media.alt, width: f.media.width, height: f.media.height, color: f.media.color, variants: f.media.variants } })),
+  variants: product.variants.map((v) => ({ id: v.id, e: v.exteriorFinishId, i: v.interiorFinishId, price: v.price, d: v.isDefault })),
+}).replace(/</g, '\\u003c') : '';
+
+// alternatives for archived page
+let alternatives = product?.alternatives ?? [];
+if (kind === 'archived' && alternatives.length < 2) {
+  const extra = catalog.products.filter((c) => c.slug !== product!.slug && c.purposes.some((x) => product!.purposes.includes(x)) && !alternatives.some((a) => a.product.slug === c.slug)).slice(0, 2 - alternatives.length);
+  alternatives = [...alternatives, ...extra.map((c) => ({ product: c, difference: '' }))];
+}
+alternatives = alternatives.slice(0, 2);
+
+const example = product ?? category;
+const crumbs = example ? [
+  { label: 'Главная', href: routes.home },
+  { label: 'Наши работы', href: routes.projects },
+  { label: example.name, href: routes.doorExample(slug) },
+] : [];
+const productTitle = product ? (product.seo.title ?? `Входная дверь «${product.name}» ${product.sku} — GAUS`) : '';
+const productDesc = product ? (product.seo.description ?? product.lead) : '';
+---
+{kind === 'missing' && (
+  <Base title="Не найдено — GAUS" description="Такого примера двери нет на сайте." noindex canonical={null}>
+    <NotFound title="Такой страницы нет" />
+  </Base>
+)}
+
+{kind === 'category' && category && (
+  <Base
+    title={category.seo.title ?? `${category.h1} — GAUS, Бишкек`}
+    description={category.seo.description ?? category.lead}
+    canonical={routes.doorExample(category.slug)}
+    noindex={sortKey !== 'popular' || catProducts.length === 0}
+    jsonLd={[breadcrumbLd(settings, crumbs)]}
+  >
+    <JsFlag />
+    <div class="container cp">
+      <Breadcrumbs items={crumbs} />
+      <h1 class="h1 cp__h1">{category.h1}</h1>
+      <div class="cp__intro">
+        <p class="lead">{category.lead}</p>
+        {category.advice.length > 0 && (
+          <div class="cp__advice">
+            <h2 class="pdp-label">Совет</h2>
+            {category.advice.map((a) => <p>{a}</p>)}
+          </div>
+        )}
+      </div>
+      {catProducts.length === 0 ? <EmptyCatalog title="В этом разделе пока нет моделей" /> : <>
+      <form class="cp__sort" method="get" action={routes.doorExample(category.slug)}>
+        <p class="cp__count"><span class="num">{catSorted.length}</span> {catSorted.length === 1 ? 'модель' : catSorted.length < 5 ? 'модели' : 'моделей'}</p>
+        <label class="sort"><span class="sort__label">Порядок</span>
+          <select name="sort" class="sort__select" data-autosubmit>
+            {SORTS.map((s) => <option value={s.slug} selected={s.slug === sortKey}>{s.label}</option>)}
+          </select>
+        </label>
+        <noscript><button class="btn btn--ghost" type="submit">Применить</button></noscript>
+      </form>
+      <ProductGrid products={catSorted} sort={sortKey} />
+      </>}
+      {catProject && (
+        <aside class="cp__work">
+          <p class="pdp-label">Пример работы</p>
+          <a class="cp__work-link h3" href={routes.project(catProject.slug)}>{catProject.title}<Icon name="arrow-up-right" size={28} /></a>
+          {catProject.area && <p class="muted">{catProject.area}</p>}
+        </aside>
+      )}
+      <p class="cp__all"><a class="link-arrow" href={routes.projects}>Все работы <Icon name="arrow-right" size={18} /></a></p>
+    </div>
+  </Base>
+)}
+
+{kind === 'archived' && product && (
+  <Base title={`«${product.name}» снята с публикации — GAUS`} description="Модель снята с публикации. Посмотрите похожие двери GAUS." noindex canonical={null}>
+    <div class="container cp">
+      <Breadcrumbs items={crumbs} />
+      <h1 class="h1 cp__h1">Модель снята с публикации</h1>
+      <p class="lead">Дверь «{product.name}» {skuDisplay(product.sku)} снята с публикации. Посмотрите другие варианты исполнения.</p>
+      <p><a class="link-arrow" href={calcHref({ help: true })}>Попросить помочь с выбором<Icon name="arrow-up-right" size={18} /></a></p>
+      <ul class="alts" role="list">
+        {alternatives.map((a) => <li><ProductCard product={a.product} headingLevel="h2" note={a.difference || null} morph={false} /></li>)}
+      </ul>
+      <p class="cp__all"><a class="link-arrow" href={routes.projects}>Все работы <Icon name="arrow-right" size={18} /></a></p>
+    </div>
+  </Base>
+)}
+
+{kind === 'product' && product && (
+  <Base
+    title={productTitle}
+    description={productDesc}
+    canonical={routes.doorExample(product.slug)}
+    noindex={!!q.get('preview')}
+    ogImage={product.cover}
+    ogType="product"
+    jsonLd={[productLd(settings, product), breadcrumbLd(settings, crumbs), ...(product.faq.length ? [faqLd(product.faq)] : [])]}
+    preloadAccent={false}
+  >
+    <JsFlag />
+    <div class="container pp" data-door-gallery data-product={product.slug}>
+      <Breadcrumbs items={crumbs} />
+      <div class="pp__top">
+        {frames.length > 1 && (
+          <div class="pp__thumbs" role="group" aria-label="Виды двери">
+            {frames.map((f) => (
+              <button type="button" class="thumb" data-dg-target={f.key} aria-pressed={f.key === initialKey ? 'true' : 'false'} aria-label={f.label}>
+                <Picture media={f.media} sizes="96px" alt="" position={f.media.frame ? `50% ${(f.media.frame.y + f.media.frame.h / 2) * 100}%` : undefined} />
+              </button>
+            ))}
+          </div>
+        )}
+        <div class="pp__stage">
+          {frames.length ? (
+            <DoorStage id="door-stage" frames={frames.map((f) => ({ key: f.key, media: f.media }))} initial={initialKey} sizes="(min-width: 1024px) 44vw, 100vw" priority ratio="100 / 135" transitionName={`door-${product.slug}`} />
+          ) : product.elevation ? (
+            <div class="pp__elev" style={`view-transition-name:door-${product.slug}`}><DoorElevation elevation={product.elevation} sizes={product.sizes} label={`Схема двери «${product.name}»`} /><span class="pp__elev-tag">Схема. Фото модели пока нет</span></div>
+          ) : null}
+        </div>
+        <div class="pp__info">
+          <p class="eyebrow">GAUS / {skuDisplay(product.sku)} • {product.kind}</p>
+          <div class="pp__title">
+            <h1 class="pp__h1" data-quick-model={product.name}>{product.name}</h1>
+            <FavoriteButton slug={product.slug} name={product.name} variant="plain" />
+          </div>
+          <p class="pp__price"><PriceTag price={shownPrice} variant="full" live /></p>
+          <p class="pp__hint">Зависит от размеров проёма и комплектации.</p>
+
+          <div class="pp__tabs-wrap">
+            {frames.length > 1 && (
+              <div class="ptabs" role="tablist" aria-label="Вид двери">
+                {frames.map((f) => (
+                  <button type="button" role="tab" id={`tab-${f.key}`} class="ptab" data-dg-target={f.key} aria-controls="door-stage" aria-selected={f.key === initialKey ? 'true' : 'false'} tabindex={f.key === initialKey ? 0 : -1}>{f.label}</button>
+                ))}
+              </div>
+            )}
+            <div class="pp__cap">
+              {frames.map((f) => (
+                <div class="cap" data-dg-caption={f.key} hidden={f.key !== initialKey}>
+                  {f.key === 'detail' ? (
+                    hw0 && <><p class="cap__name"><span class="cap__sw cap__sw--brass"></span>{hw0.name}</p>{hw0.description && <p class="cap__text">{hw0.description}</p>}</>
+                  ) : (() => {
+                    const fin = f.key === 'exterior' ? sel.ext : sel.int;
+                    return fin && <>
+                      <p class="cap__name"><span class="cap__sw" data-cap-sw={f.key} style={`background:${fin.swatch}`}></span><span data-cap-name={f.key}>{fin.name}</span></p>
+                      <p class="cap__text" data-cap-text={f.key}>{fin.description}</p>
+                    </>;
+                  })()}
+                </div>
+              ))}
+            </div>
+          </div>
+          <p class="pp__note" data-photo-note hidden={!noPhoto}>Фото этого варианта пока нет, показан исходный снимок</p>
+
+          <div class="pp__actions">
+            <a class="btn" href={calc} data-calc-link data-main-cta>
+              <span>Рассчитать стоимость</span><Icon name="arrow-right" class="btn__icon" />
+            </a>
+            {hasPrice && <a class="link-arrow" href="#price">Что входит в цену<Icon name="arrow-up-right" size={18} /></a>}
+          </div>
+          <p class="pp__later">Точные размеры можно указать позже.</p>
+          <div class="pp__tools"><CompareToggle slug={product.slug} /></div>
+        </div>
+      </div>
+    </div>
+
+    {hasConfigurator && (
+      <section class="sec" id="configurator" aria-labelledby="cfg-title">
+        <div class="container sec__grid">
+          <div class="sec__head"><h2 class="h3" id="cfg-title">Отделка снаружи и изнутри</h2><p class="sec__sub">Модель остаётся той же. Доступны только сочетания, которые мы делаем.</p></div>
+          <form class="cfg sec__body" method="get" action={routes.doorExample(product.slug)} data-configurator>
+            <fieldset class="cfg__group">
+              <legend class="cfg__legend">Отделка снаружи</legend>
+              <ul role="list" class="cfg__list">
+                {extFinishes.map((f) => (
+                  <li><label class="fin"><input type="radio" name="ext" value={f.id} checked={f.id === sel.ext?.id} /><span class="fin__sw" style={`background:${f.swatch}`}></span><span class="fin__text"><span class="fin__name">{f.name}</span>{f.material && <span class="fin__mat">{f.material}</span>}</span></label></li>
+                ))}
+              </ul>
+            </fieldset>
+            <fieldset class="cfg__group">
+              <legend class="cfg__legend">Отделка изнутри</legend>
+              <ul role="list" class="cfg__list">
+                {intFinishes.map((f) => {
+                  const ok = compatInt.has(f.id);
+                  return (
+                    <li><label class:list={['fin', !ok && 'is-off']}><input type="radio" name="int" value={f.id} checked={f.id === sel.int?.id} disabled={!ok} aria-describedby={!ok ? 'cfg-why' : undefined} /><span class="fin__sw" style={`background:${f.swatch}`}></span><span class="fin__text"><span class="fin__name">{f.name}</span>{f.material && <span class="fin__mat">{f.material}</span>}</span></label></li>
+                  );
+                })}
+              </ul>
+              <p class="cfg__why" id="cfg-why" data-why hidden={intFinishes.every((f) => compatInt.has(f.id))}>Затемнённые варианты не сочетаются с выбранной отделкой снаружи.</p>
+            </fieldset>
+            <div class="cfg__foot">
+              <p class="cfg__price">Цена выбранной комплектации: <strong class="num"><PriceTag price={shownPrice} variant="full" live /></strong></p>
+              <noscript><button class="btn btn--ghost" type="submit">Применить выбор</button></noscript>
+              <button type="button" class="copy" data-share><Icon name="copy" size={18} /><span>Поделиться выбором</span></button>
+            </div>
+            <p class="visually-hidden" role="status" aria-live="polite" data-cfg-live></p>
+          </form>
+        </div>
+      </section>
+    )}
+
+    {hasPrice && (
+      <section class="sec" id="price" aria-labelledby="price-title">
+        <div class="container sec__grid">
+          <div class="sec__head"><h2 class="h3" id="price-title">Состав цены</h2><p class="sec__sub">Неподтверждённую сумму мы не показываем — называем цену после расчёта.</p></div>
+          <div class="sec__body plist">
+            {product.priceIncludes.length > 0 && <div><h3 class="h4">В базовой цене</h3><ul class="ticks" role="list">{product.priceIncludes.map((x) => <li>{x}</li>)}</ul></div>}
+            {product.priceExtras.length > 0 && <div><h3 class="h4">Оплачивается отдельно</h3><ul class="ticks ticks--plus" role="list">{product.priceExtras.map((x) => <li>{x}</li>)}</ul></div>}
+            {product.priceFactors.length > 0 && <div><h3 class="h4">Что меняет расчёт</h3><ul class="ticks ticks--dot" role="list">{product.priceFactors.map((x) => <li>{x}</li>)}</ul></div>}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {(specGroups.length > 0 || hasScheme) && (
+      <section class="sec" id="construction" aria-labelledby="con-title">
+        <div class="container sec__grid">
+          <div class="sec__head"><h2 class="h3" id="con-title">Конструкция</h2>{product.sizes && <p class="sec__sub">Допустимые размеры: ширина {product.sizes.widthMinMm}–{product.sizes.widthMaxMm} мм, высота {product.sizes.heightMinMm}–{product.sizes.heightMaxMm} мм.</p>}</div>
+          <div class="sec__body con">
+            {specGroups.length > 0 && (
+              <div class="specs">
+                {specGroups.map((g) => (
+                  <section class="spec">
+                    <h3 class="spec__group">{g.group}</h3>
+                    <dl class="spec__rows">{g.rows.map((r) => <><dt>{r.label}</dt><dd>{r.value}</dd></>)}</dl>
+                  </section>
+                ))}
+              </div>
+            )}
+            {hasScheme && product.elevation && (
+              <figure class="scheme">
+                <div class="scheme__box"><DoorElevation elevation={product.elevation} sizes={product.sizes} dimensions fit="meet" label={`Схема двери «${product.name}» с размерами`} /></div>
+                <figcaption>Схема. Размеры — допустимый диапазон для этой модели.</figcaption>
+              </figure>
+            )}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {hasTerms && (
+      <section class="sec" id="terms" aria-labelledby="terms-title">
+        <div class="container sec__grid">
+          <div class="sec__head"><h2 class="h3" id="terms-title">Заказ и условия</h2></div>
+          <div class="sec__body">
+            {product.orderTerms.length > 0 && <dl class="terms">{product.orderTerms.map((t) => <><dt>{t.label}</dt><dd>{t.value}</dd></>)}</dl>}
+            {product.warranty && <p class="terms__warranty"><strong>Гарантия.</strong> {product.warranty}</p>}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {product.faq.length > 0 && (
+      <section class="sec" id="faq" aria-labelledby="faq-title">
+        <div class="container sec__grid">
+          <div class="sec__head"><h2 class="h3" id="faq-title">Вопросы об этой модели</h2></div>
+          <div class="sec__body faq">
+            {product.faq.map((f) => (
+              <details><summary>{f.q}<Icon name="chevron-down" size={22} /></summary><p>{f.a}</p></details>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {product.projects.length > 0 && (
+      <section class="sec" id="projects" aria-labelledby="proj-title">
+        <div class="container">
+          <h2 class="h3 sec__solo" id="proj-title">Где установлена</h2>
+          <ul class="projs" role="list">
+            {product.projects.map((p) => (
+              <li><a class="proj" href={routes.project(p.slug)}>
+                {p.cover && <div class="proj__ph"><Picture media={p.cover} sizes="(min-width: 1024px) 30vw, 100vw" /></div>}
+                <span class="proj__t h4">{p.title}</span>{p.area && <span class="muted proj__a">{p.area}</span>}
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    {product.alternatives.length > 0 && (
+      <section class="sec" id="alternatives" aria-labelledby="alt-title">
+        <div class="container">
+          <h2 class="h3 sec__solo" id="alt-title">Что ещё посмотреть</h2>
+          <ul class="alts" role="list">
+            {product.alternatives.slice(0, 2).map((a) => <li><ProductCard product={a.product} headingLevel="h3" note={a.difference} morph={false} sizes="(min-width: 1024px) 40vw, 50vw" /></li>)}
+          </ul>
+        </div>
+      </section>
+    )}
+
+    <div class="sticky-spacer" aria-hidden="true"></div>
+    <div class="sticky" data-sticky aria-hidden="true" inert>
+      <a class="btn" href={calc} data-calc-link tabindex="-1"><span>Запросить расчёт</span><Icon name="arrow-right" class="btn__icon" /></a>
+    </div>
+    <script type="application/json" id="product-data" set:html={clientData}></script>
+  </Base>
+)}
+
+<style is:global>
+  .pp { padding-top: var(--s-2); padding-bottom: var(--s-10); }
+  .pp { --sh: clamp(420px, calc(100svh - 232px), 780px); }
+  .pp__top { display: grid; grid-template-columns: 96px minmax(0, calc(var(--sh) * 0.7407)) minmax(0, 1fr); gap: var(--s-6) clamp(var(--s-6), 3vw, var(--s-16)); margin-top: var(--s-4); align-items: start; }
+  .pp__thumbs { display: grid; gap: var(--s-3); align-content: start; }
+  .thumb { display: block; padding: 0; width: 96px; aspect-ratio: 3 / 4; border: 0; background: var(--milk-2); border-radius: var(--r-1); overflow: hidden; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color var(--d-micro) var(--ease); }
+  .thumb picture, .thumb img { width: 100%; height: 100%; }
+  .thumb[aria-pressed='true'] { outline: 2px solid var(--brass); outline-offset: 3px; }
+  .thumb:focus-visible { outline: 2px solid var(--focus); }
+  .pp__stage { position: sticky; top: var(--s-4); min-width: 0; }
+  .pp__elev { position: relative; aspect-ratio: 100 / 135; background: var(--milk-2); }
+  .pp__elev-tag { position: absolute; left: var(--s-4); bottom: var(--s-3); font-size: var(--t-micro); color: var(--ink-2); }
+  .pp__info { min-width: 0; padding-top: var(--s-2); }
+  .pp__title { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-3); }
+  .pp__h1 { margin: 0; font-size: clamp(3rem, 1.2rem + 4.6vw, 6.25rem); font-weight: 400; line-height: 0.95; letter-spacing: var(--track-display); overflow-wrap: anywhere; }
+  .pp__title .fav { margin-top: var(--s-4); }
+  .pp__price .price--ask { color: inherit; }
+  .pp__price { margin-top: var(--s-4); font-family: var(--f-display); font-weight: 600; font-size: clamp(1.5rem, 1.1rem + 1.1vw, 2rem); letter-spacing: -0.03em; line-height: 1.15; }
+  .pp__hint { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--t-body); line-height: 1.4; }
+  .pp__tabs-wrap { margin-top: var(--s-6); }
+  .ptabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .ptab { min-height: 56px; padding: 0; border: 0; background: none; text-align: left; font-size: clamp(1.0625rem, 0.95rem + 0.4vw, 1.25rem); color: var(--ink-2); box-shadow: inset 0 -2px 0 transparent; transition: color var(--d-micro) var(--ease), box-shadow var(--d-micro) var(--ease); }
+  .ptab:hover { color: var(--graphite); }
+  .ptab[aria-selected='true'] { color: var(--graphite); font-weight: 600; box-shadow: inset 0 -2px 0 var(--brass); }
+  .pp__cap { margin-top: var(--s-5); min-height: 6.6em; }
+  .cap__name { display: flex; align-items: center; gap: var(--s-4); font-family: var(--f-display); font-weight: 600; font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem); letter-spacing: -0.03em; line-height: 1.2; }
+  .cap__sw { flex: none; width: 32px; height: 32px; border-radius: var(--r-1); box-shadow: inset 0 0 0 1px rgb(32 36 34 / 0.18); }
+  .cap__sw--brass { background: var(--brass); }
+  .cap__text { margin-top: var(--s-3); color: var(--ink-2); font-size: var(--t-lead); line-height: 1.5; max-width: 46ch; }
+  .pp__note { margin-top: var(--s-3); font-size: var(--t-small); color: var(--ink-2); }
+  .pp__actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-4) var(--s-8); margin-top: var(--s-5); }
+  .pp__actions .btn { min-width: min(100%, 360px); min-height: 64px; }
+  .pp__later { margin-top: var(--s-3); color: var(--ink-2); }
+  .pp__tools { margin-top: var(--s-2); }
+
+  .sec { padding-block: var(--section-y) 0; scroll-margin-top: var(--header-h); }
+  .sec__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--s-8) var(--col-gap); padding-top: var(--s-10); border-top: 1px solid var(--line); }
+  .sec__head { display: grid; gap: var(--s-3); align-content: start; max-width: 32ch; }
+  .sec__sub { color: var(--ink-2); font-size: var(--t-small); }
+  .sec__body { min-width: 0; }
+  .sec__solo { margin-bottom: var(--s-10); }
+
+  .cfg { display: grid; gap: var(--s-10); }
+  .cfg__group { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .cfg__legend { padding: 0; margin-bottom: var(--s-4); font-size: var(--t-small); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+  .cfg__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: var(--s-3); padding: 0; margin: 0; list-style: none; }
+  .fin { position: relative; display: flex; gap: var(--s-4); align-items: center; min-height: 72px; padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3); cursor: pointer; background: var(--milk-2); border-radius: var(--r-1); box-shadow: inset 0 -2px 0 transparent; transition: box-shadow var(--d-micro) var(--ease), background-color var(--d-micro) var(--ease); }
+  .fin:hover { background: var(--milk-3); }
+  .fin:has(input:checked) { box-shadow: inset 0 -2px 0 var(--brass); background: var(--paper); }
+  .fin:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .fin input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: inherit; }
+  .fin.is-off { opacity: 0.4; cursor: not-allowed; }
+  .fin__sw { flex: none; width: 44px; height: 44px; border-radius: var(--r-1); box-shadow: inset 0 0 0 1px rgb(32 36 34 / 0.18); }
+  .fin__text { display: grid; gap: 2px; min-width: 0; }
+  .fin__name { font-weight: 500; line-height: 1.25; }
+  .fin__mat { font-size: var(--t-small); color: var(--ink-3); }
+  .cfg__why { margin-top: var(--s-3); font-size: var(--t-small); color: var(--ink-2); }
+  .cfg__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4) var(--s-8); padding-top: var(--s-6); border-top: 1px solid var(--line); }
+  .cfg__price { font-size: var(--t-lead); }
+  .copy { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink-2); font-size: var(--t-small); }
+  .copy:hover { color: var(--graphite); }
+  html:not([data-js]) .copy { display: none; }
+
+  .plist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--s-10) var(--col-gap); }
+  .ticks { padding: 0; margin: var(--s-4) 0 0; list-style: none; display: grid; gap: var(--s-3); color: var(--ink-2); }
+  .ticks li { position: relative; padding-left: var(--s-6); }
+  .ticks li::before { content: ''; position: absolute; left: 0; top: 0.78em; width: 12px; height: 1px; background: var(--brass); }
+  .ticks--plus li::before { height: 1px; }
+  .ticks--dot li::before { width: 4px; height: 4px; border-radius: 50%; top: 0.7em; }
+
+  .con { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-10) var(--col-gap); align-items: start; }
+  .spec { padding-block: var(--s-4); border-top: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s-2) var(--s-6); }
+  .spec:first-child { border-top: 0; padding-top: 0; }
+  .pdp-label { margin: 0 0 var(--s-3); font-family: var(--f-ui); font-size: var(--t-small); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+  .spec__group { font-size: var(--t-small); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-2); }
+  .spec__rows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2) var(--s-6); margin: 0; }
+  .spec__rows dt { color: var(--ink-2); }
+  .spec__rows dd { margin: 0; font-weight: 500; }
+  .scheme { margin: 0; display: grid; gap: var(--s-3); justify-items: start; }
+  .scheme__box { width: min(100%, 360px); aspect-ratio: 583 / 887; background: var(--milk-2); }
+  .scheme figcaption { font-size: var(--t-small); color: var(--ink-3); }
+
+  .terms { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 0; margin: 0; }
+  .terms dt, .terms dd { margin: 0; padding-block: var(--s-4); border-top: 1px solid var(--line); }
+  .terms dt { color: var(--ink-2); }
+  .terms__warranty { margin-top: var(--s-6); max-width: 62ch; color: var(--ink-2); }
+  .terms__warranty strong { color: var(--graphite); font-weight: 600; }
+
+  .faq details { border-top: 1px solid var(--line); }
+  .faq details:last-child { border-bottom: 1px solid var(--line); }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); min-height: 64px; padding-block: var(--s-3); cursor: pointer; list-style: none; font-family: var(--f-display); font-weight: 500; font-size: var(--t-h4); letter-spacing: -0.02em; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary svg { flex: none; transition: transform var(--d-micro) var(--ease); }
+  .faq details[open] summary svg { transform: rotate(180deg); }
+  .faq details p { padding-bottom: var(--s-6); color: var(--ink-2); max-width: 62ch; }
+
+  .projs, .alts { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-10) var(--col-gap); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proj { display: grid; gap: var(--s-3); text-decoration: none; }
+  .proj__ph { aspect-ratio: 4 / 3; overflow: hidden; background: var(--milk-2); border-radius: var(--r-1); }
+  .proj__ph picture, .proj__ph img { width: 100%; height: 100%; object-fit: cover; }
+  .proj__t { margin: 0; }
+
+  .cp { padding-top: var(--s-2); padding-bottom: var(--section-y); }
+  .cp__h1 { margin-top: var(--s-6); }
+  .cp__intro { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--s-8) var(--col-gap); margin-top: var(--s-8); }
+  .cp__advice { display: grid; gap: var(--s-3); color: var(--ink-2); align-content: start; }
+  .cp__sort { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-block: var(--s-10) var(--s-8); padding-bottom: var(--s-3); border-bottom: 1px solid var(--line); }
+  .cp__count { color: var(--ink-2); }
+  .sort { display: inline-flex; align-items: center; gap: var(--s-3); font-size: var(--t-small); color: var(--ink-2); }
+  .sort__select { appearance: none; min-height: var(--tap); padding: 0 var(--s-8) 0 var(--s-3); border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23202422' stroke-width='1.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 6px center / 16px no-repeat; color: var(--graphite); font-size: var(--t-body); font-weight: 500; }
+  .cp__work { margin-top: var(--section-y); padding-top: var(--s-8); border-top: 1px solid var(--line); display: grid; gap: var(--s-3); justify-items: start; }
+  .cp__work-link { display: inline-flex; align-items: center; gap: var(--s-3); text-decoration: none; margin: 0; }
+  .cp__all { margin-top: var(--s-12); }
+
+  .sticky-spacer { height: 0; }
+  .sticky { position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sheet); padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom)); background: var(--milk); border-top: 1px solid var(--line); transform: translateY(105%); transition: transform var(--d-reveal) var(--ease); display: none; }
+  .sticky .btn { width: 100%; min-height: 52px; }
+  @media (max-width: 1023px) {
+    .pp__top { grid-template-columns: 1fr; }
+    .pp__thumbs { grid-auto-flow: column; grid-auto-columns: 64px; order: 2; }
+    .thumb { width: 64px; }
+    .pp__stage { position: static; order: 1; }
+    .pp__stage .door-stage { aspect-ratio: 5 / 6 !important; }
+    .pp__info { order: 3; padding-top: var(--s-2); }
+    .sec__grid { grid-template-columns: 1fr; }
+    .sec__head { max-width: none; }
+    .con { grid-template-columns: 1fr; }
+    .cp__intro { grid-template-columns: 1fr; }
+    .sticky { display: block; }
+    .sticky.is-on { transform: none; }
+    .sticky-spacer { height: calc(84px + env(safe-area-inset-bottom)); }
+  }
+  @media (max-width: 640px) {
+    .projs, .alts { grid-template-columns: 1fr; }
+    .spec { grid-template-columns: 1fr; }
+    .terms { grid-template-columns: 1fr; }
+    .terms dt { border-bottom: 0; padding-bottom: 0; }
+    .terms dd { border-top: 0; padding-top: var(--s-1); }
+    .cp__sort { flex-wrap: wrap; }
+  }
+</style>
+
+<script>
+  import { initConfigurator } from '~/scripts/configurator';
+  initConfigurator();
+  document.querySelectorAll<HTMLSelectElement>('[data-autosubmit]').forEach((s) => s.addEventListener('change', () => s.form?.submit()));
+</script>

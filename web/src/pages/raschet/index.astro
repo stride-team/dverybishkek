@@ -57,7 +57,7 @@ const objects = [{ v: 'apartment', t: 'В квартире' }, { v: 'house', t: 
               <p class="msum__name">{product.name}</p>
               <p class="msum__meta num">{skuDisplay(product.sku)}{ext ? ` / ${ext.name}` : ''}</p>
               {int && <p class="msum__meta">Изнутри: {int.name}</p>}
-              <a class="text-link msum__chg" href={routes.catalogItem(product.slug) + (ext && int ? `?ext=${ext.id}&int=${int.id}` : '')}>Изменить модель</a>
+              <a class="text-link msum__chg" href={routes.doorExample(product.slug) + (ext && int ? `?ext=${ext.id}&int=${int.id}` : '')}>Изменить модель</a>
             </div>
           </div>
         )}

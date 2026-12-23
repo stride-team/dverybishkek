@@ -7,7 +7,7 @@ import { telHref } from '~/lib/format';
 interface Props { title?: string; text?: string; code?: '404' | '500' }
 const {
   title = 'Такой страницы нет',
-  text = 'Возможно, ссылка устарела или модель снята с публикации. Откройте каталог или позвоните менеджеру — подскажем.',
+  text = 'Возможно, ссылка устарела. Посмотрите примеры дверей или позвоните менеджеру — подскажем.',
   code = '404',
 } = Astro.props;
 const settings = await getSettings();
@@ -18,7 +18,7 @@ const settings = await getSettings();
     <h1 class="h1">{title}</h1>
     <p class="lead">{text}</p>
     <div class="nf__actions">
-      <a class="btn" href={routes.catalog}>Открыть каталог <Icon name="arrow-right" class="btn__icon" size={24} /></a>
+      <a class="btn" href={routes.projects}>Посмотреть работы <Icon name="arrow-right" class="btn__icon" size={24} /></a>
       <a class="link-arrow" href={calcHref()}>Узнать стоимость <Icon name="arrow-up-right" size={20} /></a>
     </div>
     <ul class="nf__phones" role="list">

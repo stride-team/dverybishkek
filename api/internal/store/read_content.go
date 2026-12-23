@@ -433,6 +433,13 @@ func (s *Store) Sitemap(ctx context.Context) ([]model.SitemapEntry, error) {
 	for _, p := range []string{"/o-kompanii/", "/garantiya/", "/kontakty/", "/politika-konfidencialnosti/"} {
 		add(p, site)
 	}
+	lastWorks := site
+	for _, updated := range []*time.Time{lastProd, lastProj} {
+		if updated != nil && updated.After(lastWorks) {
+			lastWorks = *updated
+		}
+	}
+	add("/raboty/", lastWorks)
 	pr, err := s.Pool.Query(ctx, `SELECT slug, updated_at FROM products WHERE status='published' AND NOT is_demo ORDER BY sort_order, id`)
 	if err != nil {
 		return nil, err
@@ -445,11 +452,10 @@ func (s *Store) Sitemap(ctx context.Context) ([]model.SitemapEntry, error) {
 			pr.Close()
 			return nil, err
 		}
-		prods = append(prods, model.SitemapEntry{Path: "/catalog/" + sl + "/", Lastmod: t.UTC()})
+		prods = append(prods, model.SitemapEntry{Path: "/raboty/dveri/" + sl + "/", Lastmod: t.UTC()})
 	}
 	pr.Close()
 	if len(prods) > 0 {
-		add("/catalog/", pick(lastProd))
 		cr, err := s.Pool.Query(ctx, `SELECT c.slug, c.updated_at FROM categories c WHERE c.status='published' AND NOT c.is_demo
  AND EXISTS (SELECT 1 FROM products p WHERE p.status='published' AND NOT p.is_demo AND c.purpose = ANY(p.purposes)) ORDER BY c.sort_order, c.id`)
 		if err != nil {
@@ -462,7 +468,7 @@ func (s *Store) Sitemap(ctx context.Context) ([]model.SitemapEntry, error) {
 				cr.Close()
 				return nil, err
 			}
-			add("/catalog/"+sl+"/", t)
+			add("/raboty/dveri/"+sl+"/", t)
 		}
 		cr.Close()
 		out = append(out, prods...)
@@ -472,7 +478,7 @@ func (s *Store) Sitemap(ctx context.Context) ([]model.SitemapEntry, error) {
 		last                     *time.Time
 	}{
 		{"/uslugi/", "/uslugi/", "services", `status='published' AND confirmed AND NOT is_demo`, lastSvc},
-		{"/raboty/", "/raboty/", "projects", `status='published' AND NOT is_demo`, lastProj},
+		{"", "/raboty/", "projects", `status='published' AND NOT is_demo`, nil},
 		{"/stati/", "/stati/", "articles", `status='published' AND NOT is_demo AND published_at <= now()`, lastArt},
 	} {
 		r, err := s.Pool.Query(ctx, `SELECT slug, updated_at FROM `+g.table+` WHERE `+g.where+` ORDER BY id`)
@@ -491,7 +497,9 @@ func (s *Store) Sitemap(ctx context.Context) ([]model.SitemapEntry, error) {
 		}
 		r.Close()
 		if len(items) > 0 {
-			add(g.list, pick(g.last))
+			if g.list != "" {
+				add(g.list, pick(g.last))
+			}
 			out = append(out, items...)
 		}
 	}

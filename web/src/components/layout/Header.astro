@@ -97,7 +97,7 @@ const calc = calcHref();
   @media (max-width: 1279px) { :global(.hdr__logo-big) { display: none !important; } :global(.hdr__logo-sm) { display: block !important; } }
   .hdr__logo { display: block; flex: none; line-height: 0; }
 
-  .hdr__nav { margin-inline: auto; display: none; }
+  .hdr__nav { display: none; }
   .hdr__nav ul { display: flex; gap: clamp(16px, 2.6vw, 48px); padding: 0; margin: 0; }
   .hdr__nav a {
     position: relative;
@@ -154,9 +154,15 @@ const calc = calcHref();
     padding: 0; border: 0; background: none; color: var(--ink);
   }
   @media (min-width: 1024px) {
+    .hdr:not(.hdr--home) .hdr__bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    }
+    .hdr:not(.hdr--home) .hdr__logo { justify-self: start; }
+    .hdr:not(.hdr--home) .hdr__actions { justify-self: end; margin-left: 0; }
     .hdr__nav { display: block; }
     .hdr__menu { display: none; }
-    .hdr__cta { display: inline-flex; min-width: clamp(180px, 15vw, 256px); }
+    .hdr__cta { display: inline-flex; min-width: clamp(144px, 15vw, 256px); }
     .hdr--home .hdr__actions { margin-left: 0; }
   }
 

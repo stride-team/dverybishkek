@@ -5,7 +5,7 @@
 <form method="post" action="{{if $d.IsNew}}/admin/categories{{else}}/admin/categories/{{$i.ID}}{{end}}">
 <input type="hidden" name="csrf" value="{{.CSRF}}">
 <div class="card"><div class="grid">
-<div><label>Адрес на сайте{{if not $d.IsNew}} — не меняется{{end}}</label><input type="text" name="slug" value="{{$i.Slug}}" {{if not $d.IsNew}}readonly{{else}}required{{end}}>{{if $e.slug}}<div class="fe">{{$e.slug}}</div>{{end}}<div class="hint">/catalog/{{$i.Slug}}/ — общее пространство с моделями</div></div>
+<div><label>Адрес на сайте{{if not $d.IsNew}} — не меняется{{end}}</label><input type="text" name="slug" value="{{$i.Slug}}" {{if not $d.IsNew}}readonly{{else}}required{{end}}>{{if $e.slug}}<div class="fe">{{$e.slug}}</div>{{end}}<div class="hint">/raboty/dveri/{{$i.Slug}}/ — общее пространство с моделями</div></div>
 <div><label>Название</label><input type="text" name="name" value="{{$i.Name}}" required>{{if $e.name}}<div class="fe">{{$e.name}}</div>{{end}}</div>
 <div><label>Заголовок H1</label><input type="text" name="h1" value="{{$i.H1}}" required>{{if $e.h1}}<div class="fe">{{$e.h1}}</div>{{end}}</div>
 <div><label>Назначение (какие модели входят)</label><select name="purpose"><option value="">— нет —</option>

@@ -139,7 +139,7 @@ func (a *Admin) renderProduct(w http.ResponseWriter, r *http.Request, s *Session
 	v.Terms = padN(in.OrderTerms, 2)
 	v.StoryText = strings.Join(in.Story, "\n\n")
 	if in.ID != 0 && in.Slug != "" {
-		v.PreviewURL = a.previewURL("product", in.Slug, "/catalog/"+in.Slug+"/")
+		v.PreviewURL = a.previewURL("product", in.Slug, "/raboty/dveri/"+in.Slug+"/")
 	}
 	title := "Новая модель"
 	if in.ID != 0 {

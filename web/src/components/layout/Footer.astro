@@ -2,21 +2,20 @@
 import type { SiteSettings } from '~/lib/types';
 import Logo from '~/components/brand/Logo.astro';
 import Icon from '~/components/ui/Icon.astro';
-import { getCatalog, getServices, getProjects, getArticles } from '~/lib/api';
+import { getCatalog, getServices, getArticles } from '~/lib/api';
 import { routes } from '~/lib/routes';
 import { telHref } from '~/lib/format';
 
 interface Props { settings: SiteSettings }
 const { settings } = Astro.props;
 
-const [catalog, services, projects, articles] = await Promise.all([
-  getCatalog(), getServices(), getProjects(), getArticles(),
+const [catalog, services, articles] = await Promise.all([
+  getCatalog(), getServices(), getArticles(),
 ]);
 const categories = catalog.categories.filter((c) => catalog.products.some((p) => c.purpose && p.purposes.includes(c.purpose)));
 const models = catalog.products.slice(0, 5);
 const company = [
   { href: routes.about, label: 'О GAUS' },
-  ...(projects.length ? [{ href: routes.projects, label: 'Наши работы' }] : []),
   { href: routes.warranty, label: 'Гарантия' },
   ...(articles.length ? [{ href: routes.articles, label: 'Статьи' }] : []),
   { href: routes.contacts, label: 'Контакты' },
@@ -33,12 +32,12 @@ const year = new Date().getFullYear();
         <p>{settings.tagline} в {settings.city === 'Бишкек' ? 'Бишкеке' : settings.city}. Бронированные двери по размерам клиента.</p>
       </div>
 
-      <nav class="ftr__col" aria-labelledby="f-catalog">
-        <h2 id="f-catalog" class="ftr__h">Каталог</h2>
+      <nav class="ftr__col" aria-labelledby="f-works">
+        <h2 id="f-works" class="ftr__h">Наши работы</h2>
         <ul role="list">
-          <li><a href={routes.catalog}>Все двери</a></li>
-          {categories.map((c) => <li><a href={routes.catalogItem(c.slug)}>{c.name}</a></li>)}
-          {models.map((m) => <li><a class="ftr__sub" href={routes.catalogItem(m.slug)}>{m.name}</a></li>)}
+          <li><a href={routes.projects}>Примеры дверей</a></li>
+          {categories.map((c) => <li><a href={routes.doorExample(c.slug)}>{c.name}</a></li>)}
+          {models.map((m) => <li><a class="ftr__sub" href={routes.doorExample(m.slug)}>{m.name}</a></li>)}
         </ul>
       </nav>
 

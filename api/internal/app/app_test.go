@@ -349,7 +349,7 @@ func TestIntegration(t *testing.T) {
 		for _, e := range sm {
 			paths[e.Path] = true
 		}
-		if !paths["/"] || !paths["/uslugi/na-zakaz/"] || paths["/catalog/gran-g01/"] || paths["/catalog/"] {
+		if !paths["/"] || !paths["/uslugi/na-zakaz/"] || !paths["/raboty/"] || paths["/raboty/dveri/gran-g01/"] || paths["/catalog/"] {
 			t.Fatalf("sitemap: %v", paths)
 		}
 		// demo is never indexable
@@ -479,7 +479,7 @@ func TestIntegration(t *testing.T) {
 		}
 		// preview link from the edit page works; garbage token does not
 		_, page := ac.req("GET", edit, nil, "")
-		m := regexp.MustCompile(`/catalog/test-door-t99/\?preview=([0-9a-f.]+)`).FindSubmatch(page)
+		m := regexp.MustCompile(`/raboty/dveri/test-door-t99/\?preview=([0-9a-f.]+)`).FindSubmatch(page)
 		if m == nil {
 			t.Fatal("no preview link on edit page")
 		}

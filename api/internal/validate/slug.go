@@ -9,7 +9,7 @@ import (
 
 var slugRe = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
 
-// ReservedCatalogSlugs are routes under /catalog/ that can never be a product or category.
+// ReservedCatalogSlugs cannot be used for product or category example pages.
 var ReservedCatalogSlugs = map[string]bool{"page": true, "sravnenie": true, "izbrannoe": true, "bronirovannye": true}
 
 func CheckSlug(s string) error {

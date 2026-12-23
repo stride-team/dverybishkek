@@ -13,9 +13,9 @@ const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Ста
 const list = [...articles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
 ---
 {!articles.length ? (
-  <Base title="Статьи о входных дверях | GAUS" description="Статьи GAUS о выборе входной двери пока не опубликованы. Откройте каталог или рассчитайте стоимость." noindex canonical={null}>
+  <Base title="Статьи о входных дверях | GAUS" description="Статьи GAUS о выборе входной двери пока не опубликованы. Посмотрите работы или рассчитайте стоимость." noindex canonical={null}>
     <PageHead crumbs={crumbs} title="Статьи" lead="Статей пока нет." />
-    <EmptyState text="Статей пока нет. Выбрать модель можно в каталоге, а стоимость под ваш проём рассчитаем по размерам." />
+    <EmptyState text="Посмотрите примеры дверей. Стоимость под ваш проём рассчитаем по размерам." />
   </Base>
 ) : (
   <Base

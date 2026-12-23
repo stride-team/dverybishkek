@@ -17,7 +17,7 @@
 <div class="card"><h2 style="margin-top:0">Основное</h2>
 <div class="grid">
 <div><label>Адрес на сайте (латиница){{if not $d.IsNew}} — не меняется{{end}}</label>
-<input type="text" name="slug" value="{{$p.Slug}}" {{if not $d.IsNew}}readonly{{else}}required pattern="[a-z0-9]+(-[a-z0-9]+)*"{{end}} placeholder="gran-g01"><div class="hint">/catalog/{{if $p.Slug}}{{$p.Slug}}{{else}}…{{end}}/</div></div>
+<input type="text" name="slug" value="{{$p.Slug}}" {{if not $d.IsNew}}readonly{{else}}required pattern="[a-z0-9]+(-[a-z0-9]+)*"{{end}} placeholder="gran-g01"><div class="hint">/raboty/dveri/{{if $p.Slug}}{{$p.Slug}}{{else}}…{{end}}/</div></div>
 <div><label>Название</label><input type="text" name="name" value="{{$p.Name}}" required>{{if $e.name}}<div class="fe">{{$e.name}}</div>{{end}}</div>
 <div><label>Артикул</label><input type="text" name="sku" value="{{$p.SKU}}" placeholder="G-01"></div>
 <div><label>Тип</label><input type="text" name="kind" value="{{$p.Kind}}"></div>

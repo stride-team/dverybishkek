@@ -17,7 +17,7 @@ const manager = settings.managers[0];
     <div class="es__actions">
       {instagram && settings.instagram && <a class="btn" href={settings.instagram} rel="noopener" target="_blank">Фото в Instagram <Icon name="arrow-up-right" class="btn__icon" size={24} /></a>}
       <a class={instagram && settings.instagram ? 'link-arrow' : 'btn'} href={calcHref()}>Узнать стоимость <Icon name="arrow-right" size={20} /></a>
-      <a class="link-arrow" href={routes.catalog}>Открыть каталог <Icon name="arrow-up-right" size={20} /></a>
+      <a class="link-arrow" href={routes.projects}>Посмотреть работы <Icon name="arrow-up-right" size={20} /></a>
       {manager && <a class="link-arrow" href={telHref(manager.phone)}>Позвонить <span class="num">{manager.display}</span></a>}
     </div>
   </div>

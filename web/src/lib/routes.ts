@@ -1,8 +1,6 @@
 /** Public route map. Owner: lead. Every internal link is built from here. */
 export const routes = {
   home: '/',
-  catalog: '/catalog/',
-  catalogItem: (slug: string) => `/catalog/${slug}/`, // product OR category (shared, collision-checked namespace)
   compare: '/sravnenie/',
   favorites: '/izbrannoe/',
   calc: '/raschet/',
@@ -11,6 +9,7 @@ export const routes = {
   custom: '/uslugi/na-zakaz/',
   projects: '/raboty/',
   project: (slug: string) => `/raboty/${slug}/`,
+  doorExample: (slug: string) => `/raboty/dveri/${slug}/`,
   about: '/o-kompanii/',
   warranty: '/garantiya/',
   contacts: '/kontakty/',
@@ -19,11 +18,10 @@ export const routes = {
   privacy: '/politika-konfidencialnosti/',
 } as const;
 
-/** Main navigation (PDF page 2): Каталог, Услуги, Наши работы, О GAUS, Контакты. */
+/** Main public navigation. */
 export const mainNav = [
-  { href: routes.catalog, label: 'Каталог' },
-  { href: routes.services, label: 'Услуги' },
   { href: routes.projects, label: 'Наши работы' },
+  { href: routes.services, label: 'Услуги' },
   { href: routes.about, label: 'О GAUS' },
   { href: routes.contacts, label: 'Контакты' },
 ] as const;

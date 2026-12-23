@@ -1,0 +1,176 @@
+---
+import {
+  SORTS, activeFilterCount, catalogHref, facetCounts, filterProducts, hasRefinement, paginate,
+  parseQuery, resetFilters, sortProducts, visibleFacets, withoutValue,
+} from '~/lib/catalog';
+import type { CatalogResponse, FacetKey } from '~/lib/types';
+import { plural } from '~/lib/format';
+import { routes } from '~/lib/routes';
+import Icon from '~/components/ui/Icon.astro';
+import CatalogFilters from '~/components/catalog/CatalogFilters.astro';
+import ProductGrid from '~/components/catalog/ProductGrid.astro';
+import Pagination from '~/components/catalog/Pagination.astro';
+import JsFlag from '~/components/catalog/JsFlag.astro';
+
+interface Props { catalog: CatalogResponse }
+const { catalog } = Astro.props;
+const state = parseQuery(Astro.url.searchParams, catalog.facets);
+const all = catalog.products;
+const filtered = sortProducts(filterProducts(all, state), state.sort);
+const paged = paginate(filtered, state.page);
+state.page = paged.page;
+const counts = facetCounts(all, state, catalog.facets);
+const facets = visibleFacets(all, catalog.facets);
+const refined = hasRefinement(state);
+const nActive = activeFilterCount(state);
+const tabs = catalog.categories.filter((c) => all.some((p) => p.categorySlugs.includes(c.slug)));
+const word = (n: number) => plural(n, ['модель', 'модели', 'моделей']);
+
+// chips: every active value with a link that removes it
+const labelOf = (key: FacetKey | 'price', slug: string) => {
+  if (key === 'price') return { label: { 'do-25000': 'До 25 000 сом', '25000-35000': '25 000 – 35 000 сом', 'ot-35000': 'От 35 000 сом', 'po-zaprosu': 'Цена по запросу' }[slug] ?? slug, swatch: null };
+  const v = catalog.facets.find((f) => f.key === key)?.values.find((x) => x.slug === slug);
+  return { label: v?.label ?? slug, swatch: v?.swatch ?? null };
+};
+const chips: { key: FacetKey | 'price'; slug: string; label: string; swatch: string | null; href: string; n: number }[] = [];
+for (const key of ['purpose', 'color', 'material', 'construction', 'opening'] as FacetKey[]) {
+  for (const slug of state[key]) {
+    const next = withoutValue(state, key, slug);
+    chips.push({ key, slug, ...labelOf(key, slug), href: catalogHref(next), n: filterProducts(all, next).length });
+  }
+}
+if (state.price) {
+  const next = withoutValue(state, 'price', state.price);
+  chips.push({ key: 'price', slug: state.price, ...labelOf('price', state.price), href: catalogHref(next), n: filterProducts(all, next).length });
+}
+
+const hrefForPage = (n: number) => catalogHref({ ...state, page: n });
+const resetHref = catalogHref(resetFilters(state));
+
+const clientData = JSON.stringify({
+  facets: catalog.facets,
+  products: all.map((p) => ({ slug: p.slug, sortOrder: p.sortOrder, publishedAt: p.publishedAt, price: p.price, facets: p.facets })),
+}).replace(/</g, '\\u003c');
+---
+<section class="container cat" id="door-examples" aria-labelledby="door-examples-title">
+    <JsFlag />
+    <h2 class="h2 cat__title" id="door-examples-title">Варианты исполнения</h2>
+    <div class="cat__bar">
+      <nav class="tabs" aria-label="Типы дверей">
+        <a class="tab" href={`${routes.projects}#door-examples`} aria-current="page">Все варианты</a>
+        {tabs.map((c) => <a class="tab" href={routes.doorExample(c.slug)}>{c.name}</a>)}
+      </nav>
+      <div class="cat__bar-right">
+        <p class="cat__count"><span class="num" data-count>{filtered.length}</span> <span data-count-word>{word(filtered.length)}</span></p>
+        <label class="sort">
+          <span class="sort__label">Порядок</span>
+          <select name="sort" form="filter-form" class="sort__select" data-sort aria-label="Порядок">
+            {SORTS.map((s) => <option value={s.slug} selected={s.slug === state.sort}>{s.label}</option>)}
+          </select>
+        </label>
+      {facets.length > 0 && (
+        <button type="button" class="filters-btn" data-filters-open aria-expanded="false" aria-controls="filters">
+          <Icon name="filters" size={22} />
+          <span>Все фильтры</span>
+          {nActive > 0 && <span class="filters-btn__n num" data-active-count>{nActive}</span>}
+        </button>
+      )}
+      </div>
+    </div>
+
+    {facets.length > 0 ? (
+      <CatalogFilters action={`${routes.projects}#door-examples`} facets={facets} state={state} counts={counts} total={filtered.length} />
+    ) : (
+      <form method="get" action={`${routes.projects}#door-examples`} id="filter-form" data-filter-form>
+        <noscript><button class="btn btn--ghost" type="submit">Применить порядок</button></noscript>
+      </form>
+    )}
+
+    <p class="visually-hidden" role="status" aria-live="polite" data-live></p>
+
+    <div class="cat__results" data-catalog-results data-total={filtered.length} data-page={paged.page}>
+      {refined && (
+        <div class="chips" aria-label="Выбранные фильтры">
+          {chips.map((c) => (
+            <a class="chip" href={c.href} aria-label={`Снять фильтр ${c.label}`}>
+              {c.swatch && <span class="chip__sw" style={`background:${c.swatch}`}></span>}
+              {c.label}<Icon name="close" size={14} />
+            </a>
+          ))}
+          {chips.length > 0 && <a class="chips__reset text-link" href={resetHref}>Сбросить всё</a>}
+          <button type="button" class="copy" data-copy-link><Icon name="copy" size={18} /><span>Скопировать ссылку на подборку</span></button>
+        </div>
+      )}
+      {paged.total > 0 ? (
+        <>
+          <ProductGrid products={paged.items} sort={state.sort} />
+          <Pagination page={paged.page} pages={paged.pages} hrefFor={hrefForPage} />
+        </>
+      ) : (
+        <div class="empty">
+          <h2 class="h3">По этим фильтрам моделей нет</h2>
+          <p class="lead">Снимите один из фильтров — подборка станет шире.</p>
+          <div class="empty__actions">
+            {chips.map((c) => <a class="btn btn--ghost" href={c.href}><span>Снять фильтр {c.label} ({c.n})</span></a>)}
+            <a class="btn" href={resetHref}><span>Сбросить всё</span><Icon name="arrow-right" class="btn__icon" /></a>
+          </div>
+        </div>
+      )}
+    </div>
+  <script type="application/json" id="catalog-data" set:html={clientData}></script>
+</section>
+
+<style>
+  .cat { padding-top: var(--section-y); }
+  .cat__title { margin-bottom: var(--s-4); }
+
+  .cat__bar { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s-6); margin-top: var(--s-3); border-bottom: 1px solid var(--line); }
+  .cat__bar-right { display: flex; align-items: center; gap: var(--s-8); }
+  .cat__bar .cat__count { color: var(--ink-2); font-size: var(--t-small); white-space: nowrap; }
+  .cat__results { padding-top: var(--s-6); }
+  .tabs { display: flex; gap: clamp(var(--s-5), 3.6vw, var(--s-16)); overflow-x: auto; scrollbar-width: none; margin-bottom: -1px; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { display: inline-flex; align-items: center; min-height: 52px; color: var(--ink-2); text-decoration: none; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); white-space: nowrap; box-shadow: inset 0 -2px 0 transparent; transition: color var(--d-micro) var(--ease), box-shadow var(--d-micro) var(--ease); }
+  .tab:hover { color: var(--graphite); }
+  .tab[aria-current='page'] { color: var(--graphite); box-shadow: inset 0 -2px 0 var(--brass); }
+  .filters-btn { display: inline-flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: 0 0 0 var(--s-2); border: 0; background: none; font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem); font-weight: 500; color: var(--graphite); white-space: nowrap; }
+  .filters-btn[aria-expanded='true'] { box-shadow: inset 0 -2px 0 var(--brass); }
+  .filters-btn__n { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; background: var(--graphite); color: var(--on-dark); font-size: var(--t-micro); border-radius: var(--r-1); }
+
+  .cat__count { color: var(--ink-2); font-size: var(--t-body); }
+  .sort { display: inline-flex; align-items: center; gap: var(--s-3); font-size: var(--t-small); color: var(--ink-2); }
+  .sort__select { appearance: none; min-height: var(--tap); padding: 0 var(--s-8) 0 var(--s-3); border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23202422' stroke-width='1.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 6px center / 16px no-repeat; color: var(--graphite); font-size: var(--t-body); font-weight: 500; }
+  .copy { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink-2); font-size: var(--t-small); }
+  .copy:hover { color: var(--graphite); }
+  html:not([data-js]) .copy { display: none; }
+
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-bottom: var(--s-8); }
+  .chip { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 40px; padding: 0 var(--s-3); border: 1px solid var(--line-strong); border-radius: var(--r-2); text-decoration: none; font-size: var(--t-small); font-weight: 500; transition: border-color var(--d-micro) var(--ease), background-color var(--d-micro) var(--ease); }
+  .chip:hover { border-color: var(--graphite); background: var(--milk-2); }
+  .chip__sw { width: 12px; height: 12px; border-radius: 2px; box-shadow: inset 0 0 0 1px rgb(32 36 34 / 0.2); }
+  .chips__reset { display: inline-flex; align-items: center; min-height: var(--tap); font-size: var(--t-small); }
+  .cat__results[aria-busy='true'] { opacity: 0.55; transition: opacity var(--d-micro) var(--ease); }
+
+  .empty { padding-block: var(--s-16); max-width: 640px; display: grid; gap: var(--s-4); justify-items: start; }
+  .empty__actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-4); }
+  .empty__actions .btn { min-height: var(--h-control); }
+
+  @media (max-width: 640px) {
+    .cat__bar { margin-top: var(--s-3); flex-wrap: wrap; border-bottom: 0; gap: 0; }
+    .tabs { width: 100%; border-bottom: 1px solid var(--line); gap: var(--s-6); }
+    .tab { min-height: 48px; }
+    .cat__bar-right { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: var(--s-3); padding-top: var(--s-1); }
+    .cat__bar .cat__count { display: none; }
+    .filters-btn { order: 1; font-size: 1rem; padding-left: 0; min-height: var(--tap); }
+    .sort { order: 2; min-width: 0; }
+    .sort__label { display: none; }
+    .sort__select { padding-right: var(--s-6); font-size: 1rem; max-width: 100%; min-width: 0; }
+    .cat__results { padding-top: var(--s-4); }
+  }
+  @media (max-width: 400px) { .tabs { gap: var(--s-3); } .tab { font-size: 0.9375rem; } }
+</style>
+
+<script>
+  import { initCatalogPage } from '~/scripts/catalog';
+  initCatalogPage();
+</script>

@@ -26,7 +26,7 @@ const { projects } = Astro.props;
           <dl class="in__dl">
             <div><dt>Задача</dt><dd>{p.task}</dd></div>
             {p.finishes && <div><dt>Отделка</dt><dd>{p.finishes}</dd></div>}
-            {p.productSlug && p.productName && <div><dt>Модель</dt><dd><a class="text-link" href={routes.catalogItem(p.productSlug)}>{p.productName}</a></dd></div>}
+            {p.productSlug && p.productName && <div><dt>Модель</dt><dd><a class="text-link" href={routes.doorExample(p.productSlug)}>{p.productName}</a></dd></div>}
           </dl>
           <a class="btn btn--ghost" href={calcHref({ project: p.slug })}>Хочу похожую <Icon name="arrow-right" class="btn__icon" size={24} /></a>
         </div>

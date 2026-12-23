@@ -3,49 +3,58 @@ import Base from '~/layouts/Base.astro';
 import PageHead from '~/components/content/PageHead.astro';
 import CtaBand from '~/components/content/CtaBand.astro';
 import Picture from '~/components/ui/Picture.astro';
-import EmptyState from '~/components/content/EmptyState.astro';
+import Icon from '~/components/ui/Icon.astro';
+import StudioGallery from '~/components/catalog/StudioGallery.astro';
+import DoorExamples from '~/components/catalog/DoorExamples.astro';
 import { framePos, objectTypeLabel } from '~/components/content/util';
-import { getSettings, getProjects } from '~/lib/api';
+import { getSettings, getProjects, getCatalog } from '~/lib/api';
 import { breadcrumbLd } from '~/lib/seo';
 import { routes } from '~/lib/routes';
+import { studioDoors } from '~/lib/studio-doors';
 
-const [settings, all] = await Promise.all([getSettings(), getProjects()]);
+const [settings, all, catalog] = await Promise.all([getSettings(), getProjects(), getCatalog()]);
 const typeParam = Astro.url.searchParams.get('type');
 const filter = typeParam === 'house' || typeParam === 'apartment' ? typeParam : null;
 const types = (['apartment', 'house'] as const).filter((t) => all.some((p) => p.objectType === t));
 const items = filter ? all.filter((p) => p.objectType === filter) : all;
 const hasQuery = Astro.url.search !== '';
 const crumbs = [{ label: 'Главная', href: routes.home }, { label: 'Наши работы', href: routes.projects }];
+const installedHref = `${routes.projects}#installed-doors`;
 const tabs = [
-  { href: routes.projects, label: 'Все работы', on: !filter },
-  ...types.map((t) => ({ href: `${routes.projects}?type=${t}`, label: t === 'house' ? 'Частные дома' : 'Квартиры', on: filter === t })),
+  { href: installedHref, label: 'Все установки', on: !filter },
+  ...types.map((t) => ({ href: `${routes.projects}?type=${t}#installed-doors`, label: t === 'house' ? 'Частные дома' : 'Квартиры', on: filter === t })),
 ];
 ---
-{all.length === 0 ? (
-  <Base title="Наши работы — GAUS в Бишкеке" description="Фотографии установленных дверей GAUS публикуем в Instagram. Узнайте стоимость или откройте каталог." noindex canonical={null}>
-    <PageHead crumbs={crumbs} title="Наши работы" lead="Фотографии установленных дверей сейчас публикуем в Instagram. Адреса клиентов не раскрываем." />
-    <EmptyState text="Выберите модель в каталоге: менеджер подскажет, как она подойдёт к вашему проёму." instagram />
-  </Base>
-) : (
-  <Base
-    title="Наши работы — установленные двери GAUS в Бишкеке"
-    description="Установленные двери GAUS: задача, решение, отделка и использованная модель. Выберите похожую работу и узнайте стоимость."
-    noindex={hasQuery}
-    canonical={routes.projects}
-    jsonLd={[breadcrumbLd(settings, crumbs)]}
-  >
-    <PageHead crumbs={crumbs} title="Наши работы" lead="У каждой работы своя задача, отделка и модель. Адреса клиентов не публикуем." />
+<Base
+  title="Наши работы — двери на заказ в Бишкеке | GAUS"
+  description="Примеры входных дверей GAUS. Посмотрите двери снаружи и изнутри и рассчитайте изготовление по размерам вашего проёма в Бишкеке."
+  noindex={hasQuery}
+  canonical={routes.projects}
+  ogImage={studioDoors[0]?.cover}
+  bodyClass="gaus-works"
+  jsonLd={[breadcrumbLd(settings, crumbs)]}
+>
+  <PageHead crumbs={crumbs} title="Наши работы" lead="Изготавливаем входные двери на заказ в Бишкеке. Размеры проёма и отделку уточним при расчёте.">
+    <div class="rb__actions">
+      <a class="btn" href={routes.calc}>Рассчитать дверь <Icon name="arrow-right" class="btn__icon" size={22} /></a>
+      {all.length > 0 && <a class="link-arrow" href="#installed-doors">Установленные двери <Icon name="arrow-up-right" size={19} /></a>}
+    </div>
+  </PageHead>
 
-    {types.length > 0 && (
-      <nav class="container rb__tabs" aria-label="Тип объекта">
-        <ul role="list">
-          {tabs.map((t) => <li><a href={t.href} aria-current={t.on ? 'page' : undefined}>{t.label}</a></li>)}
-        </ul>
-      </nav>
-    )}
+  <div class="container"><StudioGallery /></div>
+  {catalog.products.length > 0 && !filter && <DoorExamples {catalog} />}
 
-    <section class="container" aria-label="Работы">
-      <ul class="rb grid-12" role="list">
+  {all.length > 0 && (
+    <section class="container rb__installed" id="installed-doors" aria-labelledby="rb-installed-title">
+      <h2 class="h2" id="rb-installed-title">Установленные двери</h2>
+      {types.length > 0 && (
+        <nav class="rb__tabs" aria-label="Тип объекта">
+          <ul role="list">
+            {tabs.map((t) => <li><a href={t.href} aria-current={t.on ? 'page' : undefined}>{t.label}</a></li>)}
+          </ul>
+        </nav>
+      )}
+      {items.length ? <ul class="rb grid-12" role="list">
         {items.map((p, i) => (
           <li class:list={['rb__item', `rb__item--${i % 4}`]}>
             <a href={routes.project(p.slug)}>
@@ -56,14 +65,17 @@ const tabs = [
             {p.isDemo && <span class="demo-tag">Демо</span>}
           </li>
         ))}
-      </ul>
+      </ul> : <p class="lead">В этой подборке пока нет фотографий установок.</p>}
     </section>
-    <CtaBand title="Хотите так же" text="Выберите похожую работу или расскажите о своём проёме." />
-    <div class="end"></div>
-  </Base>
-)}
+  )}
+
+  <CtaBand title="Дверь по вашим размерам" text="Стоимость зависит от размеров проёма, отделки и фурнитуры. Для расчёта можно указать примерные размеры." />
+  <div class="end"></div>
+</Base>
 <style>
-  .rb__tabs ul { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-8); padding: 0 0 var(--s-8); }
+  .rb__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-4) var(--s-8); }
+  .rb__installed { padding-top: var(--section-y); display: grid; gap: var(--s-8); scroll-margin-top: var(--s-6); }
+  .rb__tabs ul { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-8); padding: 0; }
   .rb__tabs a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--ink-2); text-decoration: none; border-bottom: 2px solid transparent; }
   .rb__tabs a[aria-current='page'] { color: var(--ink); border-bottom-color: var(--brass); }
   .rb { padding: 0; row-gap: var(--s-12); align-items: start; }

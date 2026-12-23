@@ -51,7 +51,7 @@ const main = project?.after[0] ?? project?.cover ?? null;
         {project.finishes && <section class="pj__sec"><h2 class="h4">Отделка</h2><p>{project.finishes}</p></section>}
         <div class="pj__actions">
           <a class="btn" href={calcHref({ project: project.slug, model: project.productSlug })}>Хочу похожую <Icon name="arrow-right" class="btn__icon" size={24} /></a>
-          {project.productSlug && <a class="link-arrow" href={routes.catalogItem(project.productSlug)}>Модель «{project.productName}» <Icon name="arrow-up-right" size={20} /></a>}
+          {project.productSlug && <a class="link-arrow" href={routes.doorExample(project.productSlug)}>Модель «{project.productName}» <Icon name="arrow-up-right" size={20} /></a>}
         </div>
       </div>
     </div>

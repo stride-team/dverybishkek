@@ -130,7 +130,7 @@ export interface Faq {
 
 /** Everything a catalog card, the favourites list and the compare table need. */
 export interface ProductCard {
-  slug: string; // unique across products AND categories; URL is /catalog/{slug}/
+  slug: string; // unique across products AND categories; URL is /raboty/dveri/{slug}/
   sku: string; // "G-01"
   name: string; // "Грань"
   status: Exclude<Status, 'draft'>;
@@ -189,7 +189,7 @@ export interface Product extends ProductCard {
 }
 
 export interface Category {
-  slug: string; // /catalog/{slug}/
+  slug: string; // /raboty/dveri/{slug}/
   name: string; // "Для квартиры"
   h1: string; // "Входные двери в квартиру"
   lead: string;
@@ -344,7 +344,7 @@ export interface LeadInput {
   phone: string; // required; normalised by the server to +996XXXXXXXXX or E.164
   comment: string | null; // ≤ 1000 chars
   consent: true;
-  pagePath: string; // path only, no query, e.g. /catalog/gran-g01/
+  pagePath: string; // path only, no query, e.g. /raboty/dveri/gran-g01/
   /** Honeypot: must be empty. */
   website: string;
 }

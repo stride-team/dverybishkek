@@ -3,6 +3,7 @@
  * unless confirmed in settings; Offer only for a confirmed exact price of a concrete variant.
  */
 import type { Article, Media, Product, SiteSettings } from './types';
+import { routes } from './routes';
 
 export interface Crumb { label: string; href: string }
 
@@ -52,13 +53,13 @@ export function productLd(s: SiteSettings, p: Product) {
   const ld: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    '@id': `${s.siteUrl}/catalog/${p.slug}/#product`,
+    '@id': `${abs(s, routes.doorExample(p.slug))}#product`,
     name: `${p.kind} «${p.name}» ${p.sku}`,
     sku: p.sku,
     description: p.lead,
     brand: { '@type': 'Brand', name: s.brand },
     category: 'Входные двери',
-    url: `${s.siteUrl}/catalog/${p.slug}/`,
+    url: abs(s, routes.doorExample(p.slug)),
   };
   if (images.length) ld.image = images;
   // Offer only for confirmed exact prices of concrete variants (never "from", never null).
@@ -69,7 +70,7 @@ export function productLd(s: SiteSettings, p: Product) {
       sku: v.sku ?? `${p.sku}-${v.id}`,
       price: String(v.price!.amountSom),
       priceCurrency: 'KGS',
-      url: `${s.siteUrl}/catalog/${p.slug}/?ext=${v.exteriorFinishId}&int=${v.interiorFinishId}`,
+      url: `${abs(s, routes.doorExample(p.slug))}?ext=${v.exteriorFinishId}&int=${v.interiorFinishId}`,
       seller: { '@id': `${s.siteUrl}/#business` },
     }));
   }

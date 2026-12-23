@@ -1,18 +1,10 @@
 /**
  * Response headers for every Astro response. Owner: lead.
- * Security headers, HTML caching policy and permanent redirects.
+ * Security headers and HTML caching policy.
  */
 import { defineMiddleware } from 'astro:middleware';
 
-const REDIRECTS: Record<string, string> = {
-  // Every GAUS door is armoured: the query lives on the main catalog, no duplicate page.
-  '/catalog/bronirovannye/': '/catalog/',
-};
-
-export const onRequest = defineMiddleware(async (ctx, next) => {
-  const to = REDIRECTS[ctx.url.pathname];
-  if (to) return ctx.redirect(to + ctx.url.search, 301);
-
+export const onRequest = defineMiddleware(async (_ctx, next) => {
   const res = await next();
   const h = res.headers;
   h.set('X-Content-Type-Options', 'nosniff');

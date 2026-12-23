@@ -3,6 +3,7 @@
  * Pure functions, no DOM. The message never contains the customer's phone or name. Owner: gaus-catalog.
  */
 import { skuDisplay } from './format.ts';
+import { routes } from './routes.ts';
 
 export type ObjectType = 'apartment' | 'house' | 'other';
 
@@ -104,7 +105,7 @@ export function modelUrl(siteUrl: string, slug: string, extId?: string | null, i
   if (extId) q.set('ext', extId);
   if (intId) q.set('int', intId);
   const s = q.toString();
-  return `${siteUrl.replace(/\/$/, '')}/catalog/${slug}/${s ? `?${s}` : ''}`;
+  return `${siteUrl.replace(/\/$/, '')}${routes.doorExample(slug)}${s ? `?${s}` : ''}`;
 }
 
 /** Digits in a phone field. A soft client check only: the API normalises and validates. */
