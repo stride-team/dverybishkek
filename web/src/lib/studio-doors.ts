@@ -6,7 +6,6 @@ export interface StudioDoor {
   tagline: string;
   cover: Media;
   coverInterior: Media | null;
-  illustratedInterior?: boolean;
 }
 
 function studioPhoto(slug: string, alt: string): Media {
@@ -55,24 +54,22 @@ export const studioDoors: StudioDoor[] = [
     slug: 'transom',
     name: 'Дверь с остеклением сверху',
     tagline: 'Стеклянная фрамуга и изогнутая ручка',
-    cover: studioPhoto('transom', 'Тёмная входная дверь со стеклянной фрамугой и изогнутой длинной ручкой'),
-    coverInterior: studioPhoto('transom-outside', 'Дверь с остеклением сверху, снятая снаружи с открытой основной створкой'),
+    cover: studioPhoto('transom-outside', 'Дверь со стеклянной фрамугой снаружи, основная створка открыта'),
+    coverInterior: studioPhoto('transom', 'Закрытая дверь со стеклянной фрамугой изнутри, видны доводчик и изогнутая ручка'),
   },
   {
     slug: 'single-keypad',
     name: 'Одностворчатая дверь с кодовым замком',
     tagline: 'Гладкое тёмное полотно',
     cover: studioPhoto('single-keypad', 'Тёмная одностворчатая дверь с круглой ручкой и кодовым замком справа'),
-    coverInterior: studioPhoto('single-keypad-reverse', 'Визуализация обратной стороны тёмной одностворчатой двери'),
-    illustratedInterior: true,
+    coverInterior: null,
   },
   {
     slug: 'grey-wide',
     name: 'Широкая серая дверь',
     tagline: 'Два полотна и центральная вставка',
     cover: studioPhoto('grey-wide-studio', 'Широкая серая стальная дверь с двумя полотнами и узкой центральной вставкой'),
-    coverInterior: studioPhoto('grey-wide-reverse', 'Визуализация обратной стороны широкой серой двери'),
-    illustratedInterior: true,
+    coverInterior: null,
   },
   {
     slug: 'black-double',

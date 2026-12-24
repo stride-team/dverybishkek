@@ -5,11 +5,9 @@ import type { Media, Price } from './types';
 interface WorkDoorView {
   key: 'exterior' | 'interior';
   label: string;
-  media: Media;
-  alt?: string;
-  original: string;
+  media: Media | null;
+  original?: string;
   note?: string;
-  originalLabel?: string;
 }
 
 export interface WorkDoorModel {
@@ -82,13 +80,6 @@ const commonFinishes = [
   ['Фурнитура', 'На выбор'],
 ] as const;
 
-const lightInterior: WorkDoorView = {
-  key: 'interior',
-  label: 'Изнутри',
-  media: cover(model10Slug, 'interior', 'Светлая внутренняя панель модели 10 в тёмной раме'),
-  original: `${model10Folder}/inside-photo.webp`,
-};
-
 const model10: WorkDoorModel = {
   slug: model10Slug,
   name: 'Модель 10',
@@ -107,7 +98,13 @@ const model10: WorkDoorModel = {
       media: cover(model10Slug, 'exterior', 'Графитовая сторона модели 10 с узкой створкой, верхней панелью и латунной ручкой'),
       original: `${model10Folder}/front-photo.webp`,
     },
-    lightInterior,
+    {
+      key: 'interior',
+      label: 'Изнутри',
+      media: cover(model10Slug, 'interior', 'Модель 10 изнутри, со светлыми филёнками и глухой верхней панелью'),
+      original: `${model10Folder}/inside-photo.webp`,
+      note: 'Визуализация по парному фото',
+    },
   ],
   photos: model10Photos,
 };
@@ -131,10 +128,9 @@ const model5Mirrors: WorkDoorModel = {
       original: `${model5Folder}/double-leaf.webp`,
     },
     {
-      ...lightInterior,
-      alt: 'Пример светлой внутренней панели в тёмной раме',
-      note: 'Пример внутренней отделки',
-      originalLabel: 'Открыть исходное фото примера внутренней отделки',
+      key: 'interior',
+      label: 'Изнутри',
+      media: null,
     },
   ],
   photos: galleryPhotos(model5Folder, [

@@ -38,25 +38,22 @@ const sizes = '(min-width: 1024px) 31vw, (min-width: 560px) 46vw, 92vw';
       {doors.map((door) => {
         const other = door.coverInterior;
         const id = `studio-${door.slug}`;
-        const frames = [{ key: 'exterior', media: door.cover }, ...(other ? [{ key: 'interior', media: other }] : [])];
+        const frames = [{ key: 'exterior', media: door.cover }, { key: 'interior', media: other }];
         return (
           <li class="studio__card" data-studio-door={door.slug} data-door-gallery>
             <div class="studio__image">
               <DoorStage {id} {frames} {sizes} fit="contain" previewOnHover={!!other} />
-              {door.illustratedInterior && <span class="studio__illustration" data-dg-label-for="interior" hidden>Визуализация</span>}
             </div>
             <div class="studio__caption">
               <h3 class="studio__name">{door.name}</h3>
               <p class="studio__text">{door.tagline}</p>
             </div>
             <div class="studio__tools">
-              {other ? (
-                <div class="studio__sides" role="group" aria-label="Сторона двери">
-                  <a href={door.cover.src} data-no-prerender data-dg-target="exterior" aria-current="true">Лицевая</a>
-                  <a href={other.src} data-no-prerender data-dg-target="interior" aria-current="false" aria-label={door.illustratedInterior ? 'Обратная сторона, визуализация' : undefined}>Обратная</a>
-                </div>
-              ) : <span class="studio__single">Лицевая сторона</span>}
-              {frames.map((frame) => (
+              <div class="studio__sides" role="group" aria-label="Сторона двери">
+                <a href={door.cover.src} data-no-prerender data-dg-target="exterior" aria-current="true">Лицевая</a>
+                <a href={other?.src ?? `#${id}`} data-no-prerender data-dg-target="interior" aria-current="false">Обратная</a>
+              </div>
+              {frames.map((frame) => frame.media && (
                 <a class="studio__zoom" data-quick-avoid href={frame.media.src} data-no-prerender data-dg-label-for={frame.key}
                    hidden={frame.key !== 'exterior'} aria-label={`Увеличить фото. ${door.name}${frame.key === 'interior' ? ', обратная сторона' : ''}`}>
                   <Icon name="zoom" size={20} />
@@ -115,12 +112,6 @@ const sizes = '(min-width: 1024px) 31vw, (min-width: 560px) 46vw, 92vw';
   }
   .studio__image { position: relative; overflow: hidden; background: #fefefe; border-top-left-radius: inherit; border-top-right-radius: inherit; }
   .studio__image :global(.door-stage) { width: 100%; background: #fefefe; }
-  .studio__illustration {
-    position: absolute; z-index: 2; inset: auto auto var(--s-2) var(--s-2);
-    padding: var(--s-1) var(--s-2); border: 1px solid var(--line-strong);
-    border-radius: var(--r-1); background: var(--paper);
-    color: var(--ink); font-size: var(--t-micro); pointer-events: none;
-  }
   .studio__caption {
     display: grid; gap: var(--s-1); flex: 1;
     padding: var(--s-4);
@@ -134,7 +125,7 @@ const sizes = '(min-width: 1024px) 31vw, (min-width: 560px) 46vw, 92vw';
     border-top: 1px solid var(--line);
   }
   .studio__sides { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-1); }
-  .studio__sides a, .studio__single {
+  .studio__sides a {
     min-height: var(--tap); display: inline-flex; align-items: center;
     font-size: var(--t-micro); line-height: 1.2; color: var(--ink-2);
   }

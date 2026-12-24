@@ -14,7 +14,7 @@ import Picture from '~/components/ui/Picture.astro';
 
 export interface StageFrame {
   key: string; // unique within the gallery root, e.g. "exterior", "gran-g01:interior"
-  media: Media;
+  media: Media | null;
   alt?: string;
 }
 interface Props {
@@ -37,8 +37,8 @@ const aspect = ratio ?? (first ? `${first.width} / ${first.height}` : '2 / 3');
 ---
 <div id={id} class:list={['door-stage', cls]} data-dg-stage data-dg-preview={previewOnHover ? '' : undefined} data-fit={fit} data-dg-morph={morph ? '' : undefined} style={`aspect-ratio:${aspect}`} aria-live="polite">
   {frames.map((f) => (
-    <div class="door-stage__frame" data-dg-frame={f.key} data-dg-box={f.media.frame ? `${f.media.frame.x},${f.media.frame.y},${f.media.frame.w},${f.media.frame.h}` : undefined} data-active={f.key === active ? '' : undefined} hidden={f.key !== active}>
-      <Picture
+    <div class="door-stage__frame" data-dg-frame={f.key} data-dg-box={f.media?.frame ? `${f.media.frame.x},${f.media.frame.y},${f.media.frame.w},${f.media.frame.h}` : undefined} data-active={f.key === active ? '' : undefined} hidden={f.key !== active}>
+      {f.media ? <Picture
         media={f.media}
         alt={f.alt}
         sizes={sizes}
@@ -46,7 +46,7 @@ const aspect = ratio ?? (first ? `${first.width} / ${first.height}` : '2 / 3');
         fit={fit}
         transitionName={f.key === active ? transitionName : undefined}
         position={f.media.frame ? `${(f.media.frame.x + f.media.frame.w / 2) * 100}% ${(f.media.frame.y + f.media.frame.h / 2) * 100}%` : undefined}
-      />
+      /> : <p class="door-stage__empty">Фото обратной стороны пока нет</p>}
     </div>
   ))}
   <span class="door-stage__edge" aria-hidden="true"></span>
@@ -64,6 +64,15 @@ const aspect = ratio ?? (first ? `${first.width} / ${first.height}` : '2 / 3');
   .door-stage[aria-busy='true'] { cursor: progress; }
   .door-stage__frame { position: absolute; inset: 0; }
   .door-stage__frame[hidden] { display: none; }
+  .door-stage__empty {
+    display: grid;
+    place-items: center;
+    min-height: 100%;
+    padding: var(--s-4);
+    background: #fff;
+    color: var(--ink-2);
+    text-align: center;
+  }
   .door-stage__frame :global(picture), .door-stage__frame :global(img) { width: 100%; height: 100%; }
   .door-stage__frame :global(img) { -webkit-user-drag: none; user-select: none; }
   .door-stage__note {

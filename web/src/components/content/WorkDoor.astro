@@ -12,6 +12,7 @@ interface Props {
 
 const { model } = Astro.props;
 const titleId = `${model.slug}-title`;
+const stageId = `${model.slug}-views`;
 const photoGroups = [
   { title: 'Фото внутренней стороны', photos: model.interiorPhotos, id: `${model.slug}-interior-photos` },
   { title: 'Фотографии дверей и деталей', photos: model.photos },
@@ -29,14 +30,14 @@ const photoGroups = [
     <figure class="model-work__media">
       <div class="model-work__stage">
         <DoorStage
-          id={`${model.slug}-views`}
+          id={stageId}
           frames={model.views}
           sizes="(min-width: 900px) 46vw, 92vw"
           fit="contain"
           ratio="1 / 1"
-          previewOnHover
+          previewOnHover={model.views.some((view) => view.key === 'interior' && view.media)}
         />
-        {model.views.map((view, index) => (
+        {model.views.map((view, index) => view.media && (
           <span class="model-work__visualization" data-dg-label-for={view.key} hidden={index !== 0}>
             {view.note ?? 'Визуализация'}
           </span>
@@ -45,15 +46,15 @@ const photoGroups = [
       <div class="model-work__views">
         <div class="model-work__sides" role="group" aria-label="Сторона двери">
           {model.views.map((view, index) => (
-            <a href={view.media.src} data-no-prerender data-dg-target={view.key} aria-current={index === 0 ? 'true' : 'false'}>
+            <a href={view.media?.src ?? `#${stageId}`} data-no-prerender data-dg-target={view.key} aria-current={index === 0 ? 'true' : 'false'}>
               {view.label}
             </a>
           ))}
         </div>
-        {model.views.map((view, index) => (
+        {model.views.map((view, index) => view.original && (
           <a class="model-work__zoom" href={view.original} data-no-prerender data-quick-avoid
              data-dg-label-for={view.key} hidden={index !== 0} target="_blank" rel="noopener"
-             aria-label={view.originalLabel ?? `Открыть исходное фото двери ${view.label.toLowerCase()}`}>
+             aria-label={`Открыть исходное фото двери ${view.label.toLowerCase()}`}>
             <Icon name="zoom" size={20} />
           </a>
         ))}
