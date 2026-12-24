@@ -4,6 +4,7 @@ import { getProduct, getProject, getSettings } from '~/lib/api';
 import { skuDisplay, telHref } from '~/lib/format';
 import { routes } from '~/lib/routes';
 import { modelUrl, whatsappLink, buildMessage, type CalcDraft } from '~/lib/calc';
+import { workDoorModels } from '~/lib/work-door-models';
 import Icon from '~/components/ui/Icon.astro';
 import Picture from '~/components/ui/Picture.astro';
 import DoorElevation from '~/components/catalog/DoorElevation.astro';
@@ -16,7 +17,11 @@ const projectSlug = q.get('project') && slugRe.test(q.get('project')!) ? q.get('
 const settings = await getSettings();
 const product = modelSlug ? await getProduct(modelSlug) : null;
 const project = projectSlug ? await getProject(projectSlug) : null;
-const help = q.get('help') === '1' && !product;
+const example = !product && !project
+  ? workDoorModels.find((model) => model.slug === q.get('example')) ?? null
+  : null;
+const summaryImage = product?.cover ?? example?.views[0]?.media;
+const help = q.get('help') === '1' && !product && !example;
 const finish = (id: string | null) => product?.finishes.find((f) => f.id === id) ?? null;
 let ext = product ? finish(q.get('ext')) : null;
 let int = product ? finish(q.get('int')) : null;
@@ -30,10 +35,16 @@ const ctx = {
   whatsapp: settings.whatsapp,
   model: product ? { slug: product.slug, name: product.name, sku: product.sku, ext: ext?.id ?? null, int: int?.id ?? null, extName: ext?.name ?? null, intName: int?.name ?? null, url: modelUrl(settings.siteUrl, product.slug, ext?.id, int?.id) } : null,
   project: project ? { slug: project.slug, title: project.title } : null,
+  example: example ? { slug: example.slug, name: example.name, url: settings.siteUrl + example.href } : null,
   help,
   phones: settings.managers.map((m) => ({ name: m.name, phone: m.phone, display: m.display })),
 };
-const seed: CalcDraft = { objectType: null, widthMm: null, heightMm: null, sizeUnknown: false, model: ctx.model && { name: ctx.model.name, sku: ctx.model.sku }, exterior: ext?.name ?? null, interior: int?.name ?? null, modelUrl: ctx.model?.url ?? null, projectTitle: project?.title ?? null, help, task: null };
+const seed: CalcDraft = {
+  objectType: null, widthMm: null, heightMm: null, sizeUnknown: false,
+  model: ctx.model && { name: ctx.model.name, sku: ctx.model.sku },
+  exterior: ext?.name ?? null, interior: int?.name ?? null, modelUrl: ctx.model?.url ?? null,
+  projectTitle: project?.title ?? null, example: ctx.example, help, task: null,
+};
 const waHref = whatsappLink(settings.whatsapp, buildMessage(seed));
 const clientData = JSON.stringify(ctx).replace(/</g, '\\u003c');
 const objects = [{ v: 'apartment', t: 'В квартире' }, { v: 'house', t: 'В частном доме' }, { v: 'other', t: 'В другом помещении' }];
@@ -50,14 +61,20 @@ const objects = [{ v: 'apartment', t: 'В квартире' }, { v: 'house', t: 
     <form class="calc__form" data-calc-form novalidate>
       <section class="step" data-step="1" aria-labelledby="s1">
         <h2 class="step__title" id="s1" tabindex="-1">{help ? 'Помогите подобрать' : 'Где будет дверь?'}</h2>
-        {product && (
+        {(product || example) && (
           <div class="msum">
-            <div class="msum__ph">{product.cover ? <Picture media={product.cover} sizes="96px" alt="" position="50% 50%" /> : product.elevation ? <DoorElevation elevation={product.elevation} label="" /> : null}</div>
+            <div class="msum__ph">
+              {summaryImage ? <Picture media={summaryImage} sizes="96px" alt="" position="50% 50%" /> : product?.elevation ? <DoorElevation elevation={product.elevation} label="" /> : null}
+            </div>
             <div class="msum__t">
-              <p class="msum__name">{product.name}</p>
-              <p class="msum__meta num">{skuDisplay(product.sku)}{ext ? ` / ${ext.name}` : ''}</p>
-              {int && <p class="msum__meta">Изнутри: {int.name}</p>}
-              <a class="text-link msum__chg" href={routes.doorExample(product.slug) + (ext && int ? `?ext=${ext.id}&int=${int.id}` : '')}>Изменить модель</a>
+              <p class="msum__name">{product?.name ?? example?.name}</p>
+              {product ? (
+                <>
+                  <p class="msum__meta num">{skuDisplay(product.sku)}{ext ? ` / ${ext.name}` : ''}</p>
+                  {int && <p class="msum__meta">Изнутри: {int.name}</p>}
+                  <a class="text-link msum__chg" href={routes.doorExample(product.slug) + (ext && int ? `?ext=${ext.id}&int=${int.id}` : '')}>Изменить модель</a>
+                </>
+              ) : example && <a class="text-link msum__chg" href={example.href}>Посмотреть пример</a>}
             </div>
           </div>
         )}

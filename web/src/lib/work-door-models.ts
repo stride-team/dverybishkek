@@ -1,0 +1,196 @@
+import { routes } from './routes.ts';
+import { galleryPhotos, type WorkPhoto } from './work-photos.ts';
+import type { Media, Price } from './types';
+
+interface WorkDoorView {
+  key: 'exterior' | 'interior';
+  label: string;
+  media: Media;
+  alt?: string;
+  original: string;
+  note?: string;
+  originalLabel?: string;
+}
+
+export interface WorkDoorModel {
+  slug: string;
+  name: string;
+  href: string;
+  price: Price;
+  use: string;
+  quoteLabel?: string;
+  specs: readonly (readonly [string, string])[];
+  views: WorkDoorView[];
+  photos: WorkPhoto[];
+  interiorPhotos?: WorkPhoto[];
+}
+
+const model10Slug = 'model-10';
+const model5Slug = 'model-5-mirrors';
+const technicalSlug = 'technical-door';
+const model10Folder = `/doors/${model10Slug}`;
+const model5Folder = `/doors/${model5Slug}`;
+const technicalFolder = `/doors/${technicalSlug}`;
+const widths = [480, 800, 1120];
+
+function cover(slug: string, key: WorkDoorView['key'], alt: string): Media {
+  const folder = `/doors/${slug}`;
+  return {
+    id: `${slug}-${key}`,
+    alt,
+    width: 1120,
+    height: 1400,
+    color: '#fff',
+    src: `${folder}/${key}.jpg`,
+    variants: widths.map((width) => ({
+      width,
+      height: width * 5 / 4,
+      format: 'webp',
+      url: `${folder}/${key}-${width}.webp`,
+    })),
+    frame: null,
+    isDemo: false,
+  };
+}
+
+const model10Photos = galleryPhotos(model10Folder, [
+  ['facade', 'Входная дверь на светлом фасаде'],
+  ['open-light', 'Открытая дверь со светлой внутренней панелью'],
+  ['grey-finish', 'Серая отделка внутренней стороны'],
+  ['dark-glazing', 'Тёмная дверь с остеклением'],
+  ['front-photo', 'Исходное фото графитовой стороны модели 10'],
+  ['inside-photo', 'Исходное фото светлой внутренней стороны модели 10'],
+  ['both-sides', 'Лицевая и внутренняя стороны двери рядом'],
+  ['graphite-angle', 'Графитовая дверь в три четверти'],
+  ['wood-finish', 'Внутренняя панель с отделкой под дерево'],
+  ['lock-detail', 'Крупный план ручки и замков'],
+  ['brown-door', 'Коричневая двухстворчатая дверь'],
+  ['light-wood', 'Светлая панель с отделкой под дерево'],
+  ['dark-panel', 'Графитовая дверь с верхней панелью'],
+  ['brown-angle', 'Коричневая дверь, ракурс сбоку'],
+  ['installed', 'Тёмная дверь в проёме'],
+  ['house', 'Входная дверь на фасаде дома'],
+  ['transom-front', 'Тёмная дверь со стеклянной фрамугой'],
+  ['transom-inside', 'Светлая сторона двери со стеклянной фрамугой'],
+]);
+
+const commonUse = 'Для квартиры или частного дома';
+const metal = ['Лист металла', '1,8 мм'] as const;
+const commonFinishes = [
+  ['Изнутри', 'МДФ 12 мм, ламинация экошпоном (ПВХ)'],
+  ['Замки', 'Kale 257 и 252, 3-й класс'],
+  ['Фурнитура', 'На выбор'],
+] as const;
+
+const lightInterior: WorkDoorView = {
+  key: 'interior',
+  label: 'Изнутри',
+  media: cover(model10Slug, 'interior', 'Светлая внутренняя панель модели 10 в тёмной раме'),
+  original: `${model10Folder}/inside-photo.webp`,
+};
+
+const model10: WorkDoorModel = {
+  slug: model10Slug,
+  name: 'Модель 10',
+  href: `${routes.projects}#${model10Slug}`,
+  price: { kind: 'from', amountSom: 42_000 },
+  use: commonUse,
+  specs: [
+    metal,
+    ['Снаружи', 'Полимерное покрытие'],
+    ...commonFinishes,
+  ],
+  views: [
+    {
+      key: 'exterior',
+      label: 'Снаружи',
+      media: cover(model10Slug, 'exterior', 'Графитовая сторона модели 10 с узкой створкой, верхней панелью и латунной ручкой'),
+      original: `${model10Folder}/front-photo.webp`,
+    },
+    lightInterior,
+  ],
+  photos: model10Photos,
+};
+
+const model5Mirrors: WorkDoorModel = {
+  slug: model5Slug,
+  name: 'Модель 5 зеркал',
+  href: `${routes.projects}#${model5Slug}`,
+  price: { kind: 'from', amountSom: 46_000 },
+  use: commonUse,
+  specs: [
+    metal,
+    ['Снаружи', 'Полимерное покрытие, пять рядов зеркальных вставок'],
+    ...commonFinishes,
+  ],
+  views: [
+    {
+      key: 'exterior',
+      label: 'Снаружи',
+      media: cover(model5Slug, 'exterior', 'Тёмная двустворчатая дверь с пятью рядами зеркальных вставок и остеклением сверху'),
+      original: `${model5Folder}/double-leaf.webp`,
+    },
+    {
+      ...lightInterior,
+      alt: 'Пример светлой внутренней панели в тёмной раме',
+      note: 'Пример внутренней отделки',
+      originalLabel: 'Открыть исходное фото примера внутренней отделки',
+    },
+  ],
+  photos: galleryPhotos(model5Folder, [
+    ['double-leaf', 'Двустворчатая дверь с зеркальными вставками и остеклением сверху'],
+    ['single-leaf', 'Одностворчатая дверь с пятью зеркальными вставками крупным планом'],
+    ['brick-facade', 'Дверь с пятью зеркальными вставками в кирпичном проёме'],
+  ]),
+};
+
+const technicalDoor: WorkDoorModel = {
+  slug: technicalSlug,
+  name: 'Техническая дверь',
+  href: `${routes.projects}#${technicalSlug}`,
+  price: { kind: 'from', amountSom: 30_000 },
+  use: 'Для офисов, проходных и кассовых узлов',
+  quoteLabel: 'Рассчитать техническую дверь',
+  specs: [
+    ['Металл снаружи', '1,8 мм'],
+    ['Металл изнутри', '1,2 мм'],
+    ['Покрытие', 'Полимерное с обеих сторон'],
+    ['Цвет снаружи', 'По палитре RAL'],
+    ['Замки', '«Гардиан», 2-й класс'],
+  ],
+  views: [
+    {
+      key: 'exterior',
+      label: 'Снаружи',
+      media: cover(technicalSlug, 'exterior', 'Наружная сторона графитовой технической двери с ручкой-скобой'),
+      original: `${technicalFolder}/facade-front.webp`,
+    },
+    {
+      key: 'interior',
+      label: 'Изнутри',
+      media: cover(technicalSlug, 'interior', 'Внутренняя сторона графитовой технической двери с нажимной ручкой'),
+      original: `${technicalFolder}/inside-front.webp`,
+    },
+  ],
+  photos: galleryPhotos(technicalFolder, [
+    ['facade-front', 'Закрытая графитовая дверь с ручкой-скобой'],
+    ['inside-front', 'Графитовая дверь с нажимной ручкой изнутри'],
+    ['facade-open', 'Открытая графитовая дверь в проёме'],
+    ['green-front', 'Зелёная металлическая дверь в проходной'],
+    ['green-open', 'Открытая металлическая дверь с передаточным окном'],
+    ['green-inside', 'Зелёная дверь с закрытым передаточным окном'],
+    ['graphite', 'Тёмная металлическая дверь с нажимной ручкой'],
+    ['grey-angle', 'Серая техническая дверь, вид под углом'],
+    ['grey-front', 'Серая техническая дверь в мастерской'],
+  ]),
+  interiorPhotos: galleryPhotos(`${technicalFolder}/interior-examples`, [
+    ['black-hall', 'Чёрная двустворчатая дверь с серебристой ручкой в проёме'],
+    ['graphite-workshop', 'Фактурный графитовый металл и узкая створка технической двери'],
+    ['paired-views', 'Два ракурса металлической двери с узкой створкой'],
+    ['grey-entrance', 'Серая дверь с узкой створкой у ступеней'],
+    ['grey-workshop', 'Серая техническая дверь с нажимной ручкой в мастерской'],
+    ['brick-opening', 'Широкая двустворчатая дверь в кирпичном проёме'],
+  ]),
+};
+
+export const workDoorModels = [model10, model5Mirrors, technicalDoor];

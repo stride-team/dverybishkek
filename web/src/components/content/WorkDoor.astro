@@ -1,0 +1,221 @@
+---
+import PriceTag from '~/components/catalog/PriceTag.astro';
+import DoorStage from '~/components/motion/DoorStage.astro';
+import WorkPhotoGrid from '~/components/content/WorkPhotoGrid.astro';
+import Icon from '~/components/ui/Icon.astro';
+import type { WorkDoorModel } from '~/lib/work-door-models';
+import { calcHref } from '~/lib/routes';
+
+interface Props {
+  model: WorkDoorModel;
+}
+
+const { model } = Astro.props;
+const titleId = `${model.slug}-title`;
+const photoGroups = [
+  { title: 'Фото внутренней стороны', photos: model.interiorPhotos, id: `${model.slug}-interior-photos` },
+  { title: 'Фотографии дверей и деталей', photos: model.photos },
+];
+---
+
+<section class="container model-work" id={model.slug} aria-labelledby={titleId}>
+  <div class="model-work__layout" data-door-gallery>
+    <div class="model-work__heading">
+      <h2 class="h2" id={titleId}>{model.name}</h2>
+      <p class="lead">{model.use}</p>
+      <PriceTag price={model.price} class="model-work__price" />
+    </div>
+
+    <figure class="model-work__media">
+      <div class="model-work__stage">
+        <DoorStage
+          id={`${model.slug}-views`}
+          frames={model.views}
+          sizes="(min-width: 900px) 46vw, 92vw"
+          fit="contain"
+          ratio="1 / 1"
+          previewOnHover
+        />
+        {model.views.map((view, index) => (
+          <span class="model-work__visualization" data-dg-label-for={view.key} hidden={index !== 0}>
+            {view.note ?? 'Визуализация'}
+          </span>
+        ))}
+      </div>
+      <div class="model-work__views">
+        <div class="model-work__sides" role="group" aria-label="Сторона двери">
+          {model.views.map((view, index) => (
+            <a href={view.media.src} data-no-prerender data-dg-target={view.key} aria-current={index === 0 ? 'true' : 'false'}>
+              {view.label}
+            </a>
+          ))}
+        </div>
+        {model.views.map((view, index) => (
+          <a class="model-work__zoom" href={view.original} data-no-prerender data-quick-avoid
+             data-dg-label-for={view.key} hidden={index !== 0} target="_blank" rel="noopener"
+             aria-label={view.originalLabel ?? `Открыть исходное фото двери ${view.label.toLowerCase()}`}>
+            <Icon name="zoom" size={20} />
+          </a>
+        ))}
+      </div>
+    </figure>
+
+    <div class="model-work__details">
+      <dl class="model-work__specs" aria-label="Характеристики">
+        {model.specs.map(([label, value]) => (
+          <div><dt>{label}</dt><dd>{value}</dd></div>
+        ))}
+      </dl>
+      <a class="btn model-work__quote" href={calcHref({ example: model.slug })}>
+        {model.quoteLabel ?? `Рассчитать ${model.name.toLowerCase()}`} <Icon name="arrow-right" class="btn__icon" size={22} />
+      </a>
+    </div>
+  </div>
+
+  {photoGroups.map(({ title, photos, id }) => photos && (
+    <details class="model-work__photos">
+      <summary>
+        <span>{title}</span>
+        <span class="model-work__count num">{photos.length}</span>
+        <Icon name="chevron-down" size={19} />
+      </summary>
+      <div class="model-work__photo-grid" id={id}><WorkPhotoGrid {photos} /></div>
+    </details>
+  ))}
+</section>
+
+<style>
+  .model-work {
+    margin-bottom: clamp(var(--s-12), 6.5vw, var(--s-24));
+    scroll-margin-top: var(--s-6);
+  }
+  .model-work__layout {
+    display: grid;
+    grid-template-areas: "heading" "media" "details";
+    align-items: start;
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .model-work__heading {
+    grid-area: heading;
+    display: grid;
+    gap: var(--s-2);
+    padding: clamp(var(--s-5), 3.4vw, var(--s-12));
+  }
+  .model-work__heading .lead { font-size: var(--t-body); }
+  .model-work__heading :global(.model-work__price) {
+    margin-top: var(--s-2);
+    color: var(--ink);
+    font-family: var(--f-display);
+    font-size: var(--t-h3);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .model-work__media {
+    grid-area: media;
+    min-width: 0;
+    border-block: 1px solid var(--line);
+    background: #fff;
+  }
+  .model-work__stage { position: relative; }
+  .model-work__media :global(.door-stage) { background: #fff; }
+  .model-work__visualization {
+    position: absolute;
+    z-index: 2;
+    inset: auto auto var(--s-2) var(--s-2);
+    padding: var(--s-1) var(--s-2);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: var(--t-micro);
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  .model-work__views {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--s-2);
+    border-top: 1px solid var(--line);
+    padding: var(--s-2) var(--s-4);
+    background: var(--paper);
+  }
+  .model-work [hidden] { display: none; }
+  .model-work__sides { display: flex; flex-wrap: wrap; gap: var(--s-1); }
+  .model-work__sides a, .model-work__zoom {
+    display: inline-grid;
+    place-items: center;
+    min-height: var(--tap);
+    border: 1px solid transparent;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color var(--d-micro) var(--ease), border-color var(--d-micro) var(--ease);
+  }
+  .model-work__sides a { padding-inline: var(--s-3); font-size: var(--t-small); }
+  .model-work__sides a[aria-current='true'] { background: var(--milk-2); border-color: var(--line); }
+  .model-work__zoom { width: var(--tap); flex: none; border-color: var(--line); border-radius: 50%; }
+  .model-work__sides a:hover, .model-work__zoom:hover { background: var(--milk-2); }
+  .model-work__details {
+    grid-area: details;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-5);
+    justify-items: start;
+    padding: clamp(var(--s-5), 3.4vw, var(--s-12));
+  }
+  .model-work__specs { width: 100%; border-top: 1px solid var(--line); }
+  .model-work__specs > div {
+    display: grid;
+    grid-template-columns: minmax(6.25rem, 1fr) minmax(0, 1.85fr);
+    gap: var(--s-3);
+    align-items: baseline;
+    padding-block: var(--s-3);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--t-small);
+    line-height: 1.45;
+  }
+  .model-work__specs dt { color: var(--ink-2); }
+  .model-work__specs dd { font-weight: 550; overflow-wrap: break-word; }
+  .model-work__quote {
+    max-width: 100%;
+    gap: var(--s-3);
+    padding-inline: clamp(var(--s-3), 3vw, var(--s-6));
+    white-space: normal;
+  }
+  @media (max-width: 390px) { .model-work__quote { font-size: var(--t-small); } }
+  .model-work__photos { border-bottom: 1px solid var(--line); }
+  .model-work__photos summary {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    cursor: pointer;
+    min-height: 64px;
+    padding-block: var(--s-2);
+    list-style: none;
+    font-weight: 600;
+  }
+  .model-work__photos summary::-webkit-details-marker { display: none; }
+  .model-work__photos summary :global(svg) { flex: none; }
+  .model-work__photos[open] summary :global(svg) { transform: rotate(180deg); }
+  .model-work__count { margin-inline-start: auto; color: var(--ink-2); font-size: var(--t-small); }
+  .model-work__photo-grid { padding-bottom: var(--s-5); }
+  .model-work__photo-grid[id] { scroll-margin-top: var(--s-6); }
+  @media (width < 900px) {
+    .model-work__views {
+      padding-inline-end: max(var(--s-4), calc(var(--quick-action-edge) + var(--quick-action-trigger) + var(--s-2) - var(--gutter)));
+    }
+  }
+  @media (max-width: 390px) {
+    .model-work__sides a { padding-inline: var(--s-2); }
+  }
+  @media (min-width: 900px) {
+    .model-work__layout {
+      grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+      grid-template-areas: "media heading" "media details";
+      grid-template-rows: auto 1fr;
+    }
+    .model-work__media { border-block: 0; border-inline-end: 1px solid var(--line); }
+    .model-work__details { padding-top: 0; }
+  }
+</style>

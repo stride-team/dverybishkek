@@ -1,0 +1,50 @@
+---
+import type { WorkPhoto } from '~/lib/work-photos';
+
+interface Props {
+  photos: readonly WorkPhoto[];
+  samples?: boolean;
+}
+
+const { photos, samples = false } = Astro.props;
+---
+
+<ul class:list={['work-photos', { 'work-photos--samples': samples }]} role="list">
+  {photos.map((photo) => (
+    <li>
+      <a href={photo.src} target="_blank" rel="noopener" data-no-prerender>
+        <img src={photo.thumb} alt={photo.alt} loading="lazy" decoding="async" width="360" height={samples ? 288 : 450} />
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .work-photos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3) var(--col-gap);
+  }
+  .work-photos--samples {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+  .work-photos a {
+    display: block;
+    overflow: hidden;
+    background: var(--paper);
+    border: 1px solid var(--line);
+  }
+  .work-photos img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: contain; }
+  .work-photos--samples img { aspect-ratio: 5 / 4; object-fit: cover; }
+  @media (min-width: 640px) {
+    .work-photos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 900px) {
+    .work-photos:not(.work-photos--samples):has(li:nth-child(7)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .work-photos img { transition: transform var(--d-reveal) var(--ease); }
+    .work-photos a:hover img { transform: scale(1.025); }
+  }
+</style>

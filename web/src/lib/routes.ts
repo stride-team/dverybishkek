@@ -27,12 +27,13 @@ export const mainNav = [
 ] as const;
 
 /** Build a calc URL that carries the selected configuration (no personal data). */
-export function calcHref(p: { model?: string | null; ext?: string | null; int?: string | null; project?: string | null; help?: boolean } = {}): string {
+export function calcHref(p: { model?: string | null; ext?: string | null; int?: string | null; project?: string | null; example?: string | null; help?: boolean } = {}): string {
   const q = new URLSearchParams();
   if (p.model) q.set('model', p.model);
   if (p.ext) q.set('ext', p.ext);
   if (p.int) q.set('int', p.int);
   if (p.project) q.set('project', p.project);
+  if (p.example) q.set('example', p.example);
   if (p.help) q.set('help', '1');
   const s = q.toString();
   return s ? `${routes.calc}?${s}` : routes.calc;

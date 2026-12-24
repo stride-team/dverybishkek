@@ -1,0 +1,106 @@
+---
+import WorkPhotoGrid from '~/components/content/WorkPhotoGrid.astro';
+import Icon from '~/components/ui/Icon.astro';
+import { galleryPhotos } from '~/lib/work-photos';
+
+const folder = '/doors/finishes';
+const groups = [
+  {
+    id: 'finish-panels',
+    title: 'Внутренние панели',
+    text: 'Однотонные и с фактурой дерева.',
+    photos: galleryPhotos(folder, [
+      ['panel-light-wood', 'Светлая панель с тёплой древесной фактурой'],
+      ['panel-smoked-wood', 'Тёмно-коричневая панель с древесной фактурой'],
+      ['panel-white', 'Светлая однотонная внутренняя панель'],
+      ['panel-light-grey', 'Светло-серая панель с древесной фактурой'],
+      ['panel-dark-wood', 'Графитовая панель с тёмной древесной фактурой'],
+      ['panel-red-brown', 'Красно-коричневая панель с древесной фактурой'],
+      ['panel-grey', 'Серая внутренняя панель'],
+      ['panel-warm-wood', 'Панель под дерево тёплого коричневого цвета'],
+      ['panel-light-samples', 'Три светлых образца внутренней отделки рядом'],
+    ]),
+  },
+  {
+    id: 'finish-handles',
+    title: 'Дверная фурнитура',
+    text: 'Ручки и накладки в разных отделках.',
+    photos: galleryPhotos(folder, [
+      ['handle-straight', 'Прямая серебристая ручка на графитовой двери'],
+      ['handle-bronze', 'Изогнутая дверная ручка бронзового цвета'],
+      ['handle-curved', 'Изогнутая серебристая ручка на фактурном металле'],
+      ['handle-warm', 'Ручка тёплого металлического оттенка на бирюзовой двери'],
+      ['handle-matte', 'Матовая ручка на тёмной металлической двери'],
+      ['handle-wood', 'Серебристая ручка на панели с древесной отделкой'],
+    ]),
+  },
+];
+
+---
+
+<section class="container work-finishes" id="door-finishes" aria-labelledby="door-finishes-title">
+  <header class="work-finishes__heading">
+    <h2 class="h2" id="door-finishes-title">Отделка и фурнитура</h2>
+    <p class="lead">Внутренние панели и ручки можно подобрать при заказе двери.</p>
+  </header>
+
+  <div class="work-finishes__groups">
+    {groups.map((group) => (
+      <section class="work-finishes__panel" aria-labelledby={group.id}>
+        <div class="work-finishes__panel-head">
+          <h3 class="h3" id={group.id}>{group.title}</h3>
+          <p>{group.text}</p>
+        </div>
+        <WorkPhotoGrid photos={group.photos.slice(0, 3)} samples />
+        <details class="work-finishes__more">
+          <summary>
+            Ещё варианты
+            <span class="work-finishes__count num">{group.photos.length - 3}</span>
+            <Icon name="chevron-down" size={19} />
+          </summary>
+          <WorkPhotoGrid photos={group.photos.slice(3)} samples />
+        </details>
+      </section>
+    ))}
+  </div>
+</section>
+
+<style>
+  .work-finishes {
+    display: grid;
+    gap: var(--s-4);
+    margin-bottom: clamp(var(--s-12), 6.5vw, var(--s-24));
+    scroll-margin-top: var(--s-6);
+  }
+  .work-finishes__heading { display: grid; gap: var(--s-3); padding-bottom: var(--s-3); }
+  .work-finishes__heading .lead { max-width: var(--measure); }
+  .work-finishes__panel {
+    display: grid;
+    min-width: 0;
+    gap: var(--s-4);
+    padding: clamp(var(--s-4), 3vw, var(--s-10));
+    border: 1px solid var(--line);
+    background: var(--paper);
+  }
+  .work-finishes__panel-head { display: grid; gap: var(--s-2); }
+  .work-finishes__panel-head p { color: var(--ink-2); }
+  .work-finishes__groups { display: grid; gap: var(--s-4); align-items: start; }
+  .work-finishes__more { border-top: 1px solid var(--line); }
+  .work-finishes__more summary {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+    min-height: var(--tap);
+    font-size: var(--t-small);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+  }
+  .work-finishes__more summary::-webkit-details-marker { display: none; }
+  .work-finishes__more summary :global(svg) { flex: none; }
+  .work-finishes__more[open] summary :global(svg) { transform: rotate(180deg); }
+  .work-finishes__count { margin-inline-start: auto; color: var(--ink-2); }
+  @media (min-width: 720px) {
+    .work-finishes__groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>

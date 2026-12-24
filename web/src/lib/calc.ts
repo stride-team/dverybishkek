@@ -19,6 +19,7 @@ export interface CalcDraft {
   /** Absolute model URL with ?ext=&int= when chosen. */
   modelUrl: string | null;
   projectTitle: string | null;
+  example?: { name: string; url: string } | null;
   help: boolean;
   /** Free-text task from the "help me choose" mode. */
   task: string | null;
@@ -68,6 +69,8 @@ export function buildMessage(d: CalcDraft): string {
     head = `Здравствуйте! Хочу такую же дверь, как в проекте «${d.projectTitle}»${where}.`;
   } else if (d.model) {
     head = `Здравствуйте! Хочу узнать стоимость двери «${d.model.name}» ${skuDisplay(d.model.sku)}${where}.`;
+  } else if (d.example) {
+    head = `Здравствуйте! Хочу узнать стоимость двери «${d.example.name}»${where}.`;
   } else {
     head = `Здравствуйте! Хочу узнать стоимость входной двери${where}.`;
   }
@@ -89,6 +92,7 @@ export function buildMessage(d: CalcDraft): string {
   if (d.help && d.task && d.task.trim()) paragraphs.push(`Задача: ${d.task.trim()}`);
   paragraphs.push('Подскажите, что входит в цену и сколько времени займёт изготовление?');
   if (d.modelUrl) paragraphs.push(`Ссылка на модель: ${d.modelUrl}`);
+  else if (d.example) paragraphs.push(`Пример двери ${d.example.url}`);
   return paragraphs.join('\n\n');
 }
 

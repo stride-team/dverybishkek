@@ -11,9 +11,10 @@ interface Ctx {
   siteUrl: string; whatsapp: string | null; help: boolean;
   model: { slug: string; name: string; sku: string; ext: string | null; int: string | null; extName: string | null; intName: string | null; url: string } | null;
   project: { slug: string; title: string } | null;
+  example: { slug: string; name: string; url: string } | null;
   phones: { name: string; phone: string; display: string }[];
 }
-interface Draft { step: number; objectType: ObjectType | null; width: string; height: string; sizeUnknown: boolean; task: string; model: string | null; ext: string | null; int: string | null; project: string | null; help: boolean }
+interface Draft { step: number; objectType: ObjectType | null; width: string; height: string; sizeUnknown: boolean; task: string; model: string | null; ext: string | null; int: string | null; project: string | null; example: string | null; help: boolean }
 
 const KEY = 'gaus:calc';
 const OBJ: Record<ObjectType, string> = { apartment: 'Квартира', house: 'Частный дом', other: 'Другое помещение' };
@@ -28,15 +29,22 @@ export function initCalc(): void {
   const q = new URLSearchParams(location.search);
 
   // ---- draft
-  let draft: Draft = { step: 1, objectType: null, width: '', height: '', sizeUnknown: false, task: '', model: null, ext: null, int: null, project: null, help: false };
+  let draft: Draft = { step: 1, objectType: null, width: '', height: '', sizeUnknown: false, task: '', model: null, ext: null, int: null, project: null, example: null, help: false };
   try { draft = { ...draft, ...(JSON.parse(sessionStorage.getItem(KEY) || '{}') as Partial<Draft>) }; } catch { /* ignore */ }
-  const urlHas = q.has('model') || q.has('project') || q.get('help') === '1';
-  if (!urlHas && (draft.model || draft.project || draft.help)) {
+  const urlHas = q.has('model') || q.has('project') || q.has('example') || q.get('help') === '1';
+  if (!urlHas && (draft.model || draft.project || draft.example || draft.help)) {
     // bring the stored choice back into the URL so the server can render the model summary
-    location.replace(calcHref({ model: draft.model, ext: draft.ext, int: draft.int, project: draft.project, help: draft.help }));
+    location.replace(calcHref({ model: draft.model, ext: draft.ext, int: draft.int, project: draft.project, example: draft.example, help: draft.help }));
     return;
   }
-  if (urlHas) { draft.model = ctx.model?.slug ?? null; draft.ext = ctx.model?.ext ?? null; draft.int = ctx.model?.int ?? null; draft.project = ctx.project?.slug ?? null; draft.help = ctx.help; }
+  if (urlHas) {
+    draft.model = ctx.model?.slug ?? null;
+    draft.ext = ctx.model?.ext ?? null;
+    draft.int = ctx.model?.int ?? null;
+    draft.project = ctx.project?.slug ?? null;
+    draft.example = ctx.example?.slug ?? null;
+    draft.help = ctx.help;
+  }
   const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(draft)); } catch { /* ignore */ } };
 
   const el = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
@@ -65,6 +73,7 @@ export function initCalc(): void {
     exterior: ctx.model?.extName ?? null, interior: ctx.model?.intName ?? null,
     modelUrl: ctx.model?.url ?? null,
     projectTitle: ctx.project?.title ?? null,
+    example: ctx.example,
     help: ctx.help, task: draft.task || null,
   });
 
@@ -86,6 +95,7 @@ export function initCalc(): void {
     const rows: [string, string][] = [];
     if (ctx.model) rows.push(['Модель', `${ctx.model.name} / ${ctx.model.sku.replace('-', '\u2013')}`]);
     else if (ctx.project) rows.push(['Проект', ctx.project.title]);
+    else if (ctx.example) rows.push(['Пример двери', ctx.example.name]);
     else if (ctx.help) rows.push(['Запрос', 'Помогите подобрать']);
     rows.push(['Объект', d.objectType ? OBJ[d.objectType] : 'Не указан']);
     rows.push(['Проём', sizeLine(d) ?? (d.sizeUnknown ? 'Размеры пока не знаю' : 'Не указан')]);
@@ -205,7 +215,7 @@ export function initCalc(): void {
       productSlug: ctx.model?.slug ?? null, exteriorFinishId: ctx.model?.ext ?? null, interiorFinishId: ctx.model?.int ?? null,
       projectSlug: ctx.project?.slug ?? null,
       name: input('name').value.trim() || null, phone,
-      comment: ctx.help ? d.task : null,
+      comment: ctx.example ? `${ctx.example.name}\n${ctx.example.url}` : ctx.help ? d.task : null,
       consent: true, website: input('website').value, pagePath: '/raschet/',
     });
     busy = false;

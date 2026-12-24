@@ -6,11 +6,14 @@ import Picture from '~/components/ui/Picture.astro';
 import Icon from '~/components/ui/Icon.astro';
 import StudioGallery from '~/components/catalog/StudioGallery.astro';
 import DoorExamples from '~/components/catalog/DoorExamples.astro';
+import WorkDoor from '~/components/content/WorkDoor.astro';
+import WorkFinishes from '~/components/content/WorkFinishes.astro';
 import { framePos, objectTypeLabel } from '~/components/content/util';
 import { getSettings, getProjects, getCatalog } from '~/lib/api';
 import { breadcrumbLd } from '~/lib/seo';
 import { routes } from '~/lib/routes';
 import { studioDoors } from '~/lib/studio-doors';
+import { workDoorModels } from '~/lib/work-door-models';
 
 const [settings, all, catalog] = await Promise.all([getSettings(), getProjects(), getCatalog()]);
 const typeParam = Astro.url.searchParams.get('type');
@@ -37,10 +40,16 @@ const tabs = [
   <PageHead crumbs={crumbs} title="Наши работы" lead="Изготавливаем входные двери на заказ в Бишкеке. Размеры проёма и отделку уточним при расчёте.">
     <div class="rb__actions">
       <a class="btn" href={routes.calc}>Рассчитать дверь <Icon name="arrow-right" class="btn__icon" size={22} /></a>
+      {workDoorModels.map((model) => (
+        <a class="link-arrow" href={`#${model.slug}`}>{model.name} <Icon name="chevron-down" size={19} /></a>
+      ))}
+      <a class="link-arrow" href="#door-finishes">Отделка и фурнитура <Icon name="chevron-down" size={19} /></a>
       {all.length > 0 && <a class="link-arrow" href="#installed-doors">Установленные двери <Icon name="arrow-up-right" size={19} /></a>}
     </div>
   </PageHead>
 
+  {workDoorModels.map((model) => <WorkDoor {model} />)}
+  <WorkFinishes />
   <div class="container"><StudioGallery /></div>
   {catalog.products.length > 0 && !filter && <DoorExamples {catalog} />}
 

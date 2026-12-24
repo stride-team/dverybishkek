@@ -41,6 +41,16 @@ test('в сообщении и ссылке нет телефона и имен�
   }
 });
 
+test('запрос по примеру двери сохраняет название и ссылку на работу', () => {
+  const example = { name: 'Модель 10', url: 'https://gaus.example/raboty/#model-10' };
+  const message = buildMessage({
+    ...base, model: null, modelUrl: null, exterior: null, interior: null, example,
+  });
+  assert.match(message, /^Здравствуйте! Хочу узнать стоимость двери «Модель 10» для частного дома\./);
+  assert.ok(message.endsWith(example.url));
+  assert.doesNotMatch(message, /Грань|Графит/);
+});
+
 test('ссылка wa.me: только цифры номера, кириллица, ×, переносы строк кодируются', () => {
   const msg = buildMessage(base);
   const link = whatsappLink('+996 (555) 000-000', msg)!;
