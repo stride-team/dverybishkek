@@ -175,9 +175,7 @@ const technicalDoor: WorkDoorModel = {
     ['green-front', 'Зелёная металлическая дверь в проходной'],
     ['green-open', 'Открытая металлическая дверь с передаточным окном'],
     ['green-inside', 'Зелёная дверь с закрытым передаточным окном'],
-    ['graphite', 'Тёмная металлическая дверь с нажимной ручкой'],
     ['grey-angle', 'Серая техническая дверь, вид под углом'],
-    ['grey-front', 'Серая техническая дверь в мастерской'],
   ]),
   interiorPhotos: galleryPhotos(`${technicalFolder}/interior-examples`, [
     ['black-hall', 'Чёрная двустворчатая дверь с серебристой ручкой в проёме'],
@@ -189,4 +187,105 @@ const technicalDoor: WorkDoorModel = {
   ]),
 };
 
-export const workDoorModels = [model10, model5Mirrors, technicalDoor];
+const economySlug = 'economy';
+const economyPlusSlug = 'economy-plus';
+const economyFolder = `/doors/${economySlug}`;
+const economyPlusFolder = `/doors/${economyPlusSlug}`;
+const economyFinishes = [
+  ['Лист металла', '1,5 мм'],
+  ['Снаружи', 'Полимерное покрытие'],
+  ['Изнутри', 'МДФ 6 мм, ламинация экошпоном (ПВХ)'],
+] as const;
+
+const economy: WorkDoorModel = {
+  slug: economySlug,
+  name: 'Эконом',
+  href: `${routes.projects}#${economySlug}`,
+  price: { kind: 'exact', amountSom: 23_000 },
+  use: commonUse,
+  quoteLabel: 'Рассчитать «Эконом»',
+  specs: [
+    ...economyFinishes,
+    ['Замок', 'Kale 152, 1-й класс'],
+    ['Дверная рама', 'Стандартная'],
+    ['Макс. размер', '96 × 205 см'],
+    ['Стены', 'Кирпич и бетон'],
+  ],
+  views: [
+    {
+      key: 'exterior',
+      label: 'Снаружи',
+      media: cover(economySlug, 'exterior', 'Серая металлическая дверь «Эконом» с чёрной ручкой справа'),
+      original: `${economyFolder}/front-photo.webp`,
+    },
+    {
+      key: 'interior',
+      label: 'Изнутри',
+      media: cover(economySlug, 'interior', 'Дверь «Эконом» изнутри со светло-серой фактурой дерева и чёрной ручкой слева'),
+      original: `${economyFolder}/inside-photo.webp`,
+      note: 'Визуализация по парному фото',
+    },
+  ],
+  photos: galleryPhotos(economyFolder, [
+    ['front-photo', 'Наружная сторона серой двери «Эконом»'],
+    ['inside-photo', 'Внутренняя сторона той же двери со светлой древесной фактурой'],
+    ['door-edge', 'Открытая дверь в выставочном зале, вид на торец'],
+    ['wood-panel', 'Коричневая внутренняя панель под дерево'],
+    ['dark-workshop', 'Металлическая дверь с тёмным полимерным покрытием'],
+    ['landing', 'Установленная дверь на лестничной площадке'],
+    ['light-inside', 'Дверь со светлой внутренней панелью'],
+    ['brick-facade', 'Серая дверь на кирпичном фасаде'],
+    ['handle-detail', 'Чёрная ручка и замок на панели под дерево'],
+    ['white-panel', 'Белая внутренняя панель в тёмной раме'],
+    ['dark-landing', 'Тёмная входная дверь в светлом проёме'],
+    ['installed-front', 'Входная дверь частного дома снаружи'],
+    ['installed-open', 'Та же дверь открыта, видна светлая внутренняя сторона'],
+  ]),
+};
+
+const economyPlus: WorkDoorModel = {
+  slug: economyPlusSlug,
+  name: 'Эконом +',
+  href: `${routes.projects}#${economyPlusSlug}`,
+  price: { kind: 'exact', amountSom: 25_500 },
+  use: commonUse,
+  quoteLabel: 'Рассчитать «Эконом +»',
+  specs: [
+    ...economyFinishes,
+    ['Замки', '«Гардиан», 2-й класс'],
+    ['Полотно', 'Как у модели «Эконом»'],
+    ['Дверная рама', 'Усиленная'],
+    ['Макс. размер', '105 × 207 см'],
+    ['Высота с фрамугой', 'До 260 см'],
+    ['Стены', 'Кирпич, бетон, саман, газоблок и каркасные стены'],
+  ],
+  views: [
+    {
+      key: 'exterior',
+      label: 'Снаружи',
+      media: cover(economyPlusSlug, 'exterior', 'Бежевая стальная дверь «Эконом +» с металлической ручкой слева'),
+      original: `${economyPlusFolder}/front-photo.webp`,
+    },
+    {
+      key: 'interior',
+      label: 'Изнутри',
+      media: cover(economyPlusSlug, 'interior', 'Дверь «Эконом +» изнутри с гладкой светлой панелью в бежевой раме'),
+      original: `${economyPlusFolder}/inside-photo.webp`,
+      note: 'Визуализация по парному фото',
+    },
+  ],
+  photos: galleryPhotos(economyPlusFolder, [
+    ['front-photo', 'Бежевая стальная дверь на фасаде с сайдингом'],
+    ['inside-photo', 'Светлая внутренняя панель той же двери в каркасном доме'],
+    ['frame-house', 'Общий вид двери на фасаде каркасного дома'],
+    ['brown-workshop', 'Коричневая металлическая дверь в мастерской'],
+    ['dark-hall', 'Тёмная дверь в проёме'],
+    ['installation', 'Тёмная входная дверь во время монтажа'],
+    ['dark-facade', 'Чёрная дверь на светлом фасаде'],
+    ['white-panel', 'Внутренняя панель с белыми прямоугольными филёнками'],
+    ['green-panel', 'Зелёная дверь с прямоугольными филёнками'],
+    ['graphite-workshop', 'Графитовая дверь с металлической ручкой'],
+  ]),
+};
+
+export const workDoorModels = [model10, model5Mirrors, technicalDoor, economy, economyPlus];
